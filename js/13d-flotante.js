@@ -99,7 +99,11 @@ const FLT_CSS = `
   .flt-barra.pausa i { background: var(--estado-curso); }
   .flt-acc { display: flex; gap: 8px; }
   .flt-acc .btn { flex: 1; min-width: 0; padding: 9px 10px; font-size: 13px; gap: 6px; justify-content: center; }
-  .flt-acc .btn svg { width: 15px; height: 15px; }
+  /* El trazo va aquí y no se hereda de la app (0.7.217): la pausa es un par
+     de rayas sin relleno, y con las reglas de .jor-grande fuera de su
+     contenedor el botón «Pausa» de la burbuja salía sin icono. */
+  .flt-acc .btn svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .flt-acc .btn svg.lleno { fill: currentColor; stroke: none; }
   .flt-fila { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .flt-punto { width: 10px; height: 10px; border-radius: var(--r-redondo); flex: none; }
   .flt-luego b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }

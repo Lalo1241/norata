@@ -318,6 +318,23 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.217 · 11 dic 2026
+
+**El botón «Pausa» de la burbuja de «Flotar» (0.7.207) vuelve a llevar su
+icono.** Lleva número de 3º y no un 4º de la 0.7.207: la última publicada era
+la 0.7.216, y un número no puede bajar.
+
+- El icono de pausa son dos rayas sin relleno, y su trazo lo ponían las reglas
+  de `.jor-grande` (`css/jornada.css`), que dentro de la burbuja no aplican.
+  Sin trazo, el SVG salía invisible y el botón quedaba con el hueco del icono.
+  Ahora `FLT_CSS` (`js/13d-flotante.js`) declara el trazo, y el de «Iniciar»
+  (`svg.lleno`) se rellena con el color del texto en vez del negro por defecto.
+- Lo vio la sesión que hizo el banner de la novedad 0.7.207, al montar la
+  burbuja real dentro de la captura. Se comprobó midiendo el `stroke` calculado
+  del icono dentro de la burbuja: antes `none`, ahora el color del botón.
+- Sin novedad: la burbuja sigue en prueba, solo para la cuenta de pruebas y la
+  administradora (`?flotante=si`).
+
 ### 0.7.216 · 27 oct 2026
 
 **Dos textos que no cumplían la guía de voz (`VOZ.md`), cambiados con el visto
