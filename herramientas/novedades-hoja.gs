@@ -1,14 +1,22 @@
 /**
  * La hoja de Google de la que Framer sincroniza el changelog del sitio.
  *
- * Este archivo NO corre aquí: es la copia versionada de lo que está pegado en
- * Extensiones → Apps Script de esa hoja. Si se cambia, se vuelve a pegar allá.
+ * Este archivo NO corre aquí: es la copia versionada del proyecto «Código Sync
+ * Framer» de Apps Script, en norata.app@gmail.com. Si se cambia, se vuelve a
+ * pegar allá.
+ *
+ * Es un proyecto SUELTO, no pegado a la hoja: abre la hoja por su ID. Pegarlo
+ * desde Extensiones → Apps Script falla con «No se encontró la página» cuando
+ * el navegador tiene varias cuentas de Google abiertas (11 dic 2026), y uno
+ * suelto no depende de eso. Lo que se pierde es el menú dentro de la hoja.
  *
  * Por qué un script y no =IMPORTDATA(): esa fórmula solo se refresca con la
  * hoja abierta, y Framer la lee cerrada. Un activador por tiempo corre igual
  * con todo cerrado.
  */
 const CSV = "https://mi.norata.app/novedades/framer.csv";
+/** «Norata · Novedades», en el Drive de norata.app@gmail.com. */
+const HOJA_ID = "1wmLllEUYhu4FoXmzTVTCiePsatDT1JQQbOMQ1-wmaWI";
 
 /**
  * Se corre UNA vez a mano: deja el activador y hace la primera carga.
@@ -17,9 +25,9 @@ const CSV = "https://mi.norata.app/novedades/framer.csv";
  * 672 corridas a la semana para algo que cambia cuando Eduardo aprueba una
  * novedad, y con Norata en pausa no cambiaba nunca. El motivo de los 15
  * minutos (3 oct 2026: aprobó, le dio Sync a Framer y el sitio sacó lo viejo
- * porque la hoja aún no se había enterado) lo cubre ahora el menú «Norata →
- * Actualizar ahora» de la hoja: se toca antes del Sync de Framer y listo. La
- * corrida diaria queda de red por si se olvida.
+ * porque la hoja aún no se había enterado) lo cubre ahora `actualizarAhora`:
+ * se ejecuta desde el editor antes del Sync de Framer y listo. La corrida
+ * diaria queda de red por si se olvida.
  *
  * La hoja vive en norata.app@gmail.com desde el 11 dic 2026. Estuvo en la
  * cuenta de BAP Corporativo por error, y Norata no tiene nada que ver con BAP:
@@ -36,18 +44,14 @@ function instalar() {
   sincronizar();
 }
 
-/** El menú de la hoja, para no esperar a la corrida del día. */
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu("Norata")
-    .addItem("Actualizar ahora", "actualizarAhora")
-    .addToUi();
-}
-
-/** A mano sí se quiere ver el error al momento, sin esperar a que se repita. */
+/**
+ * Para no esperar a la corrida del día: se elige en el editor y se le da
+ * Ejecutar. A mano sí se quiere ver el error al momento, sin esperar a que se
+ * repita, así que no pasa por el contador de fallos.
+ */
 function actualizarAhora() {
   sincronizarYa(PropertiesService.getScriptProperties());
-  SpreadsheetApp.getActiveSpreadsheet().toast("La hoja ya tiene las novedades de mi.norata.app.", "Norata", 5);
+  console.log("La hoja ya tiene las novedades de mi.norata.app.");
 }
 
 /** El CSV, con tres intentos: un corte de red de un momento no pierde la corrida. */
@@ -121,7 +125,7 @@ function sincronizarYa(props) {
   const ancho = filas[0].length;
   if (filas.some((f) => f.length !== ancho)) throw new Error("El CSV trae filas de distinto ancho");
 
-  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  const libro = SpreadsheetApp.openById(HOJA_ID);
   // La PRIMERA pestaña, se llame como se llame: Framer se conectó a ella antes
   // de que este script existiera (se configuró con la hoja llena a mano), y
   // buscándola por nombre se habría creado otra al lado que Framer no mira.

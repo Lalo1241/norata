@@ -285,8 +285,8 @@ raya. Tres consecuencias:
 | --- | --- | --- |
 | `novedades.json` → `framer.csv` | el hook de pre-commit, al entrar el JSON | en el mismo commit |
 | `framer.csv` → mi.norata.app | GitHub Pages | al subir a `main` |
-| mi.norata.app → hoja de Google | el script de la hoja (`herramientas/novedades-hoja.gs`), en la cuenta norata.app@gmail.com | una vez al día, o al momento con **Norata → Actualizar ahora** en la hoja |
-| hoja de Google → CMS de Framer | el plugin Google Sheets de Framer | **«Actualizar ahora» en la hoja, un clic en «Sync», y publicar el sitio** |
+| mi.norata.app → hoja de Google | el script de la hoja (`herramientas/novedades-hoja.gs`), en la cuenta norata.app@gmail.com | una vez al día, o al momento ejecutando `actualizarAhora` en el editor del script |
+| hoja de Google → CMS de Framer | el plugin Google Sheets de Framer | **`actualizarAhora` en el script, un clic en «Sync», y publicar el sitio** |
 
 - **`framer.csv` solo lleva lo publicado**, así que aprobar una entrada sigue
   siendo lo único que la saca: en la app y en el sitio.
