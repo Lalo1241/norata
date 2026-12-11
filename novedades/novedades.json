@@ -730,6 +730,16 @@
           "“Remind me”: a reminder at the time you choose, one for each time if it repeats during the day. Never while you sleep, and if you already did it, it stays quiet.",
           "In the Android app, with Health Connect permission, your steps, workouts or sleep can complete the mission for you. Your health data stays on your phone. It's in Alpha."
         ]
+      },
+      "imagen": {
+        "src": "novedades/img/0.7.213-mision-nueva.jpg",
+        "alt": "El formulario de misión nueva con «Caminar 8,000 pasos» escrito: debajo, lo predicho en pastillas (icono y color, Todos los días, sube Ejercicio, 15 XP) y la opción «Se cumple automáticamente», con su etiqueta Alpha.",
+        "en": {
+          "alt": "The new mission form with “Caminar 8,000 pasos” typed in: below it, the predictions as pills (icon and color, Every day, levels up Exercise, 15 XP) and the “Completes automatically” option with its Alpha label."
+        }
+      },
+      "banner": {
+        "foco": "50% 50%"
       }
     },
     {
@@ -823,6 +833,16 @@
           "Check off today's missions right from there.",
           "See what's next on your wheel before it arrives."
         ]
+      },
+      "imagen": {
+        "src": "novedades/img/0.7.207-flotar.jpg",
+        "alt": "La ventanita flotante de Norata encima de un documento: el Pomodoro en foco con 18:16 por delante y los botones Pausa y Abrir, lo que sigue en la rueda y las cuatro misiones de hoy.",
+        "en": {
+          "alt": "Norata's floating window on top of a document: the Pomodoro in focus with 18:16 to go and its Pause and Open buttons, what comes next in the wheel, and today's four missions."
+        }
+      },
+      "banner": {
+        "foco": "72% 18%"
       }
     },
     {
