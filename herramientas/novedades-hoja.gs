@@ -2,21 +2,20 @@
  * La hoja de Google de la que Framer sincroniza el changelog del sitio.
  *
  * Este archivo NO corre aquí: es la copia versionada del proyecto «Código Sync
- * Framer» de Apps Script, en norata.app@gmail.com. Si se cambia, se vuelve a
- * pegar allá.
+ * Framer», pegado en Extensiones → Apps Script de la hoja «Norata ·
+ * Novedades» de norata.app@gmail.com (la que lee el plugin de Framer:
+ * docs.google.com/spreadsheets/d/1Pqtzk-b72uH76b8Y6uUOcEyk0cfIaoxaXqLi9rRMQZ4).
+ * Si se cambia, se vuelve a pegar allá.
  *
- * Es un proyecto SUELTO, no pegado a la hoja: abre la hoja por su ID. Pegarlo
- * desde Extensiones → Apps Script falla con «No se encontró la página» cuando
- * el navegador tiene varias cuentas de Google abiertas (11 dic 2026), y uno
- * suelto no depende de eso. Lo que se pierde es el menú dentro de la hoja.
+ * Con varias cuentas de Google abiertas, Extensiones → Apps Script da «No se
+ * encontró la página». Se entra por script.google.com/u/<n>/home con la
+ * cuenta de Norata.
  *
  * Por qué un script y no =IMPORTDATA(): esa fórmula solo se refresca con la
  * hoja abierta, y Framer la lee cerrada. Un activador por tiempo corre igual
  * con todo cerrado.
  */
 const CSV = "https://mi.norata.app/novedades/framer.csv";
-/** «Norata · Novedades», en el Drive de norata.app@gmail.com. */
-const HOJA_ID = "1wmLllEUYhu4FoXmzTVTCiePsatDT1JQQbOMQ1-wmaWI";
 
 /**
  * Se corre UNA vez a mano: deja el activador y hace la primera carga.
@@ -25,13 +24,13 @@ const HOJA_ID = "1wmLllEUYhu4FoXmzTVTCiePsatDT1JQQbOMQ1-wmaWI";
  * 672 corridas a la semana para algo que cambia cuando Eduardo aprueba una
  * novedad, y con Norata en pausa no cambiaba nunca. El motivo de los 15
  * minutos (3 oct 2026: aprobó, le dio Sync a Framer y el sitio sacó lo viejo
- * porque la hoja aún no se había enterado) lo cubre ahora `actualizarAhora`:
- * se ejecuta desde el editor antes del Sync de Framer y listo. La corrida
- * diaria queda de red por si se olvida.
+ * porque la hoja aún no se había enterado) lo cubre ahora el menú «Norata →
+ * Actualizar ahora» de la hoja: se toca antes del Sync de Framer y listo. La
+ * corrida diaria queda de red por si se olvida.
  *
- * La hoja vive en norata.app@gmail.com desde el 11 dic 2026. Estuvo en la
- * cuenta de BAP Corporativo por error, y Norata no tiene nada que ver con BAP:
- * nada de Norata se crea con el conector de Google de esa cuenta.
+ * Norata no tiene nada que ver con BAP Corporativo: nada de Norata se crea con
+ * el conector de Google de esa cuenta. Había una copia vieja de esta hoja en
+ * BAP (sin uso desde el 2 oct) y se borró el 11 dic 2026.
  */
 function instalar() {
   ScriptApp.getProjectTriggers()
@@ -44,14 +43,18 @@ function instalar() {
   sincronizar();
 }
 
-/**
- * Para no esperar a la corrida del día: se elige en el editor y se le da
- * Ejecutar. A mano sí se quiere ver el error al momento, sin esperar a que se
- * repita, así que no pasa por el contador de fallos.
- */
+/** El menú de la hoja, para no esperar a la corrida del día. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Norata")
+    .addItem("Actualizar ahora", "actualizarAhora")
+    .addToUi();
+}
+
+/** A mano sí se quiere ver el error al momento, sin esperar a que se repita. */
 function actualizarAhora() {
   sincronizarYa(PropertiesService.getScriptProperties());
-  console.log("La hoja ya tiene las novedades de mi.norata.app.");
+  SpreadsheetApp.getActiveSpreadsheet().toast("La hoja ya tiene las novedades de mi.norata.app.", "Norata", 5);
 }
 
 /** El CSV, con tres intentos: un corte de red de un momento no pierde la corrida. */
@@ -125,7 +128,9 @@ function sincronizarYa(props) {
   const ancho = filas[0].length;
   if (filas.some((f) => f.length !== ancho)) throw new Error("El CSV trae filas de distinto ancho");
 
-  const libro = SpreadsheetApp.openById(HOJA_ID);
+  // getActiveSpreadsheet y no openById: el script está pegado a la hoja, y así
+  // solo pide permiso sobre ESTA hoja y no sobre todo el Drive.
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
   // La PRIMERA pestaña, se llame como se llame: Framer se conectó a ella antes
   // de que este script existiera (se configuró con la hoja llena a mano), y
   // buscándola por nombre se habría creado otra al lado que Framer no mira.
