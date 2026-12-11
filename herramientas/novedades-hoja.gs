@@ -23,7 +23,9 @@ function instalar() {
     .filter((t) => t.getHandlerFunction() === "sincronizar")
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("sincronizar").timeBased().everyMinutes(15).create();
-  PropertiesService.getScriptProperties().deleteProperty("huella");
+  const props = PropertiesService.getScriptProperties();
+  props.deleteProperty("huella");
+  props.deleteProperty("fallos");
   sincronizar();
 }
 
@@ -44,12 +46,50 @@ function bajar() {
   throw new Error(fallo);
 }
 
+/**
+ * Cuántas corridas seguidas tienen que fallar para que Google mande el correo.
+ *
+ * 11 dic 2026: llegaban unos cuatro correos por semana de «We're sorry, a
+ * server error occurred». Corriendo cada 15 minutos son 672 corridas a la
+ * semana, así que eso es menos de un 1%, y la siguiente corrida lo arreglaba
+ * sola: la hoja nunca se quedó atrasada. Era Google tropezando, no el script.
+ * Un aviso que salta por algo que se cura solo enseña a ignorar el aviso, y el
+ * día que se rompa de verdad nadie lo lee. Con 4 seguidas (una hora sin poder
+ * sincronizar) el correo vuelve a significar algo.
+ */
+const FALLOS_PARA_AVISAR = 4;
+
+/**
+ * Lo que dispara el activador. Envuelve el trabajo para que un tropiezo suelto
+ * de Google no mande correo, y para que dos corridas no se pisen.
+ */
 function sincronizar() {
+  // Una corrida que se atora (la del 10 dic tardó 8 minutos) no puede dejar
+  // que la siguiente borre la hoja mientras la primera todavía la escribe.
+  // Si hay otra en curso, esta se salta: la próxima en 15 minutos lo hace.
+  const candado = LockService.getScriptLock();
+  if (!candado.tryLock(1000)) return;
+  const props = PropertiesService.getScriptProperties();
+  try {
+    sincronizarYa(props);
+    props.deleteProperty("fallos");
+  } catch (e) {
+    const fallos = Number(props.getProperty("fallos") || 0) + 1;
+    props.setProperty("fallos", String(fallos));
+    console.warn("Corrida fallida " + fallos + " de " + FALLOS_PARA_AVISAR + ": " + e);
+    // Solo se relanza (y solo entonces Google manda el correo) cuando ya no
+    // es un tropiezo suelto.
+    if (fallos >= FALLOS_PARA_AVISAR) throw e;
+  } finally {
+    candado.releaseLock();
+  }
+}
+
+function sincronizarYa(props) {
   const texto = bajar();
   // Si es el mismo de la última vez, no se toca la hoja: corriendo cada 15
   // minutos, borrarla y reescribirla sin motivo es abrir 96 veces al día una
   // ventana en la que Framer podría leerla vacía.
-  const props = PropertiesService.getScriptProperties();
   const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8));
   if (props.getProperty("huella") === huella) return;
 
