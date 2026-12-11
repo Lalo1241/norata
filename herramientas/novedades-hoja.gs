@@ -13,20 +13,41 @@ const CSV = "https://mi.norata.app/novedades/framer.csv";
 /**
  * Se corre UNA vez a mano: deja el activador y hace la primera carga.
  *
- * Cada 15 minutos y no cada hora (3 oct 2026): Eduardo aprobó, le dio Sync a
- * Framer y el sitio volvió a publicar lo viejo, porque la hoja todavía no
- * había tomado el CSV nuevo. El script no falló —doce corridas, doce
- * completadas—: llegó tarde. Con una hora de margen eso pasa casi siempre.
+ * Una vez al día, y no cada 15 minutos (11 dic 2026). Cada 15 minutos eran
+ * 672 corridas a la semana para algo que cambia cuando Eduardo aprueba una
+ * novedad, y con Norata en pausa no cambiaba nunca. El motivo de los 15
+ * minutos (3 oct 2026: aprobó, le dio Sync a Framer y el sitio sacó lo viejo
+ * porque la hoja aún no se había enterado) lo cubre ahora el menú «Norata →
+ * Actualizar ahora» de la hoja: se toca antes del Sync de Framer y listo. La
+ * corrida diaria queda de red por si se olvida.
+ *
+ * La hoja vive en norata.app@gmail.com desde el 11 dic 2026. Estuvo en la
+ * cuenta de BAP Corporativo por error, y Norata no tiene nada que ver con BAP:
+ * nada de Norata se crea con el conector de Google de esa cuenta.
  */
 function instalar() {
   ScriptApp.getProjectTriggers()
     .filter((t) => t.getHandlerFunction() === "sincronizar")
     .forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger("sincronizar").timeBased().everyMinutes(15).create();
+  ScriptApp.newTrigger("sincronizar").timeBased().everyDays(1).atHour(4).create();
   const props = PropertiesService.getScriptProperties();
   props.deleteProperty("huella");
   props.deleteProperty("fallos");
   sincronizar();
+}
+
+/** El menú de la hoja, para no esperar a la corrida del día. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Norata")
+    .addItem("Actualizar ahora", "actualizarAhora")
+    .addToUi();
+}
+
+/** A mano sí se quiere ver el error al momento, sin esperar a que se repita. */
+function actualizarAhora() {
+  sincronizarYa(PropertiesService.getScriptProperties());
+  SpreadsheetApp.getActiveSpreadsheet().toast("La hoja ya tiene las novedades de mi.norata.app.", "Norata", 5);
 }
 
 /** El CSV, con tres intentos: un corte de red de un momento no pierde la corrida. */
@@ -54,10 +75,10 @@ function bajar() {
  * semana, así que eso es menos de un 1%, y la siguiente corrida lo arreglaba
  * sola: la hoja nunca se quedó atrasada. Era Google tropezando, no el script.
  * Un aviso que salta por algo que se cura solo enseña a ignorar el aviso, y el
- * día que se rompa de verdad nadie lo lee. Con 4 seguidas (una hora sin poder
- * sincronizar) el correo vuelve a significar algo.
+ * día que se rompa de verdad nadie lo lee. Ahora corre una vez al día, así que
+ * avisa al segundo día seguido sin poder sincronizar.
  */
-const FALLOS_PARA_AVISAR = 4;
+const FALLOS_PARA_AVISAR = 2;
 
 /**
  * Lo que dispara el activador. Envuelve el trabajo para que un tropiezo suelto
@@ -66,7 +87,7 @@ const FALLOS_PARA_AVISAR = 4;
 function sincronizar() {
   // Una corrida que se atora (la del 10 dic tardó 8 minutos) no puede dejar
   // que la siguiente borre la hoja mientras la primera todavía la escribe.
-  // Si hay otra en curso, esta se salta: la próxima en 15 minutos lo hace.
+  // Si hay otra en curso, esta se salta: la siguiente lo hace.
   const candado = LockService.getScriptLock();
   if (!candado.tryLock(1000)) return;
   const props = PropertiesService.getScriptProperties();
@@ -87,9 +108,9 @@ function sincronizar() {
 
 function sincronizarYa(props) {
   const texto = bajar();
-  // Si es el mismo de la última vez, no se toca la hoja: corriendo cada 15
-  // minutos, borrarla y reescribirla sin motivo es abrir 96 veces al día una
-  // ventana en la que Framer podría leerla vacía.
+  // Si es el mismo de la última vez, no se toca la hoja: borrarla y
+  // reescribirla sin motivo abre una ventana en la que Framer podría leerla
+  // vacía.
   const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8));
   if (props.getProperty("huella") === huella) return;
 
