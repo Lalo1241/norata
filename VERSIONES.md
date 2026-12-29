@@ -318,6 +318,44 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.221 · 29 dic 2026
+
+**La Cápsula: el menú lateral de la computadora, en prueba.** Eduardo lo sentía
+obsoleto y pidió tres conceptos; eligió este. El menú se despega del borde y se
+queda en una cápsula de iconos, una luz viaja al módulo que abres, el amarillo
+dice cuántas misiones faltan y al pasar el ratón cada módulo cuenta cómo va.
+Nace apagada: sin el enlace, la app es la de siempre.
+
+- **El ＋ no puede empujar nada.** En el boceto aparecía con `display: none` y la
+  cápsula entera brincaba hacia arriba: «salió de una forma bien tosca». Ahora
+  su hueco está guardado siempre y el botón baja de detrás de la cápsula cuando
+  la luz ya va llegando, y vuelve a ella donde no se crea nada.
+- **Por eso el rótulo del ＋ ya no se vacía al esconderlo** (`showView`): se iba
+  de golpe mientras el botón todavía se estaba retirando.
+- **Los mundos que recortan sus botones** (Averno, Catedral, Arcade) se
+  llevaban el número y el globo. Dentro de la cápsula no recortan.
+- **Los globos se escriben al mirarlos**, no en cada guardado.
+- En el teléfono no cambia nada, ni con el enlace puesto.
+
+**Cómo se prueba:** `?capsula=si` la enciende y `?capsula=no` la apaga; está en
+el Puesto de mando → Laboratorio. Dura lo que dure la pestaña.
+
+**Para encenderla para todos, se borra por nombre:** su bloque en el script de
+arriba de `index.html` (y la clase `menu-capsula` pasa a ir puesta en `<html>`),
+el `<div id="rotulo-capsula">`, `html.menu-capsula #rotulo-capsula` en las
+reglas de `css/estilos.css` y la fila `capsula` de `DN_PRUEBAS`. **Para
+descartarla:** todo eso, más `css/capsula.css`, `js/13f-capsula.js`, sus altas en
+`index.html` y `sw.js`, y las dos llamadas a `capsulaPintar`. No lleva novedad
+hasta que se encienda.
+
+**Comprobado en Chromium**, con el ejemplo sembrado: sin el enlace, 57 000
+elementos de siete pantallas, de noche y de día, abierta y plegada, contra la
+0.7.220. Solo difieren el número de versión, el reloj del Pomodoro, la cámara
+del mapa y el margen del Pomodoro plegado —los tres cambian también entre dos
+fotos de la misma versión— y el rótulo del botón escondido. En el teléfono, con
+el enlace puesto, 24 000 más y lo mismo. Con ella: los cinco mundos y Arcade,
+perfil nuevo con candados, 600 px de alto, inglés y menos movimiento.
+
 ### 0.7.220 · 29 dic 2026
 
 **Un parche de correcciones antes de que Eduardo instale el APK.** Lo pidió

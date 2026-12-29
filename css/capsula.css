@@ -1,0 +1,98 @@
+/* ================= La Cápsula (0.7.221, en prueba) =================
+   El menú de la computadora, con `?capsula=si`. Las piezas que cuelga (la luz,
+   el número y los globos) las pone js/13f-capsula.js.
+
+   Todo va bajo `html.menu-capsula` y solo desde 900 px: en el teléfono no
+   cambia nada. Los tonos y los radios salen de las variables de la app, así
+   que sigue al modo claro y a los mundos. */
+@media (max-width: 899px) { .cap-luz, .cap-num, .cap-globo { display: none; } }
+@media (min-width: 900px) {
+
+html.menu-capsula { --sidebar-w: 238px; }
+html.menu-capsula.sc { --sidebar-w: 104px; }
+html.menu-capsula .thumb-cluster {
+  left: 18px; width: 204px; padding: 22px 0 14px; gap: 12px;
+  background: none; border: 0; backdrop-filter: none; overflow: visible; pointer-events: none;
+}
+html.menu-capsula.sc .thumb-cluster { width: 68px; }
+html.menu-capsula .side-top { padding: 2px 4px 0 10px; }
+html.menu-capsula.sc .side-top { padding: 2px 0 0; }
+html.menu-capsula.sc .side-brand { width: 48px; height: 48px; }
+html.menu-capsula.sc .side-brand .sb-mark svg { width: 27px; height: 27px; }
+html.menu-capsula .thumb-cluster .nav-circles {
+  position: relative; z-index: 1; margin-top: auto; padding: 8px; gap: 4px; box-sizing: border-box;
+  border-radius: calc(26px * var(--r-factor)); background: var(--flotante-lateral);
+  border: 1px solid var(--line); backdrop-filter: blur(14px); box-shadow: 0 18px 40px -18px var(--sombra-m);
+}
+html.menu-capsula .thumb-cluster .nav-circles .c-nav {
+  height: 52px; padding: 0 14px 0 16px; border-radius: calc(18px * var(--r-factor)); background: none; z-index: 1; gap: 14px;
+  /* Averno, Catedral y Arcade recortan sus botones: se llevarían el número y el globo. */
+  clip-path: none;
+}
+html.menu-capsula.sc .thumb-cluster .nav-circles .c-nav { padding: 0; }
+html.menu-capsula .thumb-cluster .nav-circles .c-nav.active { color: var(--sobre-macizo); background: none; box-shadow: none; }
+html.menu-capsula .thumb-cluster .nav-circles .c-nav svg { width: 21px; height: 21px; }
+.cap-luz {
+  position: absolute; left: 8px; right: 8px; border-radius: calc(18px * var(--r-factor));
+  background: var(--mint-macizo); box-shadow: 0 0 26px color-mix(in srgb, var(--mint-macizo) 34%, transparent);
+}
+html.claro .cap-luz { box-shadow: none; }
+.cap-luz[hidden] { display: none; }
+.cap-num {
+  margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: var(--r-pastilla);
+  display: grid; place-items: center; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums;
+  background: var(--estado-curso); color: var(--sobre-estado);
+}
+.cap-num:empty { display: none; }
+html.menu-capsula.sc .cap-num { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; box-shadow: 0 0 0 3px var(--bg2); }
+.cap-globo { display: none; }
+html.menu-capsula.sc .cap-globo {
+  position: absolute; left: calc(100% + 20px); top: 50%; width: max-content; max-width: 260px; padding: 10px 14px; text-align: left;
+  display: grid; gap: 1px; border-radius: calc(14px * var(--r-factor)); background: var(--sup-tarjeta); border: 1px solid var(--line);
+  box-shadow: 0 14px 30px -12px var(--sombra-m); color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35;
+  pointer-events: none; opacity: 0; transform: translate(-8px, -50%); transition: opacity .16s ease, transform .16s ease;
+}
+html.menu-capsula.sc .cap-globo b { color: var(--text); font-size: 14.5px; font-weight: 700; }
+html.menu-capsula.sc .c-nav:hover .cap-globo, html.menu-capsula.sc .c-nav:focus-visible .cap-globo { opacity: 1; transform: translate(0, -50%); }
+/* El ＋ sale de detrás de la cápsula y vuelve a ella. Su hueco está guardado
+   siempre, también cuando no se ve: con display:none, aparecer empujaba la
+   cápsula entera hacia arriba, y ese brinco era lo tosco.
+   Entra después de la luz (.1s), que es quien te lleva a la pestaña.
+   `button.` va en el selector para ganarle a la regla con la que cada mundo
+   viste este botón, que pesa lo mismo y llega después. */
+html.menu-capsula .thumb-cluster button.c-main {
+  --baja: linear(0, .012, .05 5%, .19 11%, .59 23%, .8 31%, .94 41%, 1.005 52%, 1.022 60%, 1.018 70%, 1.004 86%, 1);
+  position: relative; z-index: 0; height: 52px; padding: 0; margin: 0; border-radius: calc(20px * var(--r-factor));
+  background: var(--sup-tarjeta); color: var(--mint); border: 1.5px solid var(--mint); box-shadow: none; clip-path: none; transform-origin: 50% 0;
+  transition: translate .72s .1s var(--baja), scale .72s .1s var(--baja), opacity .26s .12s ease-out, visibility 0s .1s, transform .11s ease-out;
+}
+html.menu-capsula .thumb-cluster button.c-main.hidden {
+  display: flex; visibility: hidden; opacity: 0; transform: none; translate: 0 -62px; scale: .94;
+  transition: translate .36s cubic-bezier(.5, 0, .75, .4), scale .36s ease-in, opacity .2s .14s ease-in, visibility 0s .36s;
+}
+html.menu-capsula.sc .thumb-cluster button.c-main { width: 52px; align-self: center; }
+html.menu-capsula.sc .thumb-cluster button.c-main.hidden { scale: .62; }
+/* El signo se endereza mientras baja. */
+html.menu-capsula .fab-plus { transition: rotate .8s .1s var(--baja); }
+html.menu-capsula .c-main.hidden .fab-plus { rotate: -90deg; transition: rotate .36s ease-in; }
+html.menu-capsula .fab-plus { font-size: 22px; }
+html.menu-capsula .thumb-cluster #nav-settings-side { height: 50px; padding: 0 24px; border-radius: calc(20px * var(--r-factor)); }
+html.menu-capsula.sc .thumb-cluster #nav-settings-side { width: 52px; padding: 0; align-self: center; }
+html.menu-capsula #nav-settings-side::before { display: none; }
+html.menu-capsula .side-version { padding: 4px 12px 0; min-height: 40px; margin-top: -6px; }
+
+html.menu-capsula .c-nav:focus-visible, html.menu-capsula .c-main:focus-visible { outline: 2.5px solid var(--mint); outline-offset: 2px; }
+/* Con menos movimiento solo se funde: nada viaja. */
+@media (prefers-reduced-motion: reduce) {
+  .cap-globo, html.menu-capsula .fab-plus { transition: none !important; }
+  html.menu-capsula .thumb-cluster button.c-main, html.menu-capsula .thumb-cluster button.c-main.hidden,
+  html.menu-capsula.sc .thumb-cluster button.c-main.hidden { translate: none; scale: none; transition: opacity .15s, visibility .15s; }
+  html.menu-capsula .c-main.hidden .fab-plus { rotate: none; }
+}
+/* En una ventana muy baja el menú vuelve a poder desplazarse. Eso recorta lo
+   que se salga de él, así que ahí los globos no salen. */
+@media (max-height: 640px) {
+  html.menu-capsula .thumb-cluster { overflow: hidden auto; }
+  html.menu-capsula.sc .cap-globo { display: none; }
+}
+}

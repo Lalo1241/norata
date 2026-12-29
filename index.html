@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="css/muestras.css">
 <link rel="stylesheet" href="css/jornada.css">
 <link rel="stylesheet" href="css/dentro.css">
+<link rel="stylesheet" href="css/capsula.css">
 
 <!-- ============ NI DENTRO DE UN MARCO AJENO (0.7.139) ============
      Medido: la app se dejaba meter en un `<iframe>` de cualquier sitio, sin
@@ -496,6 +497,17 @@
     }
   } catch (e) {}
 
+  /* ---- La prueba de la Cápsula (0.7.221) ----
+     `?capsula=si` pone el menú lateral nuevo de la computadora y `?capsula=no`
+     devuelve el de siempre. La forma, en css/capsula.css. */
+  try {
+    var qc = new URLSearchParams(location.search).get("capsula");
+    if (qc === "si" || qc === "no") sessionStorage.setItem("norata-prueba-capsula", qc);
+    if (sessionStorage.getItem("norata-prueba-capsula") === "si") {
+      document.documentElement.classList.add("menu-capsula");
+    }
+  } catch (e) {}
+
 
 
   /* ---- Red de seguridad ----
@@ -759,6 +771,11 @@
 <div class="rotulo-prueba" id="rotulo-flotante">
   Prueba: la burbuja de la computadora
   <a href="?flotante=no">salir</a>
+</div>
+<!-- El de la Cápsula (0.7.221). La lista de qué se borra, en VERSIONES.md. -->
+<div class="rotulo-prueba" id="rotulo-capsula">
+  Prueba: el menú Cápsula
+  <a href="?capsula=no">salir</a>
 </div>
 
 
@@ -1809,5 +1826,6 @@
 <script defer src="js/13c-widgets.js"></script>
 <script defer src="js/13d-flotante.js"></script>
 <script defer src="js/13e-salud.js"></script>
+<script defer src="js/13f-capsula.js"></script>
 </body>
 </html>

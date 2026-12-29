@@ -4773,5 +4773,13 @@ const TEXTOS_EN = {
   "Copia borrada": "Copy deleted",
   "Cuenta borrada": "Account deleted",
   "{0} de {1} terminados": "{0} of {1} finished",
-  "{0} de {1} logrados": "{0} of {1} achieved"
+  "{0} de {1} logrados": "{0} of {1} achieved",
+  "Hoy no tienes misiones": "No missions today",
+  "1 pendiente": "1 left",
+  "1 practicada hoy": "1 practiced today",
+  "{0} practicadas hoy": "{0} practiced today",
+  "{0} en práctica": "{0} in practice",
+  "Tus proyectos y talentos": "Your projects and talents",
+  "Quedan {0}": "{0} left",
+  "{0} min de enfoque": "{0} min of focus"
 };

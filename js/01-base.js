@@ -48,7 +48,7 @@
      3. `CACHE` en sw.js, que lleva el mismo número: es lo que obliga a los
         dispositivos ya instalados a soltar la copia vieja.
    Y la línea que lo cuenta, en VERSIONES.md. */
-const VERSION = "0.7.220";
+const VERSION = "0.7.221";
 const VERSION_FECHA = "29 dic 2026";
 
 /* ---- La web de fuera, en UN solo sitio ----
@@ -2386,6 +2386,8 @@ function save() {
      del día, y aquí es donde cambia. Solo existe en la app de Android con el
      complemento puesto; en lo demás no hay nada que llamar. */
   if (typeof widgetsFoto === "function") widgetsFoto();
+  /* Y el número de pendientes de la Cápsula (js/13f-capsula.js, en prueba). */
+  if (typeof capsulaPintar === "function") capsulaPintar();
 }
 
 function uid() {

@@ -1796,6 +1796,7 @@ function aplicarModulos() {
      barra le guarda el hueco igual —el candado se queda a la vista—, y lo que
      no debe correr cerrado lo para `jornadaEncendida()`, que pregunta por las
      dos cosas. */
+  if (typeof capsulaPintar === "function") capsulaPintar();
 }
 
 function setModulo(id, on) {
@@ -2184,7 +2185,9 @@ function showView(name) {
        ya se sabe en qué pantalla estás. */
     home: tx("Nueva habilidad"), tree: tx("Crear"),
     projects: tx("Crear"), missions: tx("Crear")
-  }[name] || "";
+    /* Donde no se crea nada se queda el rótulo de antes: el botón ya va
+       escondido, y en la Cápsula se retira con su nombre puesto. */
+  }[name] || fab.querySelector(".fab-label").textContent;
 
   /* La pantalla completa es una capa por encima de todo, así que taparía
      cualquier formulario que se abriera desde ella (crear talento, por

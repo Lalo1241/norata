@@ -297,6 +297,8 @@ const DN_PRUEBAS = [
     esta: () => dnSesion("norata-prueba-contaste", "demo") },
   { id: "flotante", n: "La burbuja de la computadora", tag: "expansion", q: "Un botón «Flotar» en la barra lateral abre una ventanita encima de todo con el Pomodoro, lo que sigue en la rueda y las misiones de hoy. Sale sola en la cuenta de pruebas; aquí, con el enlace. Nadie más la ve. Solo en Chrome y Edge de escritorio.", on: "?flotante=si", off: "?flotante=no",
     esta: () => dnSesion("norata-prueba-flotante", "si") },
+  { id: "capsula", n: "El menú Cápsula", tag: "mejora", q: "El menú lateral de la computadora en una cápsula de iconos despegada del borde. En el teléfono no cambia nada.", on: "?capsula=si", off: "?capsula=no",
+    esta: () => dnSesion("norata-prueba-capsula", "si") },
   { id: "informes", n: "Informes con datos de ejemplo", q: "Llena los informes con datos falsos para revisar las gráficas.", on: "?informes=demo", off: "?informes=no",
     esta: () => dnSesion("norata-prueba-informes", "demo") },
   { id: "esqueleto", n: "Esqueletos de carga", tag: "mejora", q: "Las siluetas mientras carga una pantalla. Se descartaron en la 0.7.96.", on: "?esqueleto=1", off: "?esqueleto=0",

@@ -11357,7 +11357,8 @@
      sacaba también el rótulo de la otra. Hoy queda una sola prueba viva
      (`?informes=demo`), y el emparejamiento se deja puesto para la siguiente. */
   html.informes-demo #rotulo-informes,
-  html.flotante-prueba #rotulo-flotante {
+  html.flotante-prueba #rotulo-flotante,
+  html.menu-capsula #rotulo-capsula {
     display: flex; align-items: center; gap: 8px;
     position: fixed;
     left: 12px;
@@ -11371,7 +11372,8 @@
     max-width: calc(100vw - 24px);
   }
   html.informes-demo #rotulo-informes a,
-  html.flotante-prueba #rotulo-flotante a {
+  html.flotante-prueba #rotulo-flotante a,
+  html.menu-capsula #rotulo-capsula a {
     color: inherit;
     background: rgba(16, 21, 29, 0.14);
     border: var(--borde-fino) solid rgba(16, 21, 29, 0.28);
@@ -11381,11 +11383,15 @@
   /* Sin transición en el fondo: el valor sale de una variable y Chrome lo
      deja congelado en el inicial. */
   html.flotante-prueba #rotulo-flotante a:hover,
+  html.menu-capsula #rotulo-capsula a:hover,
   html.informes-demo #rotulo-informes a:hover { background: rgba(16, 21, 29, 0.24); }
   @media (min-width: 900px) {
     /* En pantalla ancha la barra de navegación no está abajo. */
     html.flotante-prueba #rotulo-flotante,
-    html.informes-demo #rotulo-informes { bottom: calc(env(safe-area-inset-bottom) + 14px); }
+    html.informes-demo #rotulo-informes,
+    html.menu-capsula #rotulo-capsula { bottom: calc(env(safe-area-inset-bottom) + 14px); }
+    /* Este va al lado del menú: encima taparía justo lo que se está probando. */
+    html.menu-capsula #rotulo-capsula { left: calc(var(--sidebar-w) + 14px); }
   }
 
   /* ==================== La pantalla de informes (0.7.21) ====================
