@@ -165,13 +165,15 @@
     /* Un solo redondeo para todos los mundos (0.7.163, como el marco), o un
        disco para los descansos, que en la rueda también son redondos. */
     const disco = ic.forma === "disco";
-    const k = fondo + "|" + (disco ? "o" : "r") + "|" + ic.dibujo;
+    // «linea»: solo el trazo en su color, para ir dentro de un aro (el widget de un proyecto).
+    const linea = ic.forma === "linea", tinta = linea ? fondo : "#10151d";
+    const k = fondo + "|" + (linea ? "l" : disco ? "o" : "r") + "|" + ic.dibujo;
     if (hechos.has(k)) return hechos.get(k);
     const p = new Promise((listo) => {
       const n = 144;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 24 24">` +
-        (disco ? `<circle cx="12" cy="12" r="12" fill="${fondo}"/>` : `<rect width="24" height="24" rx="6" fill="${fondo}"/>`) +
-        `<g transform="translate(5 5) scale(0.5833)" fill="none" stroke="#10151d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" color="#10151d">${ic.dibujo}</g></svg>`;
+        (linea ? "" : disco ? `<circle cx="12" cy="12" r="12" fill="${fondo}"/>` : `<rect width="24" height="24" rx="6" fill="${fondo}"/>`) +
+        `<g transform="${linea ? "scale(1)" : "translate(5 5) scale(0.5833)"}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" color="${tinta}">${ic.dibujo}</g></svg>`;
       const img = new Image();
       img.onload = () => {
         try {
@@ -217,9 +219,11 @@
   setTimeout(() => { revisada = true; }, 4000);
   let irPendiente = null;
   function repasar() {
-    return Promise.resolve(av.pendientes()).then((r) => {
+    return norataRecoger(av, "acciones", (l) => {
       revisada = true;
-      if (r && Array.isArray(r.acciones) && r.acciones.length && typeof jAplicarAvisos === "function") jAplicarAvisos(r.acciones);
+      if (typeof jAplicarAvisos === "function") jAplicarAvisos(l);
+    }).then((r) => {
+      revisada = true;
       if (r && r.ir) { irPendiente = r.ir; abrirPendiente(); }
     }).catch(() => { revisada = true; });
   }

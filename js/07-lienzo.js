@@ -829,11 +829,11 @@ function focusBranchFront(b, silent, mod) {
      animado esos eventos llegan repartidos en varios fotogramas, y cualquier
      repintado en medio devolvía el mapa a donde estaba. */
   scrollRama[llaveDeLienzo(wrap, b)] = { x: enc.left, y: enc.top };
-  if (!silent) toast(`Centrado en: ${frente.nodo.name}`, "hecho");
+  if (!silent) toast(T`Centrado en: ${frente.nodo.name}`, "hecho");
 }
 
 async function resetBranchLayout(b, mod) {
-  if (!await ask(`Esto va a reordenar automáticamente todos los nodos de "${b}". Si habías acomodado esta rama a mano, ese orden se pierde.`, "Reacomodar")) return;
+  if (!await ask(T`Esto va a reordenar automáticamente todos los nodos de "${b}". Si habías acomodado esta rama a mano, ese orden se pierde.`, "Reacomodar")) return;
   pushUndo(tx("reacomodar la rama"), null, mod);
   /* Sobre los objetos REALES: branchNodes devuelve copias de los talentos
      (con sus requisitos ya traducidos a las cajas), y borrarles ahí las
@@ -1058,7 +1058,7 @@ function renderFullscreen(mod) {
       hermanas.length > 1 ? ` onclick="abrirSaltoDeRama(event)"` : ""}>${escapeHtml(b)}${
       hermanas.length > 1 ? `<i>▾</i>` : ""}</button>`;
   document.getElementById("fs-count").textContent =
-    `${doneN} de ${reales.length} ${esProy ? "terminados" : "logrados"}`;
+    esProy ? T`${doneN} de ${reales.length} terminados` : T`${doneN} de ${reales.length} logrados`;
   /* ---- La esquina derecha de la barra ----
      Las herramientas bajaron a la tira flotante y esto se quedó vacío. En vez
      de rellenarlo con adorno, va lo que responde a las dos preguntas que uno
@@ -1228,7 +1228,7 @@ function undoEditor() {
     state.projects = antes.projects;
     save();
     renderProjects();
-    toast(`Deshecho: ${prev.etiqueta}`, "deshecho");
+    toast(T`Deshecho: ${tx(prev.etiqueta)}`, "deshecho");
     return;
   }
   /* ---- Deshacer revierte la FORMA del mapa, no lo que pasó ----
@@ -1244,7 +1244,7 @@ function undoEditor() {
   const logrado = state.perks.find(p => !enAntes.has(p.id) && p.status === "completed");
   if (logrado) {
     undoStack.push(prev);
-    toast(`No se puede deshacer: «${logrado.name}» ya está logrado`, "atencion");
+    toast(T`No se puede deshacer: «${logrado.name}» ya está logrado`, "atencion");
     return;
   }
   antes.perks.forEach(a => {
@@ -1256,7 +1256,7 @@ function undoEditor() {
   state.cajas = antes.cajas || [];
   save();
   renderTree();
-  toast(`Deshecho: ${prev.etiqueta}`, "deshecho");
+  toast(T`Deshecho: ${tx(prev.etiqueta)}`, "deshecho");
 }
 /* Lo que es AVANCE y no forma: deshacer en el mapa nunca lo toca. */
 const CAMPOS_DE_AVANCE = ["status", "completedAt", "startDate", "endDate", "investedTotal",
@@ -1464,7 +1464,7 @@ function duplicarTalento(id, pos) {
   state.perks.push(copia);
   save();
   renderTree();
-  toast(`Duplicado: ${copia.name}`, "hecho");
+  toast(T`Duplicado: ${copia.name}`, "hecho");
 }
 
 /* ---- Crear un encargo desde el propio mapa ----

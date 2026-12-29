@@ -510,6 +510,7 @@ function jIniciar(op) {
   const j = jDatos(), c = j.cfg, libre = c.preset === "libre";
   let tramo = 1, ref = jObjetivo(), bloque = null;
   if (j.run && j.run.fase === "listo" && !j.run.lite) { tramo = j.run.tramo; ref = j.run.ref; bloque = j.run.bloque; }
+  else if (op.ref) ref = jRef(op.ref) ? op.ref : null;
   else if (op.bloque) {
     const b = jBuscarBloque(op.bloque);
     bloque = b ? b.id : null;
@@ -2586,19 +2587,25 @@ function jCadenaLite(run) {
 const jIconosCadena = () => ({ foco: { icono: jIconoAviso(null, null) },
   descanso: { icono: { dibujo: J_ARENA, color: "var(--jor-brasa)", forma: "disco" } } });
 
-function jIniciosDeFuera() {
+function jIniciosDeFuera(proy) {
   if (!jornadaEncendida()) return null;
   const j = jDatos(), c = jHfCfg(), dur = c.preset === "libre" ? 0 : c.foco * J_MS;
   const b = jBloqueEn(jAhora()), bloque = b && !b.descanso ? b : null;
-  const run = { fase: "foco", tramo: 1, dur: dur || null, libre: !dur, ref: bloque && jRef(bloque.ref) ? bloque.ref : null, acum: 0, pausas: 0 };
-  const r = jRef(run.ref);
-  const rutina = {
-    titulo: r ? r.nombre : tx("Sin vincular"), texto: c.preset === "libre" ? tx("Tramo libre") : T`Tramo ${1} de ${c.ciclos}`,
-    dur, bloque: bloque ? bloque.id : "", icono: jIconoAviso(run.ref, null), fase: "foco", pausable: true, tramo: 1, total: c.ciclos,
-    vistas: { corre: jVistaCorre(run, false), pausa: jVistaCorre(run, true) },
-    alFinal: { titulo: tx("Pomodoro") + " · " + T`Tramo ${1} de ${c.ciclos} listo`, texto: T`${c.foco} min de foco. Toca descansar.`,
-      vista: jVistaFin(Object.assign({}, run, { dur: dur || J_MS })) }
+  const deTramo = (ref, bloqueId) => {
+    const run = { fase: "foco", tramo: 1, dur: dur || null, libre: !dur, ref: ref && jRef(ref) ? ref : null, acum: 0, pausas: 0 };
+    const r = jRef(run.ref);
+    return {
+      titulo: r ? r.nombre : tx("Sin vincular"), texto: c.preset === "libre" ? tx("Tramo libre") : T`Tramo ${1} de ${c.ciclos}`,
+      dur, bloque: bloqueId, icono: jIconoAviso(run.ref, null), fase: "foco", pausable: true, tramo: 1, total: c.ciclos,
+      vistas: { corre: jVistaCorre(run, false), pausa: jVistaCorre(run, true) },
+      alFinal: { titulo: tx("Pomodoro") + " · " + T`Tramo ${1} de ${c.ciclos} listo`, texto: T`${c.foco} min de foco. Toca descansar.`,
+        vista: jVistaFin(Object.assign({}, run, { dur: dur || J_MS })) }
+    };
   };
+  const rutina = deTramo(bloque && bloque.ref, bloque ? bloque.id : "");
+  /* El de «Mi proyecto» viaja en `bloque` porque es lo que el receptor de los
+     avisos ya devuelve tal cual al tocar Iniciar (`jAplicarAvisos` lo lee). */
+  const proyecto = proy ? deTramo({ t: "proyecto", id: proy }, "proyecto:" + proy) : null;
   const hf = {};
   Object.keys(J_HF).forEach(k => {
     const h = c.hf[k], respiro = k === "respiro";
@@ -2615,7 +2622,7 @@ function jIniciosDeFuera() {
     const cad = jCadenaLite(lr);
     if (cad) { hf[k].cadena = cad; hf[k].iconos = jIconosCadena(); }
   });
-  return { rutina, hf };
+  return { rutina, hf, proyecto };
 }
 
 /* Corre en cada `jPaso` (cuatro veces por segundo) y solo manda cuando algo
@@ -2696,12 +2703,15 @@ function jAplicarAvisos(lista) {
     } else if (ev.accion === "iniciar") {
       // Con un tramo ya en marcha no se empieza otro encima.
       if (run && !(run.fase === "listo")) return;
-      if (run && run.lite) j.run = null;
-      jIniciar({ seg: t, fid: ev.fid, bloque: run && !run.lite ? null : ev.bloque || null });
+      const suyo = /^proyecto:/.test(ev.bloque || "") ? { t: "proyecto", id: ev.bloque.slice(9) } : null;
+      // Un tramo en espera de OTRA cosa cede, igual que en `enfocarNodo`.
+      if (run && (run.lite || (suyo && !(run.ref && run.ref.id === suyo.id)))) j.run = null;
+      jIniciar({ seg: t, fid: ev.fid, ref: suyo, bloque: suyo || (run && !run.lite) ? null : ev.bloque || null });
       cambio = true;
     }
   });
-  if (cambio) save();
+  // La tarjeta del Resumen se pintó antes de saber que ya había un tramo corriendo
+  if (cambio) { save(); pintarProyectosHoy(); }
   // Lo nativo pudo adelantarse a lo que de verdad pasó: se le vuelve a mandar.
   jRelojFirma = null;
   jPintar();

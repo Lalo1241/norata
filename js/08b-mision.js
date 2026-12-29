@@ -707,7 +707,7 @@ function saveMission() {
     opcionales(m);
     state.missions.push(m);
     save();
-    toast(`Misión "${name}" añadida 🎯`);
+    toast(T`Misión "${name}" añadida 🎯`);
   }
   MF = null;
   showView("missions");
@@ -717,7 +717,7 @@ function saveMission() {
 async function deleteMission() {
   const m = state.missions.find(x => x.id === editingMissionId);
   if (!m) return;
-  if (!await ask(`¿Eliminar la misión "${m.name}" y su historial de rachas?`, "Eliminar", true)) return;
+  if (!await ask(T`¿Eliminar la misión "${m.name}" y su historial de rachas?`, "Eliminar", true)) return;
   state.missions = state.missions.filter(x => x.id !== editingMissionId);
   save();
   toast(tx("Misión eliminada"), "deshecho");

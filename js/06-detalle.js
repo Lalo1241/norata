@@ -394,11 +394,11 @@ function renderProjects() {
        backticks, y un backtick dentro de un template literal lo CIERRA. Con él
        dentro, la app entera dejaba de arrancar. */
     html += `
-    <div class="branch-card" data-rid="${escapeAttr(b)}" data-cota="${liveN} de ${list.length}" style="padding-bottom:14px">
+    <div class="branch-card" data-rid="${escapeAttr(b)}" data-cota="${T`${liveN} de ${list.length}`}" style="padding-bottom:14px">
       <div class="branch-head" style="margin-bottom:12px">
         <!-- Igual que en Talentos: el nombre se reescribe tocándolo -->
         <h3 class="renombrable" onclick="renombrarRamaProyectos('${enJS(b)}')" title="${escapeAttr(tx("Toca el nombre para renombrar el proyecto"))}">${escapeHtml(b)}${selloDeRama(b)}${icon("pen", 11)}</h3>
-        <span class="count">${liveN} de ${list.length}</span>
+        <span class="count">${T`${liveN} de ${list.length}`}</span>
         <div class="bhead-btns">
           ${branchMenu("p:" + b, [
             { title: enMapa ? tx("Verlo como lista") : tx("Verlo como mapa"),
@@ -615,7 +615,7 @@ function reacomodarEncargos() {
   state.projects = orden;
   save();
   renderProjects();
-  if (mudados.length === 1) toast(`${mudados[0].name} ahora vive en ${mudados[0].branch}`, "hecho");
+  if (mudados.length === 1) toast(T`${mudados[0].name} ahora vive en ${mudados[0].branch}`, "hecho");
 }
 
 /* ================= Las etapas dentro de la tarjeta =================
@@ -1194,9 +1194,10 @@ async function marcarAbuso(s, esGlobal) {
     save();
     renderDetail();
     await ask(
-      `Es el segundo día seguido registrando más de medio día de práctica en una sola habilidad.\n\n` +
-      `El sistema de habilidades solo sirve si refleja algo real, así que se retira un nivel completo en ${n === 1 ? tx("la habilidad que tenía") : `las ${n} habilidades que tenían`} nivel para recuperar.\n\n` +
-      `Ninguna baja de cero. Mañana puedes volver a registrar con normalidad.`,
+      tx("Es el segundo día seguido registrando más de medio día de práctica en una sola habilidad.") + "\n\n" +
+      (n === 1 ? tx("El sistema de habilidades solo sirve si refleja algo real, así que se retira un nivel completo en la habilidad que tenía nivel para recuperar.")
+        : T`El sistema de habilidades solo sirve si refleja algo real, así que se retira un nivel completo en las ${n} habilidades que tenían nivel para recuperar.`) + "\n\n" +
+      tx("Ninguna baja de cero. Mañana puedes volver a registrar con normalidad."),
       "Entendido", true);
     return;
   }
@@ -1249,11 +1250,11 @@ async function logActivity() {
   const after = levelInfo(s.xp).level;
   renderDetail();
   if (real === 0) {
-    toast(`Nivel máximo: práctica registrada, decaimiento frenado`, "logro");
+    toast(tx("Nivel máximo: práctica registrada, decaimiento frenado"), "logro");
   } else if (after > before) {
     celebrate(`Nivel ${after}`, `${s.name} sube de nivel`, s.color, s.icon, "habilidad");
   } else {
-    toast(`+${real} XP · práctica ${p.nivel}`, "logro");
+    toast(T`+${real} XP · práctica ${tx(p.nivel)}`, "logro");
   }
 }
 
@@ -1282,9 +1283,9 @@ async function borrarHistSeleccion() {
   if (!idx.length) { toast(tx("No hay nada marcado"), "atencion"); return; }
   const neto = idx.reduce((a, i) => a + ((s.log[i] && s.log[i].xp) || 0), 0);
   if (!await ask(
-    `Se quitarán ${idx.length} movimiento${idx.length === 1 ? "" : "s"} de ${s.name}` +
-    (neto !== 0 ? `, y con ${idx.length === 1 ? "él" : "ellos"} se ${neto > 0 ? "restarán" : "devolverán"} ${Math.abs(neto)} XP.` : ".") +
-    `\n\nEsto no se puede deshacer.`, "Quitar", true)) return;
+    (idx.length === 1 ? T`Se quitará 1 movimiento de ${s.name}.` : T`Se quitarán ${idx.length} movimientos de ${s.name}.`) +
+    (neto > 0 ? " " + T`Se restarán ${neto} XP.` : neto < 0 ? " " + T`Se devolverán ${-neto} XP.` : "") +
+    "\n\n" + tx("Esto no se puede deshacer."), "Quitar", true)) return;
   const fuera = new Set(idx);
   s.log = s.log.filter((_, i) => !fuera.has(i));
   s.xp = Math.max(0, s.xp - neto);
@@ -1292,7 +1293,7 @@ async function borrarHistSeleccion() {
   histSel.clear();
   save();
   renderDetail();
-  toast(`${idx.length} movimiento${idx.length === 1 ? "" : "s"} quitado${idx.length === 1 ? "" : "s"}`);
+  toast(idx.length === 1 ? tx("1 movimiento quitado") : T`${idx.length} movimientos quitados`);
 }
 
 /* ================= Render: árbol ================= */
@@ -1470,10 +1471,16 @@ function ramasEnOrden() {
    Las tarjetas de Proyectos se podían reordenar y las de Talentos no; al
    juntarlas se perdió también lo de Proyectos. El orden ya vivía en
    `ui.ramasTalentos` —es el que se sincroniza—, así que basta con moverla ahí. */
+/* La de arriba o la de abajo, tal como se ven: con el modo proyectos cada clase
+   va aparte, y cambiarla por una de la otra no movía nada en pantalla. */
+function vecinaDeRama(b, paso) {
+  const r = ramasDe("perks").filter(x => !modoProyectos() || esRamaDeProyecto(x) === esRamaDeProyecto(b));
+  return r[r.indexOf(b) + paso];
+}
 function moverRama(b, paso) {
-  const orden = ramasEnOrden();
-  const i = orden.indexOf(b), j = i + paso;
-  if (i < 0 || j < 0 || j >= orden.length) return;
+  const orden = [...ramasDe("perks")];
+  const i = orden.indexOf(b), j = orden.indexOf(vecinaDeRama(b, paso));
+  if (i < 0 || j < 0) return;
   [orden[i], orden[j]] = [orden[j], orden[i]];
   state.ui.ramasTalentos = orden;
   save();
@@ -1700,7 +1707,7 @@ function renderTree() {
        Va aquí fuera y no dentro de la plantilla porque un backtick dentro de
        un template literal lo cierra. */
     html += `
-    <div class="branch-card clase-${esP ? "proyecto" : "talento"}${isDesktop() && ramaDeAtajo() === b ? " rama-activa" : ""}" data-rama="${ba}" data-cota="${doneN} de ${reales.length}" style="--rc:${trazo(colR)}">
+    <div class="branch-card clase-${esP ? "proyecto" : "talento"}${isDesktop() && ramaDeAtajo() === b ? " rama-activa" : ""}" data-rama="${ba}" data-cota="${T`${doneN} de ${reales.length}`}" style="--rc:${trazo(colR)}">
       <span class="rama-pleca" aria-hidden="true"></span>
       <span class="rama-clase ${esP ? "proyecto" : "talento"}">${esP ? tx("Proyecto") : tx("Talento")}</span>
       <div class="branch-head">
@@ -1711,7 +1718,7 @@ function renderTree() {
              flecha justo al lado. El título baja de línea: nunca se corta con
              puntos suspensivos. -->
         <h3 class="renombrable" onclick="renombrarRama('${bj}')" title="${escapeAttr(tx("Toca el nombre para renombrar la rama"))}">${escapeHtml(b)}${selloDeRama(b)}${icon("pen", 11)}</h3>
-        <span class="count">${doneN} de ${reales.length}</span>
+        <span class="count">${T`${doneN} de ${reales.length}`}</span>
         <div class="bhead-btns">
           ${editing ? `
           <button class="badd solid on" onclick="toggleEditBranch('${bj}')" aria-label="${escapeAttr(tx("Salir del modo edición"))}" title="${escapeAttr(tx("Salir de edición"))}${isDesktop() ? " (C)" : ""}">
@@ -1735,8 +1742,8 @@ function renderTree() {
                 ? { title: tx("Terminar de editar"), hint: tx("Vuelve al modo normal"), icon: "lapiz", onclick: `toggleEditBranch('${bj}')` }
                 : { title: tx("Editar el mapa"), hint: tx("Mueve y conecta los nodos"), icon: "lapiz", onclick: `toggleEditBranch('${bj}')` }
             ]),
-            ...(bi > 0 ? [{ title: tx("Subir esta rama"), hint: tx("Un lugar más arriba en la lista"), icon: "flecha", onclick: `moverRama('${bj}', -1)` }] : []),
-            ...(bi < branches.length - 1 ? [{ title: tx("Bajar esta rama"), hint: tx("Un lugar más abajo en la lista"), icon: "flecha", onclick: `moverRama('${bj}', 1)` }] : []),
+            ...(vecinaDeRama(b, -1) ? [{ title: tx("Subir esta rama"), hint: tx("Un lugar más arriba en la lista"), icon: "flecha", onclick: `moverRama('${bj}', -1)` }] : []),
+            ...(vecinaDeRama(b, 1) ? [{ title: tx("Bajar esta rama"), hint: tx("Un lugar más abajo en la lista"), icon: "flecha", onclick: `moverRama('${bj}', 1)` }] : []),
             { title: esP ? tx("Convertir en rama de talento") : tx("Convertir en proyecto"),
               hint: esP ? tx("Lo logrado se vuelve permanente y deja de vigilarse su ritmo") : tx("Algo que se termina: se vigila su ritmo y avisa si se estanca"),
               icon: "reordenar", onclick: `cambiarClaseDeRama('${bj}')` },

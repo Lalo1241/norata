@@ -39,6 +39,28 @@
   const http = cap.Plugins && cap.Plugins.CapacitorHttp;
   document.documentElement.classList.add("nativa");
 
+  /* ---- Lo que se tocó fuera, sin perderlo (0.7.220) ----
+     Un widget o un aviso apunta y la página aplica, pero el WebView tarda
+     segundos en escribir `localStorage` al disco: con la app cerrada en ese
+     rato, lo aplicado se perdía y el complemento ya lo había olvidado. Ahora lo
+     guarda hasta que esto le dice que está a salvo, y aquí queda apuntado lo ya
+     aplicado para no contarlo dos veces. El apunte va ANTES de aplicar: los dos
+     llegan juntos al disco, y algo que falle al aplicarse no se repite siempre.
+     Un APK de antes no sabe guardar: contesta como siempre. */
+  window.norataRecoger = (plugin, campo, aplicar) => Promise.resolve(plugin.pendientes({ guardar: true })).then((r) => {
+    const todo = r && Array.isArray(r[campo]) ? r[campo] : [], llave = "norata-recogido-" + campo, clave = (e) => JSON.stringify(e);
+    if (!todo.length) return r;
+    let ya = [], ms = 15000;
+    try { ya = JSON.parse(localStorage.getItem(llave)) || []; } catch (e) { /* ilegible: como si no hubiera */ }
+    try { localStorage.setItem(llave, JSON.stringify(todo.map(clave))); } catch (e) { ms = 0; }
+    setTimeout(() => {
+      if (typeof plugin.recibidas === "function") Promise.resolve(plugin.recibidas({ ts: todo.map((e) => e.t) })).catch(() => null);
+    }, ms);
+    const nuevas = todo.filter((e) => !ya.includes(clave(e)));
+    if (nuevas.length) aplicar(nuevas);
+    return r;
+  });
+
   /* ---- El icono de cada mundo (0.7.145) ----
      En el APK, el icono de la pantalla de inicio es el del mundo puesto. Los
      dieciocho viajan dentro del APK como entradas de la app (`activity-alias`)

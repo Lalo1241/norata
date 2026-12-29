@@ -324,6 +324,24 @@ final class Avisos {
         return l;
     }
 
+    /* Lo que la página recoge no se suelta hasta que ella avisa que ya está en el
+       disco (`recibidas`). El WebView tarda segundos en escribirlo, y si Android
+       cerraba la app antes, lo marcado fuera se perdía. */
+    static synchronized JSONArray entregar(Context c) {
+        JSONArray l = leerLista(c, "entregadas"), n = vaciarCola(c);
+        for (int i = 0; i < n.length(); i++) l.put(n.opt(i));
+        guardar(c, "entregadas", l);
+        return l;
+    }
+
+    static synchronized void recibidas(Context c, JSONArray ts) {
+        java.util.HashSet<Long> ya = new java.util.HashSet<>();
+        for (int i = 0; ts != null && i < ts.length(); i++) ya.add(ts.optLong(i));
+        JSONArray l = leerLista(c, "entregadas"), n = new JSONArray();
+        for (int i = 0; i < l.length(); i++) if (!ya.contains(l.optJSONObject(i).optLong("t"))) n.put(l.opt(i));
+        guardar(c, "entregadas", n);
+    }
+
     /* ---------- El reloj en curso ----------
        Un aviso fijo con la cuenta atrás. La cuenta la lleva el SISTEMA
        (`setUsesChronometer`), no un proceso nuestro: así no hace falta un

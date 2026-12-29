@@ -65,13 +65,15 @@ public class WidgetsPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** → { marcas: [{ id, dia, d, t }], ir: "missions" | "nueva" | null }, y se olvidan. */
+    /** → { marcas: [{ id, dia, d, t }], ir: "missions" | "nueva" | null }. Se olvidan, o con
+        { guardar: true } se quedan aparte hasta `recibidas`. */
     @PluginMethod
     public void pendientes(PluginCall call) {
         Context c = getContext();
+        boolean guardar = Boolean.TRUE.equals(call.getBoolean("guardar", false));
         JSObject r = new JSObject();
         try {
-            r.put("marcas", new JSArray(Widgets.vaciarCola(c).toString()));
+            r.put("marcas", new JSArray((guardar ? Widgets.entregar(c) : Widgets.vaciarCola(c)).toString()));
         } catch (JSONException e) {
             r.put("marcas", new JSArray());
         }
@@ -79,5 +81,12 @@ public class WidgetsPlugin extends Plugin {
         Widgets.prefs(c).edit().remove("ir").apply();
         r.put("ir", ir);
         call.resolve(r);
+    }
+
+    /** { ts: [t, …] }: la página ya tiene en su disco lo que se tocó en esas horas. */
+    @PluginMethod
+    public void recibidas(PluginCall call) {
+        Widgets.recibidas(getContext(), call.getArray("ts"));
+        call.resolve();
     }
 }

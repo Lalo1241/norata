@@ -68,7 +68,7 @@ function fusionarMarcas(a, b, tope) {
 
 /* Una etapa hecha en cualquiera de los dos lados queda hecha: nadie deshace
    una etapa por accidente, y desmarcarla es raro comparado con marcarla. */
-function fusionarEtapas(a, b) {
+function fusionarEtapas(a, b, historia) {
   const porId = new Map();
   (a || []).concat(b || []).forEach(s => {
     if (!s || !s.id) return;
@@ -76,7 +76,19 @@ function fusionarEtapas(a, b) {
     if (!prev) { porId.set(s.id, Object.assign({}, s)); return; }
     prev.done = prev.done || s.done;
     prev.at = prev.at || s.at;
+    /* Lo que la etapa le dio a su habilidad va con ella, o desmarcarla no lo
+       devolvería. shortcut: marcada en los dos lados antes de juntarse suma
+       dos veces y devuelve una; si llega a pasar, hay que casarlas por `at`. */
+    if (!prev.dio && s.dio) prev.dio = s.dio;
     if (s.name) prev.name = s.name;
+  });
+  /* …salvo que lo último que se apuntó de ella sea que se reabrió: volvía
+     marcada, y desmarcarla otra vez le quitaba a la habilidad XP que ya había
+     devuelto. */
+  porId.forEach(s => {
+    const suyos = (historia || []).filter(e => e && e.at && /^Etapa (hecha|reabierta): /.test(e.event || "") && e.event.replace(/^Etapa \w+: /, "") === s.name);
+    const ultimo = suyos.sort((x, y) => String(x.at).localeCompare(String(y.at))).pop();
+    if (s.done && ultimo && /^Etapa reabierta/.test(ultimo.event)) { s.done = false; s.at = null; delete s.dio; }
   });
   // El orden lo pone quien tenga más etapas: es quien las editó por último
   const guia = (b || []).length >= (a || []).length ? b : a;
@@ -95,7 +107,7 @@ function fusionarItem(col, viejo, nuevo) {
   else if (col === "perks" || col === "projects") {
     r.history = unirPorClave(viejo.history, nuevo.history,
       e => (e.at || "") + "|" + (e.date || "") + "|" + (e.event || ""));
-    r.steps = fusionarEtapas(viejo.steps, nuevo.steps);
+    r.steps = fusionarEtapas(viejo.steps, nuevo.steps, r.history);
   }
   return r;
 }
@@ -293,6 +305,20 @@ function fusionarEstados(a, b, bEsMasNuevo) {
        fuera; se prefiere eso a resucitar cosas. */
     out[col] = [...porId.values()].filter(x => !out.borrados[x.id]);
   });
+
+  /* Con el modo proyectos nada baja, pero un dispositivo que aún no se había
+     enterado sí cobró el desgaste. Esos renglones son los únicos que nacen sin
+     `at`: los de después de encenderlo se quitan. */
+  const modo = (out.settings || {}).modoProyectos;
+  if (modo && modo.on) {
+    const desde = todayKey(new Date(modo.t));
+    (out.skills || []).forEach(s => {
+      const log = (s.log || []).filter(e => e.at || !(e.xp < 0) || !(e.date > desde));
+      if (log.length === (s.log || []).length) return;
+      s.log = log;
+      s.xp = log.reduce((t, e) => t + (Number(e.xp) || 0), 0);
+    });
+  }
 
   out.schemaVersion = SCHEMA;
   return out;

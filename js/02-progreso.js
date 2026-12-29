@@ -763,7 +763,8 @@ function revisarNivelExpedicion() {
 
      Las dos son opcionales a propósito: este archivo carga antes que los dos
      que las definen, y `revisarNivelExpedicion` también corre en el arranque. */
-  if (typeof sembrarLoApuntado === "function") sembrarLoApuntado();
+  // Con el modo proyectos no se planta nada que no agregaste; espera a que lo apagues
+  if (!modoProyectos() && typeof sembrarLoApuntado === "function") sembrarLoApuntado();
   guardarLocal(state);
   if (typeof aplicarModulos === "function") aplicarModulos();
   // En el modo proyectos el nivel se apunta y no se celebra: al apagarlo no llegan fiestas atrasadas

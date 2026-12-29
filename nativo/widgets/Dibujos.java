@@ -165,6 +165,26 @@ final class Dibujos {
         return b;
     }
 
+    /* Un proyecto: el símbolo que eligió la persona dentro del aro que llenan sus
+       etapas, como en la app (`aroDeProyecto`, js/05e-proyectos.js). El rombo de
+       un nodo no le decía nada a Eduardo. */
+    static Bitmap proyecto(Context c, float ladoDp, float parte, int carril, int color, Bitmap simbolo) {
+        Bitmap b = aro(c, ladoDp, ladoDp > 42 ? 3.5f : 3, parte, carril, color);
+        if (simbolo == null) return b;
+        float n = b.getWidth(), m = n * .27f;
+        new Canvas(b).drawBitmap(simbolo, null, new RectF(m, m, n - m, n - m), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        return b;
+    }
+
+    /* La imagen que manda la página (`data:image/png;base64,…`), o null. */
+    static Bitmap deTexto(String s) {
+        if (s == null || s.isEmpty()) return null;
+        try {
+            byte[] b = android.util.Base64.decode(s.substring(s.indexOf(',') + 1), android.util.Base64.DEFAULT);
+            return android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+        } catch (IllegalArgumentException e) { return null; }
+    }
+
     static Bitmap candado(Context c, int suave, int relleno) {
         int n = Math.round(dp(c, 46));
         Bitmap b = lienzo(n, n);

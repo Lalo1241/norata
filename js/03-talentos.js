@@ -167,10 +167,10 @@ async function investPerk(id) {
     return;
   }
 
-  const costTxt = p.cost > 0 ? `Costo: ${money(p.cost)}. ` : "";
+  const costTxt = p.cost > 0 ? T`Costo: ${money(p.cost)}.` + " " : "";
   const pregunta = t.llevaPlan
-    ? `¿Comenzar "${p.name}"? ${costTxt}Tendrás ${planLabel(p.planDays)} para lograrla.`
-    : `¿Comprar "${p.name}"? ${costTxt}Quedará asegurada de inmediato.`;
+    ? T`¿Comenzar "${p.name}"? ${costTxt}Tendrás ${planLabel(p.planDays)} para lograrla.`
+    : T`¿Comprar "${p.name}"? ${costTxt}Quedará asegurada de inmediato.`;
   if (!await ask(pregunta, t.llevaPlan ? "Comenzar" : "Comprar")) return;
 
   p.investedTotal = (p.investedTotal || 0) + (p.cost || 0);
@@ -186,7 +186,7 @@ async function investPerk(id) {
     p.startDate = todayKey();
     p.endDate = addDaysKey(p.startDate, p.planDays);
     p.history.unshift({ date: todayKey(), at: stamp(), event: `Inversión de ${money(p.cost)} — plan de ${planLabel(p.planDays)} iniciado` });
-    toast(`Plan iniciado: ${planLabel(p.planDays)}`, "logro");
+    toast(T`Plan iniciado: ${planLabel(p.planDays)}`, "logro");
   }
   save();
   renderPerkDetail();
@@ -197,7 +197,7 @@ async function completeHito(id) {
   const p = state.perks.find(x => x.id === id);
   if (!p || tipoDe(p) !== "hito" || p.status === "completed") return;
   if (perkStatus(p) === "locked") { toast(tx("Primero completa el requisito"), "atencion"); return; }
-  if (!await ask(`¿Dar por hecho "${p.name}"?`, "Hecho")) return;
+  if (!await ask(T`¿Dar por hecho "${p.name}"?`, "Hecho")) return;
   p.history = p.history || [];
   p.status = "completed";
   p.completedAt = todayKey();
@@ -212,7 +212,7 @@ async function completeHito(id) {
 async function completePerk(id) {
   const p = state.perks.find(x => x.id === id);
   if (!p || p.status !== "active") return;
-  if (!await ask(`¿Confirmas que lograste la meta de "${p.name}"? Se volverá permanente.`, tx("Sí, lo logré"))) return;
+  if (!await ask(T`¿Confirmas que lograste la meta de "${p.name}"? Se volverá permanente.`, tx("Sí, lo logré"))) return;
   p.status = "completed";
   p.completedAt = todayKey();
   p.history.unshift({ date: todayKey(), at: stamp(), event: "Meta lograda: talento permanente" });
@@ -226,11 +226,11 @@ async function completePerk(id) {
 async function failPerk(id) {
   const p = state.perks.find(x => x.id === id);
   if (!p || p.status !== "active") return;
-  if (!await ask(`¿Marcar "${p.name}" como perdido? Podrás reintentarlo más adelante (volviendo a invertir).`, tx("Lo perdí"), true)) return;
+  if (!await ask(T`¿Marcar "${p.name}" como perdido? Podrás reintentarlo más adelante (volviendo a invertir).`, tx("Lo perdí"), true)) return;
   p.status = "expired";
   p.history.unshift({ date: todayKey(), at: stamp(), event: tx("Plan vencido sin lograr la meta") });
   save();
-  toast(`El talento "${p.name}" se perdió. Puedes reintentarlo.`, "atencion");
+  toast(T`El talento "${p.name}" se perdió. Puedes reintentarlo.`, "atencion");
   renderPerkDetail();
   renderTree();
 }
@@ -249,10 +249,10 @@ async function revertirTalento(id) {
   if (!p || p.status !== "completed") return;
   const s = p.skillId ? state.skills.find(x => x.id === p.skillId) : null;
   const devuelve = [];
-  if (s && p.xpReward) devuelve.push(`${p.xpReward} XP a ${s.name}`);
+  if (s && p.xpReward) devuelve.push(T`${p.xpReward} XP a ${s.name}`);
   if (p.cost > 0) devuelve.push(money(p.cost));
-  const detalle = devuelve.length ? ` Se devolverá ${devuelve.join(" y ")}.` : "";
-  if (!await ask(`¿Deshacer "${p.name}"? Volverá al estado en el que estaba.${detalle}`, "Deshacer", true)) return;
+  const detalle = devuelve.length ? " " + T`Se devolverá ${devuelve.join(tx(" y "))}.` : "";
+  if (!await ask(T`¿Deshacer "${p.name}"? Volverá al estado en el que estaba.${detalle}`, "Deshacer", true)) return;
 
   if (s && p.xpReward) removeXp(s, p.xpReward, `Talento deshecho: ${p.name}`, `Talento · ${p.name}`);
   p.investedTotal = Math.max(0, (p.investedTotal || 0) - (p.cost || 0));
@@ -263,7 +263,7 @@ async function revertirTalento(id) {
   p.status = (metaDe(p).llevaPlan && p.startDate) ? "active" : null;
   p.history.unshift({ date: todayKey(), at: stamp(), event: "Deshecho: vuelve a estar pendiente" });
   save();
-  toast(`"${p.name}" vuelve a estar pendiente`, "deshecho");
+  toast(T`"${p.name}" vuelve a estar pendiente`, "deshecho");
   renderPerkDetail();
   renderTree();
 }
@@ -294,7 +294,7 @@ async function quitarEtapa(perkId, stepId) {
   if (!p) return;
   const s = (p.steps || []).find(x => x.id === stepId);
   if (!s) return;
-  if (!await ask(`¿Quitar la etapa "${s.name}"? El avance se recalcula con las que queden.`, "Quitar", true)) return;
+  if (!await ask(T`¿Quitar la etapa "${s.name}"? El avance se recalcula con las que queden.`, "Quitar", true)) return;
   p.steps = p.steps.filter(x => x.id !== stepId);
   p.history.unshift({ date: todayKey(), at: stamp(), event: `Etapa quitada: ${s.name}` });
   save();
@@ -316,19 +316,23 @@ function empezarSinPlan(p, motivo) {
   p.history.unshift({ date: todayKey(), at: stamp(), event: motivo || tx("Empezó") });
 }
 
-// `accion` es el botón del aviso, para quien necesite ofrecer «Deshacer»
-function togglePerkStep(perkId, stepId, accion) {
+/* `accion` es el botón del aviso, para quien necesite ofrecer «Deshacer».
+   `fuera` es una etapa marcada en un widget (js/13c-widgets.js): entra con el
+   día y la hora en que se tocó, y callada, que el widget ya lo dijo. */
+function togglePerkStep(perkId, stepId, accion, fuera) {
+  const dia = (fuera && fuera.dia) || todayKey(), hora = (fuera && fuera.at) || stamp();
   const p = state.perks.find(x => x.id === perkId);
   if (!p) return;
   if (perkStatus(p) === "available" && !(p.cost > 0)) empezarSinPlan(p, tx("Empezó al marcar su primera etapa"));
-  if (perkStatus(p) !== "active") return;
+  // La que se marcó en un widget antes de que venciera su plazo también vale
+  if (perkStatus(p) !== "active" && !(fuera && perkStatus(p) === "due")) return;
   const s = (p.steps || []).find(x => x.id === stepId);
   if (!s) return;
   const antes = perkProgress(p);
   s.done = !s.done;
-  s.at = s.done ? stamp() : null;
+  s.at = s.done ? hora : null;
   p.history.unshift({
-    date: todayKey(), at: stamp(),
+    date: dia, at: hora,
     event: `${s.done ? "Etapa hecha" : "Etapa reabierta"}: ${s.name}`
   });
   p.lastActivity = todayKey();
@@ -338,7 +342,7 @@ function togglePerkStep(perkId, stepId, accion) {
   let hab = null, nivelAntes = 0, sumo = 0;
   if (s.done && modoProyectos() && (hab = state.skills.find(x => x.id === p.skillId))) {
     nivelAntes = levelInfo(hab.xp).level;
-    sumo = addXp(hab, XP_ETAPA, T`Etapa: ${s.name}`, "Proyecto · " + p.name);
+    sumo = addXp(hab, XP_ETAPA, T`Etapa: ${s.name}`, "Proyecto · " + p.name, { date: dia, at: hora });
     s.dio = { hab: hab.id, xp: sumo };
   } else if (!s.done && s.dio) {
     const de = state.skills.find(x => x.id === s.dio.hab);
@@ -351,6 +355,7 @@ function togglePerkStep(perkId, stepId, accion) {
   /* El mapa también: la barrita de avance del nodo vive allí, y sin repintar
      se quedaba con el porcentaje viejo hasta la siguiente vez que se abría. */
   renderTree();
+  if (fuera) return;
   const ahora = perkProgress(p);
   // En el modo proyectos lo que sigue se pregunta en el Resumen, no aquí
   if (ahora >= 100 && antes < 100 && !modoProyectos()) toast(tx("Todas las etapas hechas. Confirma la meta cuando quieras"), "logro", accion);
@@ -648,7 +653,7 @@ function trimestreDe(key) {
 
 function tituloTrimestre(tid) {
   const [y, t] = tid.split("-T");
-  return `${t}º trim. ${y}`;
+  return T`${t}º trim. ${y}`;
 }
 
 /* A qué trimestre pertenece un talento: al de cuando se logró si ya está
@@ -766,9 +771,9 @@ async function guardarTrimestre(b, tid) {
      trabajo vivo en el ático tiene que ser una decisión visible y no una
      desaparición. */
   const detalle = sueltos
-    ? `Entran ${hechos} hecho${hechos === 1 ? "" : "s"} y ${sueltos} sin terminar. Los plazos de lo pendiente se congelan mientras esté guardado.`
-    : `Entran ${hechos} talento${hechos === 1 ? "" : "s"}, todos hechos.`;
-  if (!await ask(`¿Guardar el ${tituloTrimestre(tid)} de "${b}" en el ático? ${detalle}`, "Guardar")) return;
+    ? T`Hechos: ${hechos}. Sin terminar: ${sueltos}. Los plazos de lo pendiente se congelan mientras esté guardado.`
+    : hechos === 1 ? tx("Entra 1 talento, ya hecho.") : T`Entran ${hechos} talentos, todos hechos.`;
+  if (!await ask(T`¿Guardar el ${tituloTrimestre(tid)} de "${b}" en el ático? ${detalle}`, "Guardar")) return;
 
   dentro.forEach(p => {
     // R7: lo que estaba en curso deja de correr mientras esté dentro
@@ -789,7 +794,7 @@ async function guardarTrimestre(b, tid) {
   state.cajas.push(caja);
   save();
   renderTree();
-  toast(`${tituloTrimestre(tid)} guardado · ${dentro.length} talento${dentro.length === 1 ? "" : "s"}`, "hecho",
+  toast(dentro.length === 1 ? T`${tituloTrimestre(tid)} guardado · 1 talento` : T`${tituloTrimestre(tid)} guardado · ${dentro.length} talentos`, "hecho",
     { label: tx("Ver qué lleva"), onclick: `verCaja('${caja.id}')` });
 }
 
@@ -810,7 +815,7 @@ function abrirCaja(id) {
   restaurarPosiciones(c);
   save();
   renderTree();
-  toast(`${nombreCaja(c)} desplegado · el grupo sigue marcado en el mapa`, "deshecho",
+  toast(T`${nombreCaja(c)} desplegado · el grupo sigue marcado en el mapa`, "deshecho",
     { label: "Volver a guardar", onclick: `cerrarCaja('${c.id}')` });
 }
 
@@ -830,7 +835,7 @@ function cerrarCaja(id) {
   });
   save();
   renderTree();
-  toast(`${nombreCaja(c)} guardado de nuevo`, "hecho");
+  toast(T`${nombreCaja(c)} guardado de nuevo`, "hecho");
 }
 
 /* Renombrar es lo que convierte "3º trim. 2026" en "El semestre del examen".
@@ -848,7 +853,7 @@ async function renombrarCaja(id) {
   save();
   renderTree();
   if (ventanaCajaId === c.id) verCaja(c.id);
-  toast(`Ahora se llama ${nombreCaja(c)}`, "hecho");
+  toast(T`Ahora se llama ${nombreCaja(c)}`, "hecho");
 }
 
 /* Sacar UN talento sin desmontar el grupo entero. Sin esto, recuperar una
@@ -880,7 +885,7 @@ function sacarDeCaja(cajaId, perkId) {
   save();
   renderTree();
   if (ventanaCajaId === c.id) verCaja(c.id);
-  toast(`${p.name} salió de la caja`, "deshecho", { label: "Deshacer", onclick: "undoEditor()" });
+  toast(T`${p.name} salió de la caja`, "deshecho", { label: "Deshacer", onclick: "undoEditor()" });
 }
 
 /* ---- Agrupar a mano ----
@@ -897,11 +902,11 @@ async function crearGrupoCon(ids, branch) {
   if (dentro.length < 2) { toast(tx("Elige al menos dos nodos"), "atencion"); return null; }
   const yaAgrupado = dentro.filter(p => (state.cajas || []).some(c => c.perkIds.includes(p.id)));
   if (yaAgrupado.length) {
-    toast(`${yaAgrupado[0].name} ya está en otro grupo`, "atencion");
+    toast(T`${yaAgrupado[0].name} ya está en otro grupo`, "atencion");
     return null;
   }
   const nombre = await askText(
-    `Agrupar ${dentro.length} talentos`, "", "Agrupar",
+    T`Agrupar ${dentro.length} talentos`, "", "Agrupar",
     tx("El nombre del grupo. Puedes cambiarlo después."), 42);
   if (nombre === null) return null;
 
@@ -917,7 +922,7 @@ async function crearGrupoCon(ids, branch) {
   state.cajas.push(caja);
   save();
   renderTree();
-  toast(`${nombreCaja(caja)} · ${dentro.length} talentos agrupados`, "hecho",
+  toast(T`${nombreCaja(caja)} · ${dentro.length} talentos agrupados`, "hecho",
     { label: "Deshacer", onclick: `desagrupar('${caja.id}')` });
   return caja;
 }
@@ -935,7 +940,7 @@ function desagrupar(id) {
   limpiarEnlacesA(c.id);
   save();
   renderTree();
-  toast(`${nombreCaja(c)} deshecho · sus talentos siguen ahí`, "deshecho");
+  toast(T`${nombreCaja(c)} deshecho · sus talentos siguen ahí`, "deshecho");
 }
 
 /* El color del grupo. Vacío devuelve el automático: verde si todo está
@@ -1061,8 +1066,9 @@ async function borrarCaja(id) {
   if (!c) return;
   const { total, hechos } = resumenCaja(c);
   if (!await ask(
-    `¿Borrar "${nombreCaja(c)}"? Se van sus ${total} nodo${total === 1 ? "" : "s"} y no se puede deshacer. ` +
-    `El XP que dieron los ${hechos} logrado${hechos === 1 ? "" : "s"} se queda en tus habilidades.`,
+    (total === 1 ? T`¿Borrar "${nombreCaja(c)}"? Se va su nodo y no se puede deshacer.`
+      : T`¿Borrar "${nombreCaja(c)}"? Se van sus ${total} nodos y no se puede deshacer.`) +
+    (hechos ? " " + tx("El XP que ya te dieron se queda en tus habilidades.") : ""),
     "Borrar", true)) return;
   cerrarVentanaCaja();
   const fuera = new Set(c.perkIds);
@@ -1076,7 +1082,7 @@ async function borrarCaja(id) {
   limpiarEnlacesA(c.id);
   save();
   renderTree();
-  toast(`"${nombreCaja(c)}" borrada`, "deshecho");
+  toast(T`"${nombreCaja(c)}" borrada`, "deshecho");
 }
 
 /* ---- La rama tal como se dibuja ----

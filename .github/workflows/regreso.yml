@@ -27,7 +27,8 @@
 name: Regreso a una versión sana
 # El título de cada corrida dice si fue ensayo y a qué versión: es lo que el
 # Puesto de mando enseña en «Las últimas veces».
-run-name: ${{ inputs.ensayo && 'Ensayo (no publicó nada): regreso' || 'Regreso de emergencia' }} a la ${{ inputs.a }}
+# Entre comillas: un «: » suelto deja el archivo ilegible, y así estuvo del 3 oct al 29 dic 2026.
+run-name: "${{ inputs.ensayo && 'Ensayo (no publicó nada): regreso' || 'Regreso de emergencia' }} a la ${{ inputs.a }}"
 
 on:
   workflow_dispatch:

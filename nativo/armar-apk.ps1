@@ -5,9 +5,9 @@
 #
 #     powershell -ExecutionPolicy Bypass -File .\armar-apk.ps1
 #
-# Hace, en orden, lo que dicen los LEEME de nativo/avisos y nativo/salud:
-#   1. baja de GitHub los instaladores de avisos y de Health Connect y los
-#      corre (los dos se pueden correr dos veces: lo hecho se lo saltan);
+# Hace, en orden, lo que dicen los LEEME de nativo/avisos, nativo/salud,
+# nativo/respaldo y nativo/widgets:
+#   1. baja de GitHub los cuatro instaladores y los corre (se pueden correr dos veces: lo hecho se lo saltan);
 #   2. trae la web (`traer-web.mjs`) y sincroniza Capacitor;
 #   3. arma el APK firmado con la llave de siempre (`assembleRelease`);
 #   4. lo copia a Descargas como Norata-<versión>.apk.
@@ -34,9 +34,13 @@ $crudo = "https://raw.githubusercontent.com/Lalo1241/norata/main"
 Paso "Bajar los instaladores" {
   Invoke-WebRequest "$crudo/nativo/avisos/instalar-avisos.js" -OutFile "instalar-avisos.js" -UseBasicParsing
   Invoke-WebRequest "$crudo/nativo/salud/instalar-salud.js" -OutFile "instalar-salud.js" -UseBasicParsing
+  Invoke-WebRequest "$crudo/nativo/respaldo/instalar-respaldo.js" -OutFile "instalar-respaldo.js" -UseBasicParsing
+  Invoke-WebRequest "$crudo/nativo/widgets/instalar-widgets.js" -OutFile "instalar-widgets.js" -UseBasicParsing
 }
 Paso "Avisos (recordatorios de misiones)" { node instalar-avisos.js }
 Paso "Health Connect" { node instalar-salud.js }
+Paso "Guardar el respaldo" { node instalar-respaldo.js }
+Paso "Widgets" { node instalar-widgets.js }
 Paso "Traer la web" { node traer-web.mjs }
 Paso "Sincronizar Capacitor" { npx cap sync android }
 

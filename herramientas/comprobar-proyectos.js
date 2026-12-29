@@ -33,3 +33,23 @@ assert.equal(ctx.modoProyectos(), false, "nace apagado");
 ctx.state.jornada = undefined;
 assert.equal(ctx.minutosDeNodo("a1"), 0);
 console.log("Tus proyectos hoy: bien");
+
+/* Lo marcado en un widget no se pierde ni se cuenta dos veces si Android cierra
+   la app antes de que la página llegue al disco (js/13-nativo.js). */
+(async () => {
+  const src = fs.readFileSync(path.join(__dirname, "../js/13-nativo.js"), "utf8").replace(/\r/g, "");
+  const i = src.indexOf("window.norataRecoger ="), codigo = src.slice(i, src.indexOf("\n  });\n", i) + 6);
+  const nativo = { l: [{ id: "x", t: 1 }], pendientes: async () => ({ marcas: nativo.l.slice() }), recibidas: async ({ ts }) => { nativo.l = nativo.l.filter(e => !ts.includes(e.t)); } };
+  const pagina = disco => {
+    const d = { ...disco }, cola = [], c = { window: {}, setTimeout: f => cola.push(f), localStorage: { getItem: k => d[k] || null, setItem: (k, v) => { d[k] = v; } } };
+    vm.createContext(c); vm.runInContext(codigo, c);
+    return { d, cola, abre: async () => { let n = 0; await c.window.norataRecoger(nativo, "marcas", l => { n += l.length; }); return n; } };
+  };
+  assert.equal(await pagina({}).abre(), 1);
+  const p = pagina({});
+  assert.equal(await p.abre(), 1, "se cerró sin llegar al disco: se vuelve a aplicar");
+  assert.equal(await pagina(p.d).abre(), 0, "sí llegó: no se cuenta otra vez");
+  await Promise.all(p.cola.map(f => f()));
+  assert.equal(nativo.l.length, 0, "ya a salvo, el complemento la suelta");
+  console.log("Lo que se toca fuera: bien");
+})().catch(e => { console.error(e); process.exit(1); });

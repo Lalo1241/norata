@@ -225,7 +225,7 @@ async function crearTableroMisiones() {
   state.tableros.push({ id: uid(), nombre });
   save();
   renderMissions();
-  toast(`Tablero "${nombre}" creado`, "hecho");
+  toast(T`Tablero "${nombre}" creado`, "hecho");
 }
 
 async function renombrarTableroMisiones(id) {
@@ -235,8 +235,8 @@ async function renombrarTableroMisiones(id) {
   const actual = propio ? propio.nombre : ((state.ui && state.ui.nombresTablero && state.ui.nombresTablero[id]) || fijo.nombre);
 
   const nombre = await askText(
-    `Renombrar "${actual}"`, actual, "Renombrar",
-    fijo ? `Déjalo vacío para volver a "${fijo.nombre}".` : "", 28);
+    T`Renombrar "${actual}"`, actual, "Renombrar",
+    fijo ? T`Déjalo vacío para volver a "${tx(fijo.nombre)}".` : "", 28);
   if (nombre === null || nombre === actual) return;
 
   if (propio) {
@@ -250,7 +250,7 @@ async function renombrarTableroMisiones(id) {
   }
   save();
   renderMissions();
-  toast(`Ahora se llama "${nombre || fijo.nombre}"`, "hecho");
+  toast(T`Ahora se llama "${nombre || tx(fijo.nombre)}"`, "hecho");
 }
 
 async function borrarTableroMisiones(id) {
@@ -269,7 +269,7 @@ async function borrarTableroMisiones(id) {
   state.tableros = state.tableros.filter(x => x.id !== id);
   save();
   renderMissions();
-  toast(`Tablero "${t.nombre}" borrado`, "hecho");
+  toast(T`Tablero "${t.nombre}" borrado`, "hecho");
 }
 
 /* Tolera el formato viejo (un número) además del nuevo (lista de marcas):
@@ -445,13 +445,13 @@ function logMission(id, delta, opciones) {
     if (!alMes && st > 0 && st % 7 === 0) {
       celebrate(`${st} días seguidos`, m.name, m.color || "#5fe0b0", m.icon, "racha");
     } else {
-      toast(`${m.name} cumplida${m.xp ? ` · +${m.xp} XP` : ""}${st > 1 ? (alMes ? ` · ${T`${st} meses seguidos`}` : ` · racha ${st}`) : ""}${
-        esperaba > 0 ? ` · tras ${fraseDias(esperaba)} esperando` : ""}`, "logro");
+      toast(`${T`${m.name} cumplida`}${m.xp ? ` · +${m.xp} XP` : ""}${st > 1 ? (alMes ? ` · ${T`${st} meses seguidos`}` : T` · racha ${st}`) : ""}${
+        esperaba > 0 ? T` · tras ${fraseDias(esperaba)} esperando` : ""}`, "logro");
     }
   } else if (delta > 0) {
-    toast(`${m.name}: ${after} de ${target}`, "hecho");
+    toast(T`${m.name}: ${after} de ${target}`, "hecho");
   } else {
-    toast(`${m.name}: ${after} de ${target}`, "deshecho", { label: "Rehacer", onclick: `logMission('${m.id}', 1)` });
+    toast(T`${m.name}: ${after} de ${target}`, "deshecho", { label: "Rehacer", onclick: `logMission('${m.id}', 1)` });
   }
 }
 

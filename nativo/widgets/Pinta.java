@@ -83,6 +83,134 @@ final class Pinta {
         return id;
     }
 
+    /* ---------- El proyecto del modo proyectos (0.7.219) ----------
+       `proy` solo viene con el modo encendido. `pasos` trae las etapas hechas hoy
+       y las que siguen; marcar una aquí las recorre sin abrir la app. */
+    static JSONObject paso(JSONObject p, boolean hecho) {
+        JSONArray ps = p == null ? null : p.optJSONArray("pasos");
+        JSONObject r = null;
+        for (int i = 0; ps != null && i < ps.length(); i++) {
+            JSONObject o = ps.optJSONObject(i);
+            if (o == null || Widgets.cumplida(o) != hecho) continue;
+            r = o;
+            if (!hecho) return r;   // la primera pendiente; de las hechas, la última
+        }
+        return r;
+    }
+
+    private static int etapasHechas(JSONObject p) {
+        JSONArray ps = p.optJSONArray("pasos");
+        int n = p.optInt("base");
+        for (int i = 0; ps != null && i < ps.length(); i++) if (ps.optJSONObject(i) != null && Widgets.cumplida(ps.optJSONObject(i))) n++;
+        return n;
+    }
+
+    private static float parteDe(JSONObject p) { return p.optInt("t") > 0 ? etapasHechas(p) / (float) p.optInt("t") : 0; }
+
+    private static android.graphics.Bitmap figuraDe(Context c, JSONObject f, JSONObject p, float lado) {
+        return Dibujos.proyecto(c, lado, parteDe(p), Widgets.color(f, "carril", "#2c3744"), Widgets.tono(p.optString("c", null), "#5fe0b0"), Dibujos.deTexto(p.optString("icono", "")));
+    }
+
+    /* ---------- Mi proyecto ----------
+       La tarjeta de arriba del Resumen, en la pantalla de inicio: qué toca, un
+       botón para dedicarle un rato y otro para marcarlo. El rato corre sin
+       abrir la app, por el mismo camino que el widget del Pomodoro; con un
+       tramo en marcha, el botón lo pausa y arriba se ve la cuenta. */
+    static RemoteViews proyecto(Context c, AppWidgetManager m, int widget) {
+        RemoteViews v = molde(c, "widget_proy");
+        if (v == null) return null;
+        JSONObject f = Widgets.foto(c), p = f.optJSONObject("proy");
+        marco(c, v, f, null, false);
+        int texto = Widgets.color(f, "texto", "#eef3f1"), suave = Widgets.color(f, "suave", "#93a0ab"), sobre = Widgets.color(f, "sobre", "#10151d"),
+                tono = Widgets.color(f, "tono", "#263a38"), tonoTinta = Widgets.color(f, "tonoTinta", "#5fe0b0"), boton = Widgets.color(f, "boton", "#5fe0b0");
+        boolean hay = p != null && p.has("n");
+        JSONObject sig = hay ? paso(p, false) : null, hecho = hay ? paso(p, true) : null;
+
+        // ---- La cabecera: el proyecto, cuánto lleva y la cuenta si corre un tramo ----
+        ver(c, v, "wy_fig", hay);
+        ver(c, v, "w_ic", !hay);
+        tenir(c, v, "w_ic", Widgets.color(f, "marca", "#5fe0b0"));
+        if (hay) v.setImageViewBitmap(Widgets.id(c, "wy_fig"), figuraDe(c, f, p, 38));
+        texto(c, v, "w_titulo", hay ? p.optString("n") : Widgets.tx(f, "proy", "Mi proyecto"), texto);
+        ver(c, v, "wy_sub", hay && p.optInt("t") > 0);
+        if (hay) texto(c, v, "wy_sub", con(con(Widgets.tx(f, "etapas", "{a} de {b} etapas hechas"), "{a}", etapasHechas(p)), "{b}", p.optInt("t")), suave);
+
+        long ya = System.currentTimeMillis();
+        JSONObject r = hay ? Widgets.relojAvisos(c) : null;
+        boolean pausa = r != null && r.optBoolean("pausado"), corre = r != null && !pausa && (r.optLong("fin", 0) > ya || r.optLong("inicio", 0) > 0);
+        boolean sube = r != null && (r.optLong("inicio", 0) > 0 || (pausa && r.optLong("transcurrido", 0) > 0));
+        long resto = corre ? (sube ? ya - r.optLong("inicio") : r.optLong("fin") - ya) : pausa ? (sube ? r.optLong("transcurrido") : r.optLong("restante")) : 0;
+        int crono = Widgets.id(c, "wp_crono");
+        boolean cuenta = corre && resto < Widgets.HORA;
+        ver(c, v, "wp_crono", cuenta);
+        ver(c, v, "wp_t", !cuenta && (corre || pausa));
+        if (cuenta) {
+            v.setChronometer(crono, sube ? SystemClock.elapsedRealtime() - resto : SystemClock.elapsedRealtime() + resto, null, true);
+            if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(crono, !sube);
+            v.setTextColor(crono, texto);
+        } else {
+            v.setChronometer(crono, SystemClock.elapsedRealtime(), null, false);
+            texto(c, v, "wp_t", Widgets.cuenta(f, resto, sube), pausa ? Widgets.color(f, "cursoTinta", "#f5d76e") : texto);
+        }
+
+        // ---- Lo que toca ----
+        ver(c, v, "wy_ahora", sig != null);
+        texto(c, v, "wy_ahora", Widgets.tx(f, "ahora", "Ahora"), hay ? Widgets.tono(p.optString("ct", null), "#5fe0b0") : suave);
+        texto(c, v, "wy_paso", sig != null ? sig.optString("n") : hay ? p.optString("fin")
+                : p != null ? p.optString("vacio") : f.has("dias") ? Widgets.tx(f, "proy_apagado", "Enciende el modo proyectos en Ajustes.")
+                : Widgets.tx(f, "abre", "Abre Norata para ver tu día."), texto);
+
+        boolean cabe = medida(m, widget, 300, 180)[1] >= 160;
+        v.setTextViewTextSize(Widgets.id(c, "wy_paso"), android.util.TypedValue.COMPLEX_UNIT_DIP, cabe && hay ? 18 : 15);
+
+        // ---- Los botones ----
+        String foco = hay ? p.optString("foco") : "", b, que = null, ir, icono = "widget_ic_play";
+        boolean amarillo = false, marcar = sig != null;
+        if (corre && r.optBoolean("pausable", true)) { b = Widgets.tx(f, "pausar", "Pausar"); que = "pausa"; ir = "jornada:pausar"; icono = "widget_ic_pausa"; amarillo = true; }
+        else if (corre) { b = Widgets.tx(f, "abrir", "Abrir"); ir = "jornada"; icono = null; }
+        else if (pausa) { b = Widgets.tx(f, "seguir", "Seguir"); que = "seguir"; ir = "jornada:seguir"; }
+        // Un tramo que terminó con la app cerrada lo anota la app: empezar otro encima lo perdería.
+        else if (r != null && r.optJSONObject("siguiente") == null) { b = Widgets.tx(f, "abrir", "Abrir"); ir = "jornada"; icono = null; }
+        else if (sig != null && !foco.isEmpty()) { b = foco; que = "iniciar-proy"; ir = "proyecto:enfocar"; }
+        else if (sig != null) { b = Widgets.tx(f, "marcar", "Marcar hecha"); ir = null; icono = null; marcar = false; }
+        else { b = p != null && !hay ? p.optString("b") : Widgets.tx(f, "abrir", "Abrir"); ir = hay ? "proyecto" : p != null ? p.optString("ir") : f.has("dias") ? "modulos" : "summary"; icono = null; }
+        tenir(c, v, "wp_b_fondo", amarillo ? Widgets.color(f, "curso", "#f5d76e") : boton);
+        texto(c, v, "wp_b_tx", b, sobre);
+        ver(c, v, "wp_b_ic", icono != null);
+        if (icono != null) {
+            v.setImageViewResource(Widgets.id(c, "wp_b_ic"), Widgets.recurso(c, "drawable", icono));
+            tenir(c, v, "wp_b_ic", sobre);
+        }
+        JSONObject pm = f.optJSONObject("pomo");
+        boolean aqui = que != null && Widgets.hayAvisos(c) && (r != null && (corre || pausa) || (pm != null && arranque(pm, "proyecto", "") != null));
+        if (ir == null) v.setOnClickPendingIntent(Widgets.id(c, "wp_b"), Widgets.alMarcar(c, sig.optString("id")));
+        else if (aqui) v.setOnClickPendingIntent(Widgets.id(c, "wp_b"), Widgets.alPomo(c, que, widget));
+        else tocar(c, v, "wp_b", ir);
+        ver(c, v, "wp_b2", marcar);
+        if (marcar) {
+            tenir(c, v, "wp_b2_fondo", tono);
+            texto(c, v, "wp_b2_tx", Widgets.tx(f, "marcar", "Marcar hecha"), tonoTinta);
+            v.setOnClickPendingIntent(Widgets.id(c, "wp_b2"), Widgets.alMarcar(c, sig.optString("id")));
+        }
+
+        /* ---- El renglón de abajo ----
+           Marcar quita la etapa de la vista, así que un toque sin querer se
+           deshace aquí. Sin nada hecho hoy, dice lo que viene. */
+        JSONArray ps = hay ? p.optJSONArray("pasos") : null;
+        String luego = "";
+        for (int i = 0; ps != null && i + 1 < ps.length(); i++) if (ps.optJSONObject(i) == sig && sig != null) luego = ps.optJSONObject(i + 1).optString("n");
+        ver(c, v, "wy_pie", cabe && (hecho != null || !luego.isEmpty()));
+        ver(c, v, "wy_des", hecho != null);
+        texto(c, v, "wy_luego", hecho != null ? con(Widgets.tx(f, "hecha", "Hecha: {n}"), "{n}", hecho.optString("n"))
+                : con(Widgets.tx(f, "despues", "Después: {n}"), "{n}", luego), suave);
+        if (hecho != null) {
+            texto(c, v, "wy_des", Widgets.tx(f, "deshacer", "Deshacer"), tonoTinta);
+            v.setOnClickPendingIntent(Widgets.id(c, "wy_des"), Widgets.alMarcar(c, hecho.optString("id")));
+        }
+        tocar(c, v, "w_cuerpo", hay ? "proyecto" : ir);
+        return v;
+    }
+
     /* ---------- Lo que sigue ---------- */
     static RemoteViews sigue(Context c, AppWidgetManager m, int widget) {
         RemoteViews v = molde(c, "widget_sigue");
@@ -148,9 +276,10 @@ final class Pinta {
         RemoteViews v = molde(c, "widget_racha");
         if (v == null) return null;
         JSONObject f = Widgets.foto(c);
-        marco(c, v, f, Widgets.tx(f, "racha", "Racha"), false);
         JSONObject r = f.optJSONObject("racha");
         if (r == null) r = new JSONObject();
+        boolean avance = r.optBoolean("avance");   // el modo proyectos: días con avance, sin racha que encender
+        marco(c, v, f, avance ? Widgets.tx(f, "semana", "Esta semana") : Widgets.tx(f, "racha", "Racha"), false);
         int texto = Widgets.color(f, "texto", "#eef3f1"), suave = Widgets.color(f, "suave", "#93a0ab");
         JSONArray claves = r.optJSONArray("claves"), dias = r.optJSONArray("dias");
         int umbral = Math.max(1, r.optInt("umbral", 3)), previas = r.optInt("previas");
@@ -178,8 +307,9 @@ final class Pinta {
         for (int x : on) n += x;
         boolean ok = n >= umbral;
         int semanas = previas + (ok ? 1 : 0);
-        texto(c, v, "wr_num", String.valueOf(semanas), texto);
-        texto(c, v, "wr_rot", semanas == 1 ? Widgets.tx(f, "semana_1", "semana\nencendida") : Widgets.tx(f, "semanas_n", "semanas\nencendidas"), suave);
+        texto(c, v, "wr_num", String.valueOf(avance ? n : semanas), texto);
+        texto(c, v, "wr_rot", avance ? (n == 1 ? Widgets.tx(f, "dia_1", "día\ncon avance") : Widgets.tx(f, "dias_n", "días\ncon avance"))
+                : semanas == 1 ? Widgets.tx(f, "semana_1", "semana\nencendida") : Widgets.tx(f, "semanas_n", "semanas\nencendidas"), suave);
         int[] md = medida(m, widget, 150, 200);
         v.setImageViewBitmap(Widgets.id(c, "wr_semana"), Dibujos.semana(c, Math.max(90, md[0] - 28), on, idx, r.optString("letras", "DLMMJVS"),
                 Widgets.color(f, "hecho", "#5fe0b0"), Widgets.color(f, "carril", "#2c3744"), suave, texto, Widgets.color(f, "fondo", "#1b222c")));
@@ -188,7 +318,9 @@ final class Pinta {
                 : previas == 0 && n == 0 ? Widgets.tx(f, "semana_0", "Tu semana empieza con el primer día")
                 : falta == 1 ? Widgets.tx(f, "falta_1", "Falta 1 día para encender esta semana")
                 : con(Widgets.tx(f, "faltan_n", "Faltan {n} días para encender esta semana"), "{n}", falta);
-        texto(c, v, "wr_nota", nota, ok ? Widgets.color(f, "hechoTinta", "#5fe0b0") : previas == 0 && n == 0 ? suave : Widgets.color(f, "cursoTinta", "#f5d76e"));
+        if (avance) texto(c, v, "wr_nota", on[idx] == 1 ? Widgets.tx(f, "avance_si", "Hoy ya avanzaste") : Widgets.tx(f, "avance_no", "Una etapa o una misión y sumas hoy"),
+                on[idx] == 1 ? Widgets.color(f, "hechoTinta", "#5fe0b0") : suave);
+        else texto(c, v, "wr_nota", nota, ok ? Widgets.color(f, "hechoTinta", "#5fe0b0") : previas == 0 && n == 0 ? suave : Widgets.color(f, "cursoTinta", "#f5d76e"));
         tocar(c, v, "w_cuerpo", "racha");
         return v;
     }
@@ -198,9 +330,20 @@ final class Pinta {
         RemoteViews v = molde(c, "widget_exp");
         if (v == null) return null;
         JSONObject f = Widgets.foto(c);
-        marco(c, v, f, Widgets.tx(f, "exp", "Expedición"), true);
-        JSONObject e = f.optJSONObject("exp");
+        JSONObject e = f.optJSONObject("exp"), p = f.optJSONObject("proy");
         if (e == null) e = new JSONObject();
+        marco(c, v, f, p != null ? Widgets.tx(f, "proy", "Mi proyecto") : Widgets.tx(f, "exp", "Expedición"), true);
+        if (p != null) {   // con el modo no hay expedición: el mismo aro, con las etapas de tu proyecto
+            boolean hay = p.has("n");
+            v.setImageViewBitmap(Widgets.id(c, "we_aro"), Dibujos.aro(c, 94, 8, parteDe(p), Widgets.color(f, "carril", "#2c3744"), Widgets.tono(p.optString("c", null), "#5fe0b0")));
+            texto(c, v, "we_num", hay ? String.valueOf(etapasHechas(p)) : "", Widgets.color(f, "texto", "#eef3f1"));
+            texto(c, v, "we_niv", hay ? con(Widgets.tx(f, "de_etapas", "de {n} etapas"), "{n}", p.optInt("t")) : "", Widgets.color(f, "suave", "#93a0ab"));
+            texto(c, v, "we_linea", hay ? p.optString("n") : p.optString("vacio"), Widgets.color(f, "suave", "#93a0ab"));
+            ver(c, v, "we_candado", false);
+            ver(c, v, "we_chip", false);
+            tocar(c, v, "w_cuerpo", hay ? "proyecto" : p.optString("ir"));
+            return v;
+        }
         int texto = Widgets.color(f, "texto", "#eef3f1"), suave = Widgets.color(f, "suave", "#93a0ab");
         v.setImageViewBitmap(Widgets.id(c, "we_aro"), Dibujos.aro(c, 94, 8, (float) e.optDouble("pct", 0) / 100f,
                 Widgets.color(f, "carril", "#2c3744"), Widgets.color(f, "acento", "#5fe0b0")));
@@ -231,6 +374,7 @@ final class Pinta {
         tenir(c, v, "wa_mision_ic", sobre);
         texto(c, v, "wa_mision_tx", Widgets.tx(f, "mision", "Misión"), sobre);
         tenir(c, v, "wa_hab_fondo", tono);
+        v.setImageViewResource(Widgets.id(c, "wa_hab_ic"), Widgets.recurso(c, "drawable", f.optJSONObject("proy") != null ? "widget_ic_bandera" : "widget_ic_estrella"));
         tenir(c, v, "wa_hab_ic", tinta);
         texto(c, v, "wa_hab_tx", Widgets.tx(f, "habilidad", "Habilidad"), tinta);
         tenir(c, v, "wa_reloj_fondo", tono);
@@ -267,12 +411,19 @@ final class Pinta {
         v.setImageViewBitmap(Widgets.id(c, "wc_barra"), Dibujos.barra(c, Math.max(80, md[0] - 28), (float) h.optDouble("pct", 0) / 100f,
                 Widgets.color(f, "carril", "#2c3744"), acento));
         String mid = h.optString("mid", "");
-        boolean bien = h.optBoolean("bien");
+        // «Hoy» es el día de la foto: si nadie abrió la app desde ayer, ya no vale.
+        boolean bien = h.optBoolean("bien") && Widgets.hoy(f).equals(h.optString("dia", Widgets.hoy(f)));
         Widgets.Plan p = Widgets.plan(f);
         for (JSONObject o : p.filas) if (!mid.isEmpty() && mid.equals(o.optString("id")) && Widgets.cumplida(o)) bien = true;
+        String a2 = h.optString("a2", "");
+        if (!bien && mid.startsWith("etapa|")) {
+            JSONObject toca = paso(f.optJSONObject("proy"), false);
+            mid = toca != null ? toca.optString("id") : "";
+            a2 = toca != null ? toca.optString("n") : "";
+        }
         tenir(c, v, "wc_punto", bien ? Widgets.color(f, "hecho", "#5fe0b0") : Widgets.color(f, "curso", "#f5d76e"));
         texto(c, v, "wc_a1", bien ? Widgets.tx(f, "aldia", "Al día") : h.optString("a1", ""), texto);
-        texto(c, v, "wc_a2", bien ? Widgets.tx(f, "practicaste", "Hoy ya practicaste") : h.optString("a2", ""), suave);
+        texto(c, v, "wc_a2", bien ? Widgets.tx(f, "practicaste", "Hoy ya practicaste") : a2, suave);
         ver(c, v, "wc_b", !bien);
         if (!bien) {
             tenir(c, v, "wc_b_fondo", Widgets.color(f, "tono", "#263a38"));
@@ -291,11 +442,22 @@ final class Pinta {
         if (v == null) return null;
         JSONObject f = Widgets.foto(c);
         marco(c, v, f, null, false);
-        JSONObject n = f.optJSONObject("nodo");
+        JSONObject n = f.optJSONObject("nodo"), p = f.optJSONObject("proy");
         if (n == null) n = new JSONObject();
+        if (p != null) {   // con el modo, el proyecto de arriba y lo que toca de él
+            boolean hay = p.has("n");
+            JSONObject sig = paso(p, false);
+            n = new JSONObject();
+            try {
+                n.put("r1", hay ? p.optString("n") : Widgets.tx(f, "proy", "Mi proyecto"));
+                n.put("r2", sig != null ? sig.optString("n") : hay ? p.optString("fin") : p.optString("vacio"));
+                n.put("h", hay ? etapasHechas(p) : 0);
+                n.put("t", p.optInt("t"));
+            } catch (org.json.JSONException e) { /* se queda lo que haya */ }
+        }
         int texto = Widgets.color(f, "texto", "#eef3f1"), suave = Widgets.color(f, "suave", "#93a0ab"), acento = Widgets.color(f, "acento", "#5fe0b0");
         boolean cerrado = n.optBoolean("cerrado") || !n.has("r2");
-        v.setImageViewBitmap(Widgets.id(c, "wn_fig"), cerrado
+        v.setImageViewBitmap(Widgets.id(c, "wn_fig"), p != null ? figuraDe(c, f, p, 46) : cerrado
                 ? Dibujos.candado(c, suave, Widgets.color(f, "tonoA", "#263a38"))
                 : Dibujos.figura(c, n.optString("tipo", "hito"), acento, Widgets.color(f, "tonoA", "#263a38")));
         texto(c, v, "wn_r1", n.optString("r1", Widgets.tx(f, "ramas", "Ramas")), suave);
@@ -308,7 +470,7 @@ final class Pinta {
                     Widgets.color(f, "carril", "#2c3744"), acento));
             texto(c, v, "wn_cuenta", con(con(Widgets.tx(f, "de", "{a} de {b}"), "{a}", n.optInt("h")), "{b}", total), suave);
         }
-        tocar(c, v, "w_cuerpo", "tree");
+        tocar(c, v, "w_cuerpo", p == null ? "tree" : p.has("n") ? "proyecto" : p.optString("ir"));
         return v;
     }
 
@@ -373,7 +535,7 @@ final class Pinta {
     private static JSONObject arranque(JSONObject pm, String cual, String modo) {
         JSONObject ini = pm.optJSONObject("inicios");
         if (ini == null) return null;
-        if ("rutina".equals(cual)) return ini.optJSONObject("rutina");
+        if (!"hf".equals(cual)) return ini.optJSONObject(cual);
         JSONObject hf = ini.optJSONObject("hf");
         return hf == null ? null : hf.optJSONObject(modo);
     }
@@ -415,6 +577,12 @@ final class Pinta {
             case "iniciar-dia": {
                 if (r != null && !quieto(r)) break;
                 JSONObject ini = r != null && r.optJSONObject("siguiente") != null ? r.optJSONObject("siguiente") : arranque(pm, "rutina", "");
+                if (ini != null) Widgets.aAvisos(c, "iniciar", ini);
+                break;
+            }
+            case "iniciar-proy": {
+                if (r != null && (!quieto(r) || r.optJSONObject("siguiente") == null)) break;
+                JSONObject ini = arranque(pm, "proyecto", "");
                 if (ini != null) Widgets.aAvisos(c, "iniciar", ini);
                 break;
             }

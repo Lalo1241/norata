@@ -318,6 +318,65 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.220 · 29 dic 2026
+
+**Un parche de correcciones antes de que Eduardo instale el APK.** Lo pidió
+así: que se busquen los errores «por todos lados» y se arreglen de una vez, sin
+esperar a que los encuentre él. Se revisó con un recorrido por todas las
+pantallas (teléfono de 320 y 375 px, tableta y PC; de día y de noche; vacío y
+con textos larguísimos; en inglés y con el modo apagado), una lectura del código
+hecha aparte y el emulador de Android.
+
+- **Lo marcado en un widget o un aviso ya no se pierde si la app se cierra
+  enseguida.** El complemento olvidaba la marca al entregarla y el WebView tarda
+  segundos en escribir el disco. Ahora la guarda hasta que la página avisa que
+  está a salvo (`norataRecoger`, js/13-nativo.js; `entregar` y `recibidas` en los
+  dos complementos). Pide el APK nuevo; con uno de antes sigue como estaba.
+- **Exportar el respaldo desde la app de Android guarda el archivo**
+  (`nativo/respaldo/`). Decía «Respaldo exportado» y no había archivo.
+- **La sincronía conserva qué dio cada etapa** (`dio`), así que desmarcarla en
+  otro dispositivo devuelve el XP justo; una etapa reabierta ya no vuelve marcada;
+  y un dispositivo rezagado no cuela el desgaste con el modo encendido.
+- **El widget «Mi proyecto»** ofrece «Abrir» al acabar un tramo, cambia de día
+  bien con una etapa marcada ayer, y deshacerla la quita.
+- **Con el modo**: «Ir al reloj» en vez de un botón que no hacía nada con el
+  tramo en marcha; subir y bajar una rama mueve entre las de su clase; agregar un
+  proyecto no cae en una rama de talentos; encenderlo no siembra las ramas de la
+  bienvenida; y al crear una habilidad ya no pregunta cuánto baja al día.
+- **Encuadre**: filas del Resumen parejas en PC, la ficha del nodo sin hueco,
+  «Crear misión» separado y alineado, la etiqueta BETA dentro de su caja, y
+  palabras enormes que se parten en vez de salirse. Las casillas y las ✕ de las
+  etapas se tocan más fácil sin verse más grandes.
+- **Inglés**: más de cien avisos y preguntas salían en español. Lo vigila
+  `herramientas/comprobar-traducciones.js`.
+- `regreso.yml`, el regreso de emergencia, tenía un renglón que GitHub no podía
+  leer.
+
+Conocido y sin tocar: la misma etapa marcada en dos dispositivos sin conexión
+suma dos veces al juntarse.
+
+### 0.7.219 · 29 dic 2026
+
+**Los widgets de Android siguen al modo proyectos, y hay uno nuevo: «Mi
+proyecto».** Lo pidió Eduardo al publicar la 0.7.218: con el modo puesto, cuatro
+widgets hablaban de lo que descansa y ninguno enseñaba su proyecto.
+
+- **«Mi proyecto» (4×2)** es la tarjeta de arriba del Resumen en la pantalla de
+  inicio: qué toca, «Dedicarle 25 min» y «Marcar hecha», sin abrir la app. Al
+  marcar sale la siguiente, y abajo queda «Deshacer».
+- **La etapa de hoy es la primera fila del día**, con la forma de una misión, y
+  por eso Hoy, Lo que sigue y Luciérnagas la enseñan y la marcan sin saber qué
+  es. Es una al día: con la siguiente siempre pendiente, el día no se
+  completaría nunca.
+- **Los que hablaban de lo que descansa cambian de tema** con el modo puesto:
+  Racha cuenta días con avance; Expedición, las etapas de tu proyecto; Por
+  cuidar, la habilidad que practicas; Siguiente nodo, tu proyecto con su
+  símbolo; Apuntar abre un proyecto nuevo. Apagarlo los devuelve como estaban.
+- **Una etapa marcada fuera se pone hecha o sin hacer, no se alterna**
+  (`aplicarEtapa`, `js/13c-widgets.js`): la misma en dos widgets es una sola.
+- Pide reinstalar el APK: lo de Hoy, Lo que sigue y Luciérnagas llega solo; el
+  widget nuevo y lo demás, no.
+
 ### 0.7.218 · 29 dic 2026
 
 **El modo proyectos: al abrir, una sola cosa por hacer.** Es la etapa 1 de

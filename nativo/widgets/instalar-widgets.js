@@ -25,7 +25,7 @@ const RAMAS = ["main"];
 const CRUDO = (rama) => `https://raw.githubusercontent.com/Lalo1241/norata/${rama}/nativo/widgets/`;
 const JAVA = ["Widgets.java", "WidgetsPlugin.java", "WidgetNorata.java", "Dibujos.java", "Pinta.java", "HoyWidget.java", "HoyLista.java",
   "SigueWidget.java", "PomodoroWidget.java", "LuciernagasWidget.java", "RachaWidget.java", "HabilidadWidget.java", "ExpedicionWidget.java",
-  "ApuntarWidget.java", "NodoWidget.java"];
+  "ApuntarWidget.java", "NodoWidget.java", "ProyectoWidget.java"];
 /* Cada widget: su clase, el nombre con el que sale en el selector de widgets
    del teléfono y su ficha en res/xml. Uno nuevo se añade aquí y en `Widgets.TODOS`. */
 const WIDGETS = [
@@ -33,7 +33,7 @@ const WIDGETS = [
   ["PomodoroWidget", "Pomodoro", "widget_pomo_info"], ["LuciernagasWidget", "Luciérnagas", "widget_luc_info"],
   ["RachaWidget", "Racha", "widget_racha_info"], ["HabilidadWidget", "Por cuidar", "widget_hab_info"],
   ["ExpedicionWidget", "Expedición", "widget_exp_info"], ["ApuntarWidget", "Apuntar", "widget_apuntar_info"],
-  ["NodoWidget", "Siguiente nodo", "widget_nodo_info"],
+  ["NodoWidget", "Siguiente nodo", "widget_nodo_info"], ["ProyectoWidget", "Mi proyecto", "widget_proy_info"],
 ];
 /* Lo de res/ (los moldes, sus dibujos, las imágenes de muestra y las fichas) va en
    archivos.json: es la lista que se baja de GitHub cuando esto corre suelto. */

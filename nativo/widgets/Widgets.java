@@ -68,7 +68,7 @@ final class Widgets {
        el instalador) y con su función en `Pinta`. */
     static final Class<?>[] TODOS = {
             HoyWidget.class, SigueWidget.class, PomodoroWidget.class, LuciernagasWidget.class, RachaWidget.class,
-            HabilidadWidget.class, ExpedicionWidget.class, ApuntarWidget.class, NodoWidget.class
+            HabilidadWidget.class, ExpedicionWidget.class, ApuntarWidget.class, NodoWidget.class, ProyectoWidget.class
     };
     /* Adónde abrir la app. Lo lee `WidgetsPlugin` al arrancar o en `handleOnNewIntent`. */
     static final String EXTRA_IR = "norataWidget";
@@ -94,8 +94,10 @@ final class Widgets {
         try { return new JSONObject(s); } catch (JSONException e) { return new JSONObject(); }
     }
 
-    private static JSONArray cola(Context c) {
-        String s = prefs(c).getString("cola", null);
+    private static JSONArray cola(Context c) { return lista(c, "cola"); }
+
+    private static JSONArray lista(Context c, String llave) {
+        String s = prefs(c).getString(llave, null);
         if (s == null) return new JSONArray();
         try { return new JSONArray(s); } catch (JSONException e) { return new JSONArray(); }
     }
@@ -109,24 +111,37 @@ final class Widgets {
         for (int i = 0; i < cola.length(); i++) {
             JSONObject e = cola.optJSONObject(i);
             if (e == null) continue;
-            JSONObject m = mision(f, e.optString("dia"), e.optString("id"));
-            if (m == null) continue;
-            int t = Math.max(1, m.optInt("t", 1));
-            try { m.put("k", Math.max(0, Math.min(t, m.optInt("k") + e.optInt("d")))); } catch (JSONException x) { /* se queda como vino */ }
+            for (JSONObject m : filas(f, e.optString("dia"), e.optString("id"))) {
+                int t = Math.max(1, m.optInt("t", 1));
+                try { m.put("k", Math.max(0, Math.min(t, m.optInt("k") + e.optInt("d")))); m.put("dia", e.optString("dia")); } catch (JSONException x) { /* se queda como vino */ }
+            }
         }
         prefs(c).edit().putString("foto", f.toString()).apply();
     }
 
-    private static JSONObject mision(JSONObject f, String dia, String id) {
-        JSONObject dias = f.optJSONObject("dias");
-        JSONObject d = dias == null ? null : dias.optJSONObject(dia);
-        JSONArray ms = d == null ? null : d.optJSONArray("misiones");
-        if (ms == null) return null;
-        for (int i = 0; i < ms.length(); i++) {
-            JSONObject m = ms.optJSONObject(i);
-            if (m != null && id.equals(m.optString("id"))) return m;
+    /* Todo lo que se marca con ese id. Una misión es de un día; una etapa del
+       proyecto (0.7.219) no: sigue pendiente hasta que se hace, así que va en
+       los siete días y además en `proy.pasos`, y se marca en todos a la vez.
+       `dia` dice cuándo se marcó, para que mañana no salga como hecha (`plan`). */
+    private static List<JSONObject> filas(JSONObject f, String dia, String id) {
+        List<JSONObject> r = new ArrayList<>();
+        JSONObject dias = f.optJSONObject("dias"), proy = f.optJSONObject("proy");
+        boolean etapa = id.startsWith("etapa|");
+        if (etapa && proy != null) juntar(proy.optJSONArray("pasos"), id, r);
+        if (dias == null) return r;
+        for (java.util.Iterator<String> it = dias.keys(); it.hasNext(); ) {
+            String k = it.next();
+            JSONObject d = etapa || k.equals(dia) ? dias.optJSONObject(k) : null;
+            if (d != null) juntar(d.optJSONArray("misiones"), id, r);
         }
-        return null;
+        return r;
+    }
+
+    private static void juntar(JSONArray ms, String id, List<JSONObject> r) {
+        for (int i = 0; ms != null && i < ms.length(); i++) {
+            JSONObject m = ms.optJSONObject(i);
+            if (m != null && id.equals(m.optString("id"))) r.add(m);
+        }
     }
 
     /* ---------- El día del perfil ----------
@@ -239,6 +254,9 @@ final class Widgets {
         for (int i = 0; ms != null && i < ms.length(); i++) {
             JSONObject m = ms.optJSONObject(i);
             if (m == null) continue;
+            // La etapa que se marcó otro día ya no es de hoy: toca la que sigue.
+            if (cumplida(m) && m.optString("id").startsWith("etapa|") && !hoy(f).equals(m.optString("dia", hoy(f)))) m = Pinta.paso(f.optJSONObject("proy"), false);
+            if (m == null) continue;
             p.total++;
             if (cumplida(m)) { p.hechas++; hechas.add(m); } else p.filas.add(m);
         }
@@ -259,18 +277,19 @@ final class Widgets {
         if (id == null || id.isEmpty()) return false;
         JSONObject f = foto(c);
         String hoy = hoy(f);
-        JSONObject m = mision(f, hoy, id);
-        if (m == null) return false;
+        List<JSONObject> suyas = filas(f, hoy, id);
+        if (suyas.isEmpty()) return false;
+        JSONObject m = suyas.get(0);
         int t = Math.max(1, m.optInt("t", 1)), k = m.optInt("k");
         int d = k < t ? 1 : t == 1 ? -1 : 0;
         if (d == 0) return false;
         try {
-            m.put("k", k + d);
+            for (JSONObject x : suyas) { x.put("k", k + d); x.put("dia", hoy); }
             JSONArray cola = cola(c);
             boolean anulada = false;
             for (int i = cola.length() - 1; i >= 0 && !anulada; i--) {
                 JSONObject e = cola.optJSONObject(i);
-                if (e != null && id.equals(e.optString("id")) && hoy.equals(e.optString("dia")) && e.optInt("d") == -d) {
+                if (e != null && id.equals(e.optString("id")) && (id.startsWith("etapa|") || hoy.equals(e.optString("dia"))) && e.optInt("d") == -d) {
                     cola.remove(i);
                     anulada = true;
                 }
@@ -289,6 +308,24 @@ final class Widgets {
         JSONArray cola = cola(c);
         prefs(c).edit().remove("cola").apply();
         return cola;
+    }
+
+    /* Lo que la página recoge no se suelta hasta que ella avisa que ya está en el
+       disco (`recibidas`). El WebView tarda segundos en escribirlo, y si Android
+       cerraba la app antes, lo marcado fuera se perdía. */
+    static synchronized JSONArray entregar(Context c) {
+        JSONArray l = lista(c, "entregadas"), n = vaciarCola(c);
+        for (int i = 0; i < n.length(); i++) l.put(n.opt(i));
+        prefs(c).edit().putString("entregadas", l.toString()).apply();
+        return l;
+    }
+
+    static synchronized void recibidas(Context c, JSONArray ts) {
+        java.util.HashSet<Long> ya = new java.util.HashSet<>();
+        for (int i = 0; ts != null && i < ts.length(); i++) ya.add(ts.optLong(i));
+        JSONArray l = lista(c, "entregadas"), n = new JSONArray();
+        for (int i = 0; i < l.length(); i++) if (!ya.contains(l.optJSONObject(i).optLong("t"))) n.put(l.opt(i));
+        prefs(c).edit().putString("entregadas", n.toString()).apply();
     }
 
     /* ---------- Repintar ---------- */

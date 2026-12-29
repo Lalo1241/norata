@@ -31,6 +31,7 @@ function setModoProyectos(on) {
   // Deshacer un paso del otro tablero lo escribiría encima de este
   dashUndo = [];
   dashEditing = false;
+  if (!on) sembrarLoApuntado();
   save();
   aplicarModulos();
   renderModulos();
@@ -74,9 +75,11 @@ function etapaDeHoy(p) {
 
 /* Qué nodos salen: todo lo que está en curso y, en un proyecto sin nada en
    curso, el primero que se puede empezar. Así cada proyecto vivo tiene su
-   renglón, y uno con veinte nodos abiertos no se come la pantalla. */
-function proyectosDeHoy() {
-  return ramasDe("perks").filter(esRamaDeProyecto).flatMap(b => {
+   renglón, y uno con veinte nodos abiertos no se come la pantalla.
+   Las ramas se pueden pasar: `ramasDe` apunta las que no conocía, y la foto de
+   los widgets no puede escribir. */
+function proyectosDeHoy(ramas) {
+  return (ramas || ramasDe("perks")).filter(esRamaDeProyecto).flatMap(b => {
     const ns = talentosDeRama(b);
     const enCurso = ns.filter(p => perkStatus(p) === "due").concat(ns.filter(p => perkStatus(p) === "active"));
     if (enCurso.length) return enCurso;
@@ -89,6 +92,15 @@ function proyectosDeHoy() {
 function minutosDeNodo(id) {
   return ((state.jornada && state.jornada.registro) || [])
     .reduce((a, r) => a + (r.ref && r.ref.id === id ? r.min || 0 : 0), 0);
+}
+
+/* Qué se dice cuando no hay una etapa que hacer. Lo usan la tarjeta y los widgets. */
+function sinEtapaTxt(p) {
+  const st = perkStatus(p);
+  return st === "due" ? tx("Se cumplió su plazo: decide si lo lograste")
+    : st === "available" && p.cost > 0 ? tx("Ábrelo para comenzar")
+    : tipoDe(p) !== "meta" || (p.puente && p.puente.mision) ? tx("Ábrelo para avanzar")
+    : (p.steps || []).length ? tx("Hiciste todas sus etapas. ¿Qué sigue?") : tx("¿Qué es lo primero que harías?");
 }
 
 /* El que va arriba: el que elegiste o, si no has elegido, el último que
@@ -138,20 +150,18 @@ function ahoraHTML(p) {
       : pasos.length === 1 ? tx("1 etapa por delante") : T`${pasos.length} etapas por delante`]
     : pasos.length || tipoDe(p) === "acumular" ? [lecturaDeAvance(p)] : [];
   if (min) meta.push(T`${jHorasTxt(min)} de foco`);
-  const paso = sig ? escapeHtml(sig.name)
-    : st === "due" ? tx("Se cumplió su plazo: decide si lo lograste")
-    : cobra ? tx("Ábrelo para comenzar")
-    : pregunta ? (pasos.length ? tx("Hiciste todas sus etapas. ¿Qué sigue?") : tx("¿Qué es lo primero que harías?"))
-    : tx("Ábrelo para avanzar");
+  const paso = sig ? escapeHtml(sig.name) : sinEtapaTxt(p);
   // Con el Pomodoro apagado en Ajustes no hay a dónde ir a enfocarse
-  const foco = sig && moduloUsable("jornada"), c = foco ? jDatos().cfg : null;
+  const foco = sig && moduloUsable("jornada"), c = foco ? jDatos().cfg : null, run = foco && jDatos().run;
+  // Con su tramo corriendo, el botón ya no empieza nada: lleva al reloj
+  const corre = run && run.ref && run.ref.id === p.id && run.fase !== "listo";
   const botones = pregunta ? `<form class="ph-sigue" onsubmit="event.preventDefault();siguienteEtapa('${id}',this.paso.value)">
       <input type="text" name="paso" maxlength="80" autocomplete="off" aria-label="${escapeAttr(tx("Siguiente etapa"))}" placeholder="${escapeAttr(tx("Algo que quepa en media hora"))}">
       <button class="btn btn-primary">${tx("Agregar")}</button></form>
       ${pasos.length ? `<div class="ph-dos"><button type="button" class="btn btn-soft" onclick="openPerk('${id}')">${tx("Dar por terminado")}</button></div>` : ""}`
     : `${foco ? `<button type="button" class="btn btn-primary btn-block" onclick="enfocarNodo('${id}')">${
-        icon("play", 18)}${c.preset === "libre" ? tx("Empezar con reloj") : T`Dedicarle ${c.foco} min`}</button>` : ""}
-      <div class="ph-dos">${foco ? `<button type="button" class="btn btn-linea" onclick="enfocarNodo('${id}',5)">${tx("Solo 5 min")}</button>` : ""}
+        corre ? tx("Ir al reloj") : icon("play", 18)}${corre ? "" : c.preset === "libre" ? tx("Empezar con reloj") : T`Dedicarle ${c.foco} min`}</button>` : ""}
+      <div class="ph-dos">${foco && !corre ? `<button type="button" class="btn btn-linea" onclick="enfocarNodo('${id}',5)">${tx("Solo 5 min")}</button>` : ""}
       ${sig ? `<button type="button" class="btn ${foco ? "btn-soft" : "btn-primary"}" onclick="marcarEtapaDeHoy('${id}','${enJS(sig.id)}')">${tx("Marcar hecha")}</button>`
         : `<button type="button" class="btn btn-primary" onclick="openPerk('${id}')">${tx("Abrir")}</button>`}</div>`;
   return `<section class="panel ph-ahora" data-nodo="${escapeAttr(p.id)}" tabindex="-1">
@@ -255,6 +265,8 @@ function opcionesDeHabilidad() {
 async function agregarProyecto() {
   const ramas = ramasDe("perks");
   let rama = tx("Mis proyectos");
+  // Una rama de talento con ese nombre no sale en el Resumen: el proyecto se perdería de vista
+  if (ramas.includes(rama) && !esRamaDeProyecto(rama)) rama = ramas.find(esRamaDeProyecto) || rama + " 2";
   // Sin sitio para otra rama, el proyecto entra en una de proyectos que ya tengas
   if (!ramas.includes(rama) && !cabeUnoMas("ramas", ramas.length)) rama = ramas.find(esRamaDeProyecto);
   if (!rama) { topeAlcanzado("ramas"); return; }

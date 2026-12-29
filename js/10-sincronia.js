@@ -176,9 +176,8 @@ function envelope(rev) {
 }
 
 function syncCount(s) {
-  if (!s) return "sin datos";
-  return (s.skills || []).length + " habilidades, " + (s.missions || []).length +
-    " misiones y " + ((s.perks || []).length + (s.projects || []).length) + " nodos";
+  if (!s) return tx("sin datos");
+  return T`habilidades: ${(s.skills || []).length}, misiones: ${(s.missions || []).length}, nodos: ${(s.perks || []).length + (s.projects || []).length}`;
 }
 
 /* Fecha y hora completas: en un conflicto lo que se compara es justo eso.
@@ -267,8 +266,8 @@ async function restaurarCopia(key) {
   if (!datos) { toast(tx("Esa copia ya no se puede leer"), "atencion"); return; }
 
   if (!await ask(
-    `Se pondrá esta copia (${syncCount(datos)}) en lugar de lo que tienes ahora (${syncCount(state)}). ` +
-    `Lo de ahora se guarda como otra copia antes de cambiar nada.`,
+    T`Se pondrá esta copia (${syncCount(datos)}) en lugar de lo que tienes ahora (${syncCount(state)}).` + " " +
+    tx("Lo de ahora se guarda como otra copia antes de cambiar nada."),
     "Restaurar")) return;
 
   /* Restaurar es exactamente el mismo movimiento peligroso que resolver un
@@ -992,9 +991,9 @@ function formatWhen(e) {
 }
 
 function planLabel(days) {
-  if (days % 365 === 0) { const y = days / 365; return y === 1 ? tx("1 año") : y + " años"; }
-  if (days % 30 === 0) { const m = days / 30; return m === 1 ? "1 mes" : m + " meses"; }
-  return days + " días";
+  if (days % 365 === 0) { const y = days / 365; return y === 1 ? tx("1 año") : T`${y} años`; }
+  if (days % 30 === 0) { const m = days / 30; return m === 1 ? tx("1 mes") : T`${m} meses`; }
+  return T`${days} días`;
 }
 
 /* ================= Avisos =================
@@ -1032,8 +1031,8 @@ function toast(msg, tipo, accion) {
   el.id = id;
   el.innerHTML =
     `<span class="t-ic"><svg viewBox="0 0 24 24">${t.icon}</svg></span>` +
-    `<span class="t-tx">${escapeHtml(msg)}</span>` +
-    (accion ? `<button class="t-act" onclick="cerrarToast('${id}');${accion.onclick}">${escapeHtml(accion.label)}</button>` : "");
+    `<span class="t-tx">${escapeHtml(tx(msg))}</span>` +
+    (accion ? `<button class="t-act" onclick="cerrarToast('${id}');${accion.onclick}">${escapeHtml(tx(accion.label))}</button>` : "");
   cont.appendChild(el);
   requestAnimationFrame(() => el.classList.add("show"));
 

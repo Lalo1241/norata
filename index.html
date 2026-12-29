@@ -513,16 +513,21 @@
     function respaldoDeEmergencia() {
       var crudo = "";
       try { crudo = localStorage.getItem("mainquest-v1") || ""; } catch (e) {}
+      // Último recurso: que al menos pueda copiarlo a mano
+      function aMano() { window.prompt("No pude generar el archivo. Copia este texto y guárdalo:", crudo); }
       try {
+        // En la app de Android el enlace de abajo no hace nada (ver exportData)
+        var cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+          cap.Plugins.RespaldoNorata.guardar({ nombre: "norata-respaldo-emergencia.json", texto: crudo }).catch(aMano);
+          return;
+        }
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([crudo], { type: "application/json" }));
         a.download = "norata-respaldo-emergencia.json";
         a.click();
         URL.revokeObjectURL(a.href);
-      } catch (e) {
-        // Último recurso: que al menos pueda copiarlo a mano
-        window.prompt("No pude generar el archivo. Copia este texto y guárdalo:", crudo);
-      }
+      } catch (e) { aMano(); }
     }
 
     function avisar(detalle) {

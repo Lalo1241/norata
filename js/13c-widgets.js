@@ -178,6 +178,8 @@
     return {
       claves: Z.dias.map((d) => d.k), dias: Z.dias.map((d) => (d.estado === "si" ? 1 : 0)), letras: Z.dias.map((d) => letra(d.k)).join(""),
       umbral: typeof UMBRAL_SEMANA === "number" ? UMBRAL_SEMANA : 3, previas: corte < 0 ? Z.lista.length - 1 : corte,
+      // Con el modo no hay racha que encender: se cuentan los días con avance.
+      avance: conModo(),
     };
   }
   /* El aro mide el camino ENTERO hasta el próximo módulo, no lo que llevas del
@@ -193,9 +195,55 @@
       linea: sig ? tx("{m} en el nivel {n}").replace("{m}", tx(sig.corto || sig.nombre)).replace("{n}", sig.nivel) : rango,
     };
   }
+  /* ---- Con el modo proyectos (0.7.219) ----
+     Los widgets hablan de lo mismo que la app: del proyecto de arriba. Su etapa
+     entra como la PRIMERA fila del día, con la misma forma que una misión, y
+     por eso Hoy, Lo que sigue y Luciérnagas la enseñan y la marcan sin saber
+     qué es. Es UNA al día: la que hiciste hoy o, si ninguna, la que toca. Con
+     la siguiente siempre pendiente, el día no se completaría nunca. */
+  const conModo = () => typeof modoProyectos === "function" && modoProyectos();
+  function elDeArriba() {
+    if (!conModo() || !moduloUsable("tree")) return null;
+    const ramas = new Set(((state.ui || {}).ramasTalentos || []).concat(state.perks.map((p) => p.branch || "General")));
+    return proyectoDeArriba(proyectosDeHoy([...ramas])) || null;
+  }
+  const comoFila = (p) => (s) => ({ id: "etapa|" + p.id + "|" + s.id, n: s.name || "", c: tono(trazo(p.color || "#5fe0b0"), "#5fe0b0"), t: 1, k: s.done ? 1 : 0, de: p.name || "" });
+  const hechasHoy = (p) => (p.steps || []).filter((s) => s.done && s.at && todayKey(new Date(s.at)) === todayKey())
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const pendientes = (p) => (etapaDeHoy(p) ? p.steps.filter((s) => !s.done) : []);
+  /* Lo del widget «Mi proyecto». `pasos` lleva varias por delante para que, al
+     marcar una con la app cerrada, salga la siguiente. */
+  function proyecto(p) {
+    if (!conModo()) return null;
+    if (!moduloUsable("tree")) return { vacio: tx("Tus ramas están apagadas"), b: tx("Abrir"), ir: "modulos" };
+    if (!p) return { vacio: tx("¿Qué quieres sacar adelante?"), b: tx("Agregar un proyecto"), ir: "proyecto:nuevo" };
+    const st = p.steps || [], de = hechasHoy(p), sig = pendientes(p), c = trazo(p.color || "#5fe0b0");
+    const cfg = Object.assign({ foco: 25 }, (state.jornada || {}).cfg);
+    return {
+      id: p.id, n: p.name || "", c: tono(c, "#5fe0b0"), ct: tono(tinta(p.color || "#5fe0b0"), "#5fe0b0"), icono: { dibujo: jIconoDe(p), color: c, forma: "linea" },
+      base: st.filter((s) => s.done).length - de.length, t: st.length, pasos: de.concat(sig.slice(0, 8)).map(comoFila(p)),
+      fin: sig.length ? tx("Hiciste todas sus etapas. ¿Qué sigue?") : sinEtapaTxt(p),
+      foco: !moduloUsable("jornada") ? "" : cfg.preset === "libre" ? tx("Empezar con reloj") : T`Dedicarle ${cfg.foco} min`,
+    };
+  }
+  /* «Por cuidar» habla de lo que baja, y con el modo no baja nada: enseña la
+     habilidad que entrena tu proyecto o, sin ella, la última que practicaste. */
+  function habilidadDelModo(p, hoy) {
+    const suya = p && state.skills.find((x) => x.id === p.skillId);
+    const s = suya || state.skills.filter((x) => x.xp > 0).sort((a, b) => diasSinGanar(a) - diasSinGanar(b))[0];
+    if (!s) return null;
+    const d = diasSinGanar(s), li = levelInfo(s.xp), paso = suya && pendientes(p)[0];
+    const m = paso ? comoFila(p)(paso) : state.missions.find((x) => x.skillId === s.id && tocaEl(x, hoy) && !missionDone(x, hoy));
+    return {
+      n: s.name || "", sub: tx("Nivel {n}").replace("{n}", li.level), pct: li.pct, bien: !!s.lastActivity && d === 0, dia: hoy, mid: m ? m.id : "",
+      a1: paso || !s.lastActivity ? tx("Sube con tu proyecto") : d <= 1 ? tx("Practicaste ayer") : tx("Practicaste hace {n} días").replace("{n}", d),
+      a2: paso ? m.n : "",
+    };
+  }
   /* La habilidad que lleva más días sin práctica, y la misión de hoy que la
      mantiene, si hay una. Las permanentes y las que no tienen XP no bajan. */
-  function habilidad(hoy) {
+  function habilidad(hoy, p) {
+    if (conModo()) return habilidadDelModo(p, hoy);
     const vivas = (state.skills || []).filter((s) => !s.permanent && s.xp > 0);
     if (!vivas.length) return null;
     const s = vivas.slice().sort((a, b) => diasSinGanar(b) - diasSinGanar(a))[0];
@@ -203,8 +251,8 @@
     const suyas = state.missions.filter((m) => m.skillId === s.id && tocaEl(m, hoy));
     const m = suyas.find((x) => !missionDone(x, hoy)) || suyas[0];
     return {
-      n: s.name || "", sub: tx("Nivel {n}").replace("{n}", li.level), pct: li.pct, bien: d === 0, mid: m ? m.id : "",
-      a1: d === 1 ? tx("1 día sin práctica") : tx("{n} días sin práctica").replace("{n}", d),
+      n: s.name || "", sub: tx("Nivel {n}").replace("{n}", li.level), pct: li.pct, bien: d === 0, dia: hoy, mid: m ? m.id : "",
+      a1: d <= 1 ? tx("1 día sin práctica") : tx("{n} días sin práctica").replace("{n}", d),
       a2: isDecaying(s) ? tx("Ya está bajando") : gracia == null ? "" : gracia === 0 ? tx("Empieza a bajar mañana")
         : gracia === 1 ? tx("Empieza a bajar en 1 día") : tx("Empieza a bajar en {n} días").replace("{n}", gracia),
     };
@@ -266,17 +314,18 @@
   function foto() {
     /* Se vuelven a leer en cada foto: el modo claro cambia los tonos sin recargar la app. */
     leidos.clear();
-    const dias = {};
+    const dias = {}, modo = conModo(), p = sinFallo(elDeArriba), sigue = p && pendientes(p)[0], hecha = p && hechasHoy(p).pop();
     let dia = todayKey();
     for (let i = 0; i < DIAS; i++) {
-      dias[dia] = { fecha: fechaCorta(dia), misiones: misionesDe(dia), bloques: bloquesDe(dia) };
+      const paso = (i === 0 && hecha) || sigue;
+      dias[dia] = { fecha: fechaCorta(dia), misiones: (paso ? [comoFila(p)(paso)] : []).concat(misionesDe(dia)), bloques: bloquesDe(dia) };
       dia = addDaysKey(dia, 1);
     }
     return {
       v: 1,
       zona: typeof userTZ === "function" ? userTZ() : "",
       colores: colores(),
-      racha: sinFallo(racha), exp: sinFallo(expedicion), hab: sinFallo(() => habilidad(todayKey())), nodo: sinFallo(nodo), pomo: sinFallo(pomo),
+      racha: sinFallo(racha), exp: sinFallo(expedicion), hab: sinFallo(() => habilidad(todayKey(), p)), proy: sinFallo(() => proyecto(p)), nodo: sinFallo(nodo), pomo: sinFallo(pomo),
       textos: {
         hoy: tx("Hoy"), completo: tx("Todo cumplido"), de: tx("{a} de {b}"),
         ahora: tx("Ahora"), sigue: tx("Sigue"), hasta: tx("hasta {h}"),
@@ -289,9 +338,13 @@
         semana_0: tx("Tu semana empieza con el primer día"), falta_1: tx("Falta 1 día para encender esta semana"),
         faltan_n: tx("Faltan {n} días para encender esta semana"),
         exp: tx("Expedición"), nivel: tx("nivel"), cobrar: tx("+{n} por cobrar"),
-        apuntar_t: tx("Apuntar"), mision: tx("Misión"), habilidad: tx("Habilidad"), reloj: tx("Reloj"),
-        cuidar: tx("Por cuidar"), cuidar_vacio: tx("Tu primera habilidad aparecerá aquí cuando la practiques."),
-        aldia: tx("Al día"), practicaste: tx("Hoy ya practicaste"), practica: tx("Marcar práctica"),
+        apuntar_t: tx("Apuntar"), mision: tx("Misión"), habilidad: modo ? tx("Proyecto") : tx("Habilidad"), reloj: tx("Reloj"),
+        cuidar: modo ? tx("Estás practicando") : tx("Por cuidar"), cuidar_vacio: tx("Tu primera habilidad aparecerá aquí cuando la practiques."),
+        aldia: tx("Al día"), practicaste: tx("Hoy ya practicaste"), practica: modo && sigue ? tx("Marcar hecha") : tx("Marcar práctica"),
+        proy: tx("Mi proyecto"), proy_apagado: tx("Enciende el modo proyectos en Ajustes."), despues: tx("Después: {n}"), hecha: tx("Hecha: {n}"),
+        deshacer: tx("Deshacer"), etapas: tx("{a} de {b} etapas hechas"), de_etapas: tx("de {n} etapas"), marcar: tx("Marcar hecha"),
+        semana: tx("Esta semana"), dia_1: tx("día\ncon avance"), dias_n: tx("días\ncon avance"),
+        avance_si: tx("Hoy ya avanzaste"), avance_no: tx("Una etapa o una misión y sumas hoy"),
         pomo: tx("Pomodoro"), enfoque: tx("Enfoque"), en_pausa: tx("En pausa"), libre: tx("Tiempo libre"), listo: tx("Tramo listo"),
         iniciar: tx("Iniciar"), iniciar_l: tx("Iniciar enfoque"), pausar: tx("Pausar"), seguir: tx("Seguir"),
         dormir_rot: tx("Hora de dormir"), durmiendo: tx("Durmiendo"), levantas: tx("Te levantas a las {h}"),
@@ -318,9 +371,11 @@
        sirven si este APK trae los avisos, que son quienes llevan la alarma del
        final; y sus iconos se hacen aparte, porque dibujarlos tarda. */
     const av = window.norataAvisos;
-    const ini = f.pomo && av && typeof av.conIconos === "function" && typeof jIniciosDeFuera === "function" ? sinFallo(jIniciosDeFuera) : null;
-    Promise.resolve(ini ? av.conIconos(ini) : null).catch(() => null).then((inicios) => {
-      if (inicios) f.pomo.inicios = inicios;
+    const hace = av && typeof av.conIconos === "function";
+    const ini = f.pomo && hace && typeof jIniciosDeFuera === "function" ? sinFallo(() => jIniciosDeFuera(f.proy && f.proy.id)) : null;
+    Promise.resolve(hace ? av.conIconos({ inicios: ini, proy: f.proy }) : null).catch(() => null).then((r) => {
+      if (r && r.inicios) f.pomo.inicios = r.inicios;
+      if (r && r.proy) f.proy = r.proy;
       const s = JSON.stringify(f);
       if (s === ultima) return null;
       ultima = s;
@@ -333,8 +388,8 @@
   };
 
   /* ---- Aplicar lo que se tocó ----
-     `pendientes` VACÍA la cola, así que no se pide hasta que la app está en
-     pie: pedirla sobre la pantalla de carga sería perder las marcas.
+     No se piden hasta que la app está en pie; cómo no se pierden si se cierra
+     enseguida, en `norataRecoger` (js/13-nativo.js).
 
      Cada una entra por `logMission`, callada y sin fiesta propia —`silencioso`
      y `mudo`—, con el día y la hora en que se tocó de verdad: una marca de
@@ -350,10 +405,19 @@
       return (h === "24" ? "00" : h) + String(v("minute")).padStart(2, "0");
     } catch (e) { return hhmmNow(); }
   }
+  /* Una etapa se pone hecha o sin hacer, no se alterna: la misma marcada en dos
+     widgets, o en un día y otra vez al siguiente, es una sola. */
+  function aplicarEtapa(ev, hoy) {
+    const [, pid, sid] = ev.id.split("|"), p = state.perks.find((x) => x.id === pid), s = p && (p.steps || []).find((x) => x.id === sid);
+    if (!s || !!s.done === ev.d > 0 || !/^\d{4}-\d{2}-\d{2}$/.test(ev.dia || "") || ev.dia > hoy) return false;
+    togglePerkStep(pid, sid, null, { dia: ev.dia, at: new Date(Math.min(Number(ev.t) || Date.now(), Date.now())).toISOString() });
+    return !!s.done === ev.d > 0;
+  }
   function aplicar(marcas) {
     const hoy = todayKey();
     let n = 0;
     marcas.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach((ev) => {
+      if (ev && /^etapa\|/.test(ev.id || "")) { if (aplicarEtapa(ev, hoy)) n++; return; }
       const m = ev && state.missions.find((x) => x.id === ev.id);
       if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(ev.dia || "") || ev.dia > hoy) return;
       const antes = missionCount(m, ev.dia);
@@ -361,6 +425,7 @@
       if (missionCount(m, ev.dia) !== antes) n++;
     });
     if (!n) return;
+    if (conModo()) renderSummary();
     toast(n === 1 ? tx("Se aplicó 1 marca del widget") : tx("Se aplicaron {n} marcas del widget").replace("{n}", n), "hecho");
     if (typeof checkStreakMilestone === "function") checkStreakMilestone();
     if (typeof revisarNivelExpedicion === "function") revisarNivelExpedicion();
@@ -372,8 +437,20 @@
      con la app ya abierta, por las mismas funciones que sus botones. */
   function ir(adonde) {
     if (typeof irAModulo !== "function") return;
-    const [sitio, accion] = String(adonde).split(":");
+    let [sitio, accion] = String(adonde).split(":");
     const a = (vista) => { if (!document.querySelector("#view-" + vista + ".active")) irAModulo(vista); };
+    // Con el modo, lo que descansa lleva a tu proyecto y no a una pantalla que no sale.
+    if (conModo() && ["expedicion", "racha", "tree"].includes(sitio)) sitio = "proyecto";
+    if (conModo() && sitio === "habilidad") { sitio = "proyecto"; accion = "nuevo"; }
+    if (sitio === "modulos") { abrirAjustes("menu"); return; }
+    if (sitio === "proyecto") {
+      const p = elDeArriba();
+      if (accion === "enfocar" && p) { enfocarNodo(p.id); return; }
+      a("summary");
+      window.scrollTo(0, 0);
+      if (accion === "nuevo") agregarProyecto();
+      return;
+    }
     if (sitio === "nueva") { a("missions"); if (typeof openMissionForm === "function") openMissionForm(); return; }
     if (sitio === "habilidad") { a("home"); if (typeof openSkillForm === "function") openSkillForm(); return; }
     if (sitio === "expedicion") { if (typeof abrirColeccion === "function") abrirColeccion(); return; }
@@ -407,8 +484,7 @@
         if (Date.now() < tope) setTimeout(mirar, 300); else repasando = false;
         return;
       }
-      Promise.resolve(wn.pendientes()).then((r) => {
-        if (r && Array.isArray(r.marcas) && r.marcas.length) aplicar(r.marcas);
+      norataRecoger(wn, "marcas", aplicar).then((r) => {
         if (r && r.ir) ir(r.ir);
       }).catch(() => null).then(() => { repasando = false; mandar(); });
     })();

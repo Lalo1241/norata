@@ -7,6 +7,7 @@
  "drawable-nodpi/widget_prev_luc.png",
  "drawable-nodpi/widget_prev_nodo.png",
  "drawable-nodpi/widget_prev_pomo.png",
+ "drawable-nodpi/widget_prev_proy.png",
  "drawable-nodpi/widget_prev_racha.png",
  "drawable-nodpi/widget_prev_sigue.png",
  "drawable/widget_boton.xml",
@@ -49,6 +50,7 @@
  "layout/widget_pomo_ancho.xml",
  "layout/widget_pomo_chico.xml",
  "layout/widget_pomo_grande.xml",
+ "layout/widget_proy.xml",
  "layout/widget_racha.xml",
  "layout/widget_sigue.xml",
  "xml/widget_apuntar_info.xml",
@@ -58,6 +60,7 @@
  "xml/widget_luc_info.xml",
  "xml/widget_nodo_info.xml",
  "xml/widget_pomo_info.xml",
+ "xml/widget_proy_info.xml",
  "xml/widget_racha_info.xml",
  "xml/widget_sigue_info.xml"
 ]

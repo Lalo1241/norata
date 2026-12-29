@@ -1,7 +1,7 @@
 # Los widgets de Norata en el APK
 
 Un widget es una pieza de la app que vive en la pantalla de inicio del
-teléfono. Son nueve, y todos salen del boceto «Widgets de Norata» que aprobó
+teléfono. Son diez, y los nueve primeros salen del boceto «Widgets de Norata» que aprobó
 Eduardo:
 
 | Widget | Tamaño | Qué enseña | Qué hace al tocarlo |
@@ -15,10 +15,19 @@ Eduardo:
 | **Expedición** | 2×2 | El aro de nivel y el próximo módulo que se abre | Abre Mi expedición |
 | **Apuntar** | 2×2 | Tres atajos: Misión, Habilidad y Reloj | Cada uno abre la app en su formulario o en el Pomodoro |
 | **Siguiente nodo** | 4×1 | El nodo que toca de una rama, con su figura y el avance de la rama | Abre Ramas |
+| **Mi proyecto** | 4×2, se estira | Con el modo proyectos: lo que toca de tu proyecto, cuánto llevas y la cuenta si corre un tramo | Un botón le dedica un rato sin abrir la app, otro marca la etapa, y abajo se deshace |
 
 En Hoy, tocar otra vez una misión ya cumplida la deshace, igual que su botón
 dentro. Una misión de varias veces suma una por toque y dice por dónde va
 («1 de 3»).
+
+**Con el modo proyectos puesto** (0.7.219) la etapa de hoy es la primera fila de
+Hoy, y Lo que sigue y Luciérnagas la cuentan. Los que hablaban de lo que
+descansa cambian de tema: Racha dice los días con avance de la semana;
+Expedición, las etapas de tu proyecto; Por cuidar, la habilidad que practicas;
+Siguiente nodo, tu proyecto; y en Apuntar, «Habilidad» pasa a ser «Proyecto».
+Todo sale de `foto.proy` (`js/13c-widgets.js`), que solo viaja con el modo
+puesto; apagarlo los devuelve como estaban.
 
 ## La regla que lo ordena todo: el widget apunta, la app aplica
 
@@ -94,7 +103,7 @@ estaba antes de ESE instalador.
 | `instalar-widgets.js` | lo de arriba: lo hace todo, y añade solo lo que falte |
 | `Widgets.java` | las piezas compartidas: la foto, la cola, el plan del día, el repintado de todos y el latido |
 | `WidgetsPlugin.java` | lo que habla con la página (`WidgetsNorata`) |
-| `WidgetNorata.java` | lo común a los nueve: cuándo se pintan |
+| `WidgetNorata.java` | lo común a los diez: cuándo se pintan |
 | `Pinta.java` | cómo se llena cada widget que no es Hoy |
 | `Dibujos.java` | lo que viaja como imagen: aros, barras, la semana, la figura de un nodo, las luciérnagas, el reloj de arena y la rueda |
 | `HoyWidget.java`, `HoyLista.java` | Hoy y su lista; `HoyWidget` recibe además los toques y el latido de todos |

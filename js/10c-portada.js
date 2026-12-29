@@ -1949,7 +1949,7 @@ async function entrarConCuentaGuardada(uid) {
     cuentaOlvidar(uid);
     portadaCorreo = c.correo;
     if (enLaPuerta()) { portadaPintar("entrar"); } else { renderSync(); }
-    toast(tx("La sesión guardada de ") + (saludo || c.correo) + " ya no vale. Entra con su contraseña.");
+    toast(T`La sesión guardada de ${saludo || c.correo} ya no vale. Entra con su contraseña.`);
     return;
   }
   c.sesion = viva.uid ? viva : Object.assign({}, viva, { uid: c.uid });
@@ -2002,7 +2002,7 @@ async function quitarCuentaGuardada(uid) {
   const c = cuentasLeer().filter(x => x.uid === uid)[0];
   if (!c) return;
   const quien = cuentaSaludo(c) || c.correo;
-  if (!await ask(tx("Se quita ") + quien + " de este dispositivo. Su progreso sigue entero en su cuenta; para volver a entrar habrá que escribir la contraseña.", "Quitar")) return;
+  if (!await ask(T`Se quita ${quien} de este dispositivo. Su progreso sigue entero en su cuenta; para volver a entrar habrá que escribir la contraseña.`, "Quitar")) return;
   cuentaOlvidar(uid);
   if (enLaPuerta()) portadaPintar("entrar"); else renderSync();
   toast(tx("Quitada de este dispositivo"), "calma");

@@ -149,7 +149,7 @@ function renderPerkDetail() {
   const conEtapas = tipo === "meta" && !conMision && st !== "completed" && st !== "dropped";
   const cajaEtapas = !conEtapas && !(tipo === "meta" && !conMision && pasos.length) ? "" : `
     <div class="panel alt">
-      <div class="panel-head"><h3 style="margin:0">${tx("Etapas")}</h3>${pasos.length ? `<span class="hint-hold">${pasos.filter(x => x.done).length} de ${pasos.length}</span>` : ""}</div>
+      <div class="panel-head"><h3 style="margin:0">${tx("Etapas")}</h3>${pasos.length ? `<span class="hint-hold">${T`${pasos.filter(x => x.done).length} de ${pasos.length}`}</span>` : ""}</div>
       ${pasos.length ? `<div class="fa-checks">${pasos.map(x => `
         <div class="fa-check${x.done ? " hecho" : ""}">
           <button type="button" class="fa-caja" ${st === "locked" || !conEtapas ? "disabled" : `onclick="togglePerkStep('${pj}','${enJS(x.id)}');renderTree()"`}
@@ -587,7 +587,7 @@ function saveSkill() {
       createdAt: todayKey(), lastActivity: null, lastCheck: todayKey(), log: []
     });
     save();
-    toast(`${name} añadida a tu expedición ✨`);
+    toast(T`${name} añadida a tu expedición ✨`);
     showView("home");
     /* Solo con la primera: el tutorial acompaña al estreno del tablero, y a
        la segunda habilidad ya sobra. */
@@ -641,7 +641,7 @@ function cancelForm() {
 async function deleteSkill() {
   const s = state.skills.find(x => x.id === editingSkillId);
   if (!s) return;
-  if (!await ask(`¿Eliminar "${s.name}" y todo su historial? Esta acción no se puede deshacer.`, "Eliminar", true)) return;
+  if (!await ask(T`¿Eliminar "${s.name}" y todo su historial? Esta acción no se puede deshacer.`, "Eliminar", true)) return;
   state.skills = state.skills.filter(x => x.id !== editingSkillId);
   for (const p of state.perks) if (p.skillId === editingSkillId) p.skillId = null;
   currentSkillId = null;

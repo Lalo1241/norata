@@ -184,12 +184,13 @@ public class AvisosPlugin extends Plugin {
         call.resolve();
     }
 
-    /** → { acciones: [...], ir: "jornada" | null }, y se olvidan. */
+    /** → { acciones: [...], ir: "jornada" | null }. Se olvidan, o con { guardar: true }
+        se quedan aparte hasta `recibidas`. */
     @PluginMethod
     public void pendientes(PluginCall call) {
         Context c = getContext();
         JSObject r = new JSObject();
-        JSONArray cola = Avisos.vaciarCola(c);
+        JSONArray cola = Boolean.TRUE.equals(call.getBoolean("guardar", false)) ? Avisos.entregar(c) : Avisos.vaciarCola(c);
         try {
             r.put("acciones", new JSArray(cola.toString()));
         } catch (JSONException e) {
@@ -199,5 +200,12 @@ public class AvisosPlugin extends Plugin {
         Avisos.prefs(c).edit().remove("ir").apply();
         r.put("ir", ir);
         call.resolve(r);
+    }
+
+    /** { ts: [t, …] }: la página ya tiene en su disco lo que se tocó en esas horas. */
+    @PluginMethod
+    public void recibidas(PluginCall call) {
+        Avisos.recibidas(getContext(), call.getArray("ts"));
+        call.resolve();
     }
 }

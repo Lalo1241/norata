@@ -679,6 +679,59 @@
       }
     },
     {
+      "id": "parche-proyectos",
+      "version": "0.7.220",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "arreglo",
+      "toca": [
+        "Resumen",
+        "Widgets",
+        "Android"
+      ],
+      "titulo": "Un parche de detalles",
+      "resumen": "Lo que marcas en un widget se guarda aunque cierres la app enseguida, y desde Android ya puedes exportar tu respaldo.",
+      "puntos": [
+        "En la computadora, el Resumen y la ficha de cada proyecto se acomodan mejor.",
+        "Una etapa marcada en un dispositivo y desmarcada en otro ya no te mueve el XP de más."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "A patch of details",
+        "resumen": "What you mark on a widget is saved even if you close the app right away, and you can now export your backup from Android.",
+        "puntos": [
+          "On a computer, the Summary and each project's page sit better.",
+          "A stage marked on one device and unmarked on another no longer throws your XP off."
+        ]
+      }
+    },
+    {
+      "id": "widget-proyecto",
+      "version": "0.7.219",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "mejora",
+      "toca": [
+        "Widgets",
+        "Android"
+      ],
+      "titulo": "Tu proyecto, en la pantalla de inicio",
+      "resumen": "Un widget nuevo te dice qué toca hoy de tu proyecto. Le dedicas un rato o marcas la etapa desde ahí, sin abrir Norata.",
+      "puntos": [
+        "Al marcar una etapa sale la siguiente. Si fue sin querer, abajo dice «Deshacer».",
+        "Con el modo proyectos, tus otros widgets también lo siguen: la etapa de hoy sale primero en Hoy y en Lo que sigue."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "Your project, on your home screen",
+        "resumen": "A new widget tells you what's up today on your project. Spend some time on it or mark the stage right there, without opening Norata.",
+        "puntos": [
+          "Mark a stage and the next one shows up. If it was a slip, there's an “Undo” right below.",
+          "In projects mode your other widgets follow along: today's stage comes first in Today and Up next."
+        ]
+      }
+    },
+    {
       "id": "modo-proyectos",
       "version": "0.7.218",
       "fecha": "2026-12-29",

@@ -48,7 +48,7 @@
      3. `CACHE` en sw.js, que lleva el mismo número: es lo que obliga a los
         dispositivos ya instalados a soltar la copia vieja.
    Y la línea que lo cuenta, en VERSIONES.md. */
-const VERSION = "0.7.218";
+const VERSION = "0.7.220";
 const VERSION_FECHA = "29 dic 2026";
 
 /* ---- La web de fuera, en UN solo sitio ----
@@ -2716,7 +2716,7 @@ function askBase(msg, esHtml, okLabel, danger, alarm, cancelLabel, extra) {
     }
 
     const ok = document.getElementById("modal-ok");
-    ok.textContent = okLabel || "Confirmar";
+    ok.textContent = tx(okLabel || "Confirmar");
     /* `okClase` para los cuadros donde el verde macizo no dice la verdad. El
        de reportar un fallo es el caso: `btn-primary` es "lo que has venido a
        hacer", y ahi nadie ha venido a nada — enviar un reporte es un favor,
@@ -2724,7 +2724,7 @@ function askBase(msg, esHtml, okLabel, danger, alarm, cancelLabel, extra) {
        CLAUDE.md. */
     ok.className = "btn " + (ex.okClase || (danger ? "btn-danger-ghost" : "btn-primary"));
     const cancelar = document.getElementById("modal-cancel");
-    cancelar.textContent = cancelLabel || "Cancelar";
+    cancelar.textContent = tx(cancelLabel || "Cancelar");
     cancelar.hidden = !!ex.soloOk;
 
     const card = document.querySelector("#modal .modal-card");

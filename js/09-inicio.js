@@ -2150,7 +2150,7 @@ function ponerExigencia(id) {
   state.settings.exigencia = id;
   save();
   renderPanelRitmo();
-  toast(`Exigencia: ${EXIGENCIAS[id].nombre}`, "hecho");
+  toast(T`Exigencia: ${tx(EXIGENCIAS[id].nombre)}`, "hecho");
 }
 
 function aplicarExigenciaATodas() {
@@ -2167,7 +2167,7 @@ function aplicarExigenciaATodas() {
   save();
   renderPanelRitmo();
   renderHome();
-  toast(`${n} habilidad${n === 1 ? "" : "es"} con la exigencia ${ex.nombre.toLowerCase()}`, "hecho");
+  toast(n === 1 ? T`1 habilidad con la exigencia ${tx(ex.nombre).toLowerCase()}` : T`${n} habilidades con la exigencia ${tx(ex.nombre).toLowerCase()}`, "hecho");
 }
 
 /* ---- El engrane ----
@@ -2752,14 +2752,30 @@ function setTimezone(tz) {
 
 /* ================= Datos: exportar / importar ================= */
 
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "norata-respaldo-" + todayKey() + ".json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("Respaldo exportado");
+async function exportData() {
+  const texto = JSON.stringify(state, null, 2);
+  const nombre = "norata-respaldo-" + todayKey() + ".json";
+  if (enAppNativa) {
+    /* En la app de Android un enlace con `download` no hace nada y tampoco
+       falla: decía «Respaldo exportado» sin que hubiera archivo. Allí lo
+       guarda un complemento (`nativo/respaldo/`), y un APK que no lo trae
+       cae en el mismo aviso que un guardado que falló. */
+    try {
+      const r = await window.Capacitor.Plugins.RespaldoNorata.guardar({ nombre, texto });
+      if (!r.guardado) return;   // cerró la ventana sin elegir dónde
+    } catch (e) {
+      toast(tx("No pude guardar el archivo desde la app. Abre Norata en tu navegador, con tu misma cuenta, y expórtalo ahí."),
+        "atencion", { label: tx("Abrir"), onclick: "location.href='https://mi.norata.app/'", ms: 12000 });
+      return;
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+    a.download = nombre;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  toast(tx("Respaldo exportado"));
 }
 
 function importData(input) {
@@ -2775,7 +2791,7 @@ function importData(input) {
         return;
       }
       if (!Array.isArray(data.perks)) data.perks = [];
-      if (!await ask(`El respaldo tiene ${data.skills.length} habilidad(es), ${data.perks.length} talento(s), ${(data.projects || []).length} proyecto(s) y ${(data.missions || []).length} misión(es), y reemplazará tus datos actuales. ¿Continuar?`, "Importar")) return;
+      if (!await ask(T`El respaldo tiene ${syncCount(data)}, y reemplazará tus datos actuales. ¿Continuar?`, "Importar")) return;
       if (!guardarLocal(data)) return;
       syncSoltarBase();
       state = load();

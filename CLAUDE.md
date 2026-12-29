@@ -117,9 +117,14 @@ que abre sin red y sin pasar por Chrome. Lo que eso cambia aquí:
   (`misionesAgenda`, `js/04b-avisos-mision.js`), con su canal y «Ya la hice».
   Solo se le mandan a un APK que contesta `capacidades` con `misiones`: uno
   de antes los pintaría como la alarma del Pomodoro, cada semana.
-- **Los widgets de la pantalla de inicio son nativos, y son nueve.** El
+- **Un enlace con `download` no hace nada en el APK, y no avisa.** «Exportar
+  respaldo» decía que sí y no había archivo. Lo que tenga que salir a un
+  archivo pasa por el complemento `RespaldoNorata` (`nativo/respaldo/`), como
+  hace `exportData`, y si el APK no lo trae se dice que no se pudo. Tampoco
+  hay `navigator.share` ni `showSaveFilePicker` que sirvan allí.
+- **Los widgets de la pantalla de inicio son nativos, y son diez.** El
   complemento `WidgetsNorata` vive en `nativo/widgets/` (con su instalador y
-  su `LEEME.md`, que trae la tabla de los nueve) y la página le habla desde
+  su `LEEME.md`, que trae la tabla de los diez) y la página le habla desde
   `js/13c-widgets.js`. **El widget apunta y la app aplica**: lo que se marca
   fuera queda en una cola con su día y su hora, y entra al abrir por
   `logMission` (`dia`, `hora`, `mudo`), la misma puerta que un toque dentro.
@@ -130,8 +135,14 @@ que abre sin red y sin pasar por Chrome. Lo que eso cambia aquí:
   `ramasDe()`, que siembran o guardan al llamarlas. **El del Pomodoro se
   mueve sin abrir la app a través de los avisos**: manda los mismos toques
   que la cortina y lee su reloj, así que necesita los dos complementos en el
-  APK (0.7.210). Un widget nuevo sigue esas
-  reglas y lleva su propio icono, nunca el logo.
+  APK (0.7.210). **Con el modo proyectos hablan del proyecto de arriba**
+  (0.7.219): la etapa de hoy viaja como la primera misión del día, con id
+  `etapa|nodo|etapa`, y `foto.proy` solo existe con el modo puesto, así que
+  también es la señal de que lo está. **Lo que se recoge de un complemento
+  pasa por `norataRecoger`** (0.7.220, js/13-nativo.js), nunca por
+  `pendientes()` a secas: el WebView tarda segundos en escribir su disco, y una
+  marca entregada se perdía si Android cerraba la app en ese rato. Un widget
+  nuevo sigue esas reglas y lleva su propio icono, nunca el logo.
 - **El icono de la pantalla de inicio sigue al mundo (0.7.145), y solo en el
   APK.** **Elegir un mundo es una sola pieza (0.7.194)**: el logo llega, se
   recarga, el aro se llena con el color fundiéndose al mundo nuevo, la ruleta

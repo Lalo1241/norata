@@ -2620,7 +2620,7 @@ function añadirDelCatalogo() {
   save();
   catalogoSel = new Set();
   showView("home");
-  toast(`${elegidas.length} habilidad${elegidas.length === 1 ? "" : "es"} añadida${elegidas.length === 1 ? "" : "s"}`, "logro");
+  toast(elegidas.length === 1 ? tx("1 habilidad añadida") : T`${elegidas.length} habilidades añadidas`, "logro");
 }
 
 /* ---- Selección múltiple para quitar varias de golpe ---- */
@@ -2642,10 +2642,10 @@ async function borrarSeleccionHab() {
   const n = seleccionHab.size;
   const conXp = state.skills.filter(s => seleccionHab.has(s.id) && s.xp > 0).length;
   const ok = await ask(
-    `Se van ${n} habilidad${n === 1 ? "" : "es"}` +
-    (conXp ? `, y ${conXp === 1 ? tx("una de ellas tiene") : `${conXp} de ellas tienen`} progreso registrado que se pierde` : "") +
-    ".\n\nEsto no se puede deshacer.",
-    `Borrar ${n === 1 ? "la habilidad" : "las " + n}`, true);
+    (n === 1 ? tx("Se va 1 habilidad.") : T`Se van ${n} habilidades.`) +
+    (conXp ? " " + (conXp === 1 ? tx("Se pierde el progreso que tenía una de ellas.") : T`Se pierde el progreso que tenían ${conXp} de ellas.`) : "") +
+    "\n\n" + tx("Esto no se puede deshacer."),
+    n === 1 ? "Borrar la habilidad" : T`Borrar las ${n}`, true);
   if (!ok) return;
   // Las misiones que apuntaban a una habilidad borrada se quedan sin dueño,
   // no se borran: la misión sigue siendo algo que el usuario hace.
@@ -2655,7 +2655,7 @@ async function borrarSeleccionHab() {
   seleccionHab = null;
   save();
   renderHome();
-  toast(`${n} habilidad${n === 1 ? "" : "es"} borrada${n === 1 ? "" : "s"}`, "deshecho");
+  toast(n === 1 ? tx("1 habilidad borrada") : T`${n} habilidades borradas`, "deshecho");
 }
 
 function fmtXp(n) {

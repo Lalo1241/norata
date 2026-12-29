@@ -732,7 +732,7 @@ function topeAlcanzado(clave) {
   /* `danger` y `alarm` en false a propósito, y es la decisión de fondo de todo
      este cuadro: aquí no se rompió nada. Alguien llenó una rama, que es un
      logro. El temblor y el coral son para lo que se pierde. */
-  return askBase(cuerpo, true, "Quiero " + NOMBRE_PRO, false, false, tx("Ahora no"),
+  return askBase(cuerpo, true, T`Quiero ${NOMBRE_PRO}`, false, false, tx("Ahora no"),
                  /* La gema y no la corona: es el símbolo que la app usa para
                     lo premium, y repetirlo en el cuadro del tope, en la lista
                     y en el botón hace que los tres se lean como el mismo
