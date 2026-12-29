@@ -406,11 +406,15 @@ function ponerIdioma(cod, callback) {
 function sincronizarIdioma() {
   if (typeof state === "undefined" || !state || !state.settings) return;
   const guardado = state.settings.idioma;
-  if (IDIOMAS[guardado] && guardado !== IDIOMA) {
+  /* Un perfil vacío todavía no es de nadie: su español lo puso la app al
+     nacer, y en la segunda apertura le ganaba al idioma que la puerta había
+     leído del teléfono. Ahí manda el espejo. */
+  const deNadie = !["skills", "missions", "perks"].some((k) => (state[k] || []).length);
+  if (IDIOMAS[guardado] && guardado !== IDIOMA && !deNadie) {
     IDIOMA = guardado;
     try { localStorage.setItem(LLAVE_IDIOMA, guardado); } catch (e) {}
     document.documentElement.setAttribute("lang", IDIOMAS[guardado].lang);
-  } else if (!IDIOMAS[guardado]) {
+  } else if (deNadie || !IDIOMAS[guardado]) {
     state.settings.idioma = IDIOMA;
   }
   /* Y el `lang` del documento SIEMPRE, no solo cuando los dos discrepaban.

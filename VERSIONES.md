@@ -318,6 +318,25 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.222 · 29 dic 2026
+
+Dos cosas que salieron al instalar el APK final encima del anterior, en el
+emulador:
+
+- **La hora y la batería se leen siempre en la app de Android.** Seguían el modo
+  del teléfono y no el de Norata: con el teléfono de día y la app de noche,
+  negro sobre negro. Lo decide `pintarFondo` (IconoPlugin.java) con el mismo
+  color del arranque, así que pide el APK nuevo. La primera versión lo hacía
+  desde la página con `SystemBars.setStyle` y dejaba una franja gris arriba:
+  esa llamada repinta la ventana con el color del tema de Android.
+- **La puerta respeta el idioma del teléfono en la segunda apertura.** Sin haber
+  entrado, quien tiene el teléfono en inglés la veía en inglés la primera vez y
+  en español las siguientes (`sincronizarIdioma`).
+
+**Comprobado en el emulador**, con el teléfono de día y de noche y la app de día
+y de noche: la hora se lee en las cuatro y la franja de arriba lleva el color
+del tema.
+
 ### 0.7.221 · 29 dic 2026
 
 **La Cápsula: el menú lateral de la computadora, en prueba.** Eduardo lo sentía

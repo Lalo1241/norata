@@ -9,12 +9,16 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -94,6 +98,13 @@ public class IconoPlugin extends Plugin {
                 if (getBridge() != null && getBridge().getWebView() != null) {
                     getBridge().getWebView().setBackgroundColor(color);
                 }
+                /* La hora y la batería, según el tema de Norata y no el modo
+                   del teléfono: con el teléfono de día y la app de noche
+                   quedaban negras sobre negro (0.7.222). */
+                boolean claro = Color.luminance(color) > 0.4f;
+                WindowInsetsControllerCompat barras = WindowCompat.getInsetsController(act.getWindow(), act.getWindow().getDecorView());
+                barras.setAppearanceLightStatusBars(claro);
+                barras.setAppearanceLightNavigationBars(claro);
             } catch (Exception e) { /* sin ventana todavía: se queda el del tema */ }
         });
     }
@@ -112,6 +123,14 @@ public class IconoPlugin extends Plugin {
            detrás del suyo. */
         new Handler(Looper.getMainLooper()).post(() -> pintarFondo(color));
         sujetarPrimerCuadro();
+    }
+
+    /* El teléfono cambió de modo con la app abierta: `SystemBars` repinta la
+       ventana con su gris, y aquí se le vuelve a poner lo del tema. */
+    @Override
+    protected void handleOnConfigurationChanged(Configuration nueva) {
+        super.handleOnConfigurationChanged(nueva);
+        new Handler(Looper.getMainLooper()).post(() -> pintarFondo(fondoGuardado()));
     }
 
     /* ---- La app no se enseña hasta que la página pintó (APK del 4 oct 2026) ----

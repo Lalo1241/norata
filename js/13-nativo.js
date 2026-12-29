@@ -221,7 +221,11 @@
        cuando lo que se ve es lo guardado: mirar un mundo en Mi apariencia no
        es tenerlo puesto.
 
-       Dos momentos: al terminar de cargar —cubre el cambio de mundo, que
+       Con ese mismo color el complemento decide si la hora y la batería van
+       claras u oscuras; por eso se manda también al cambiar `theme-color`
+       (0.7.222), que es cuando el tema cambia con la app abierta.
+
+       Dos momentos más: al terminar de cargar —cubre el cambio de mundo, que
        recarga, y llega antes del reinicio del icono— y al irse la app al
        fondo, que cubre el modo claro y las paletas que cambian en caliente.
        Un APK de antes no trae `fondo`: la llamada se rechaza y no pasa nada. */
@@ -242,6 +246,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") mandarFondo();
     });
+    new MutationObserver(mandarFondo).observe(document.head, { childList: true });
   }
 
   if (!act) return;

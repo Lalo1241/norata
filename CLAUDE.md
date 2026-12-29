@@ -179,7 +179,9 @@ que abre sin red y sin pasar por Chrome. Lo que eso cambia aquí:
   casa.** La pantalla de arranque la pinta Android antes de que corra la app,
   así que viaja un tema por cada fondo posible (`res/values/arranque.xml`) y
   el complemento elige el suyo (`IconoPlugin.fondo`, Android 13 o más); la
-  página se lo manda con `mandarFondo` (`js/13-nativo.js`). **Al añadir un
+  página se lo manda con `mandarFondo` (`js/13-nativo.js`). Ese color decide
+  también si la hora y la batería van claras u oscuras (0.7.222); no llamar a
+  `SystemBars.setStyle`, que repinta la ventana con el gris de Android. **Al añadir un
   mundo, una paleta o un ambiente, sus dos fondos van en
   `mundos/iconos/arranque-colores.json`** y se corre
   `node mundos/iconos/arranque.js`: si se olvida, ese tema abre en el tono
