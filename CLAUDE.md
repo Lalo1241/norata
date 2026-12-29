@@ -1281,6 +1281,31 @@ nada cambiara; en pantalla se dice Ramas y nodos. Cuatro cosas que muerden:
   él** (`renderProjects`, `openProjectForm`, el modo `"proyectos"` del
   lienzo). No arreglar nada ahí: se quita entero en una tanda propia.
 
+## El modo proyectos
+
+**Un interruptor en Ajustes → Mis módulos que abre el Resumen con UNA cosa por
+hacer y quita de la vista la racha y la expedición** (`js/05e-proyectos.js`; el
+porqué, en `RENACER.md`). La regla: haces una cosa → tu proyecto avanza → tú
+creces, y las tres se ven en la misma tarjeta. Cada función que ya
+decidía algo pregunta `modoProyectos()`; no hay una segunda pantalla ni datos
+aparte. Lo que muerde:
+
+- **Apagado, la app es la de antes, idéntica.** El modo acomoda su propio
+  tablero (`dashProy`, `dashMovilProy`, por `ranuraTablero`) y nunca escribe en
+  `dash` ni en `dashMovil`.
+- **Las habilidades solo suben**: una etapa marcada les da `XP_ETAPA` y se
+  apunta en la etapa (`dio`) para devolver justo eso al desmarcarla;
+  `applyDecay`, `isDecaying` y `daysUntilDecay` no cuentan desgaste.
+- **El símbolo de un proyecto es el suyo** (`aroDeProyecto`), nunca la figura
+  del tipo de nodo: con todos los rombos iguales, no decía nada.
+- **Vaciar la app es empezar en limpio**: con el modo puesto `resetAll` deja las
+  preferencias y no regresa la bienvenida, que es la que siembra los ejemplos.
+- **Se guarda con su hora** (`settings.modoProyectos = { on, t }`) y al
+  fusionar gana la más nueva.
+
+Algo nuevo que hable de nivel, racha o expedición se calla con el modo puesto.
+Qué filas salen se comprueba con `node herramientas/comprobar-proyectos.js`.
+
 ## Lo que llega por el camino
 
 **Ramas no está el primer día: se abre en el nivel 3, y la clase proyecto en el
@@ -1441,6 +1466,11 @@ lleva a cambiar tu tarjeta deja de decir nada.
 
 **La regla al dudar entre `soft` y `linea`: ¿ese botón ESCRIBE algo?** Si solo
 enseña o lleva a otro sitio, es `linea`.
+
+**Dos botones juntos no llevan el mismo aspecto si hacen cosas distintas**
+(Eduardo, 28 dic 2026). En la tarjeta del proyecto, «Solo 5 min» y «Marcar
+hecha» eran los dos `soft` y se leían como uno; «Solo 5 min» va en `linea`
+aunque empiece un tramo. Es la excepción a la regla de arriba, y es a propósito.
 
 Y el reparto del amarillo importa: «Cerrar sesión» dejó de ser coral porque no
 destruye nada —tu progreso sigue en tu cuenta y vuelves entrando—, pero tampoco

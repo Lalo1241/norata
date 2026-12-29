@@ -919,6 +919,8 @@ function renderDetail() {
     const espera = diasSinGanar(s);
     decayLine = `<div class="xp-note">${tx("Habilidad blindada: nunca pierde XP.")}${
       espera >= DIAS_PARA_INVITAR ? ` <span class="invita">${invitacionPara(s)}</span>` : ""}</div>`;
+  } else if (modoProyectos()) {
+    decayLine = `<div class="xp-note">${tx("Sube con cada etapa, misión o rato de foco que la entrena, y se queda donde la dejes.")}</div>`;
   } else if (isDecaying(s)) {
     decayLine = `<div class="xp-note" style="color:var(--fire)">${
       T`<b>En decaimiento:</b> pierdes ${s.decayPerDay} XP al día. Practica hoy para frenarlo.`}</div>`;
@@ -1373,7 +1375,7 @@ function listaDeRamaHTML(b) {
        con lo que en PC a dos columnas la rejilla se descuadraba (0.7.147.2). */
     return `<div role="button" tabindex="0" class="lr-item e-${e}" onclick="openPerk('${enJS(x.id)}')"
       onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openPerk('${enJS(x.id)}')}">
-      <span class="lr-fig">${figuraMini(x, 24)}</span>
+      <span class="lr-fig">${esP && modoProyectos() ? aroDeProyecto(x, 38) : figuraMini(x, 24)}</span>
       <span class="lr-cuerpo"><b>${nombre(x)}</b><span class="lr-meta">${meta}</span>${etapas}</span>
       ${derecha}
     </div>`;
@@ -1391,7 +1393,7 @@ function listaDeRamaHTML(b) {
    tiene costo, marcar su primera etapa lo EMPIEZA: pedir un paso aparte de
    «comenzar» para algo que no se paga era un trámite. Si tiene costo, se abre
    su ficha, que es donde se decide pagarlo. */
-function marcarEtapaDesdeLista(id, stepId) {
+function marcarEtapaDesdeLista(id, stepId, accion) {
   const p = state.perks.find(x => x.id === id);
   if (!p) return;
   const e = perkStatus(p);
@@ -1400,7 +1402,7 @@ function marcarEtapaDesdeLista(id, stepId) {
     if (p.cost > 0) { openPerk(id); return; }
     empezarSinPlan(p);
   }
-  togglePerkStep(id, stepId);
+  togglePerkStep(id, stepId, accion);
   renderTree();
 }
 
@@ -1458,12 +1460,18 @@ function buscarEnRamas(v) {
   if (cont) cont.classList.toggle("buscando", !!buscarRamasQ.trim());
 }
 
+/* Con el modo proyectos las ramas de proyecto van primero (js/05e-proyectos.js). */
+function ramasEnOrden() {
+  const r = ramasDe("perks");
+  return modoProyectos() ? [...r.filter(esRamaDeProyecto), ...r.filter(b => !esRamaDeProyecto(b))] : r;
+}
+
 /* ---- Subir y bajar una rama ----
    Las tarjetas de Proyectos se podían reordenar y las de Talentos no; al
    juntarlas se perdió también lo de Proyectos. El orden ya vivía en
    `ui.ramasTalentos` —es el que se sincroniza—, así que basta con moverla ahí. */
 function moverRama(b, paso) {
-  const orden = ramasDe("perks");
+  const orden = ramasEnOrden();
   const i = orden.indexOf(b), j = i + paso;
   if (i < 0 || j < 0 || j >= orden.length) return;
   [orden[i], orden[j]] = [orden[j], orden[i]];
@@ -1519,7 +1527,7 @@ function vistaSeg(bj, vista) {
 function renderTree() {
   const el = document.getElementById("tree-content");
   const perks = state.perks;
-  const ramasT = ramasDe("perks");
+  const ramasT = ramasEnOrden();
 
   // Una rama recién creada, aunque esté vacía, ya es algo que enseñar
   if (perks.length === 0 && ramasT.length === 0) {

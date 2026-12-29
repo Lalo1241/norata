@@ -610,6 +610,7 @@ function proximoDesbloqueo(nivel) {
    Con `--mint` de reserva, porque un mundo puede traer sus cinco rangos y no
    está obligado a traer colores. */
 function insigniaExpedicionHTML(diam) {
+  if (modoProyectos()) return "";
   const d = diam || 30;
   const info = nivelExpedicion();
   if (info.nivel < 1) return "";
@@ -1405,6 +1406,8 @@ function expLecturaCielo(nivel) {
 let coleccionVuelve = "summary";
 
 function abrirColeccion(desde) {
+  // Sin expedición que enseñar, la ficha de la cuenta lleva a la cuenta
+  if (modoProyectos()) { abrirAjustes("cuenta"); return; }
   coleccionVuelve = desde || activeMainView || "summary";
   renderColeccion();
   showView("coleccion");

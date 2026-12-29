@@ -85,6 +85,7 @@ La primera pantalla recibe: saluda, dice dónde estás y por qué te pregunta.
 | --- | --- | --- |
 | Por aprobar | Borrador | «Suena a que no debiera estar y solo es una prueba de diseño» (0.7.179) |
 | Nueva etapa | Hito | No decía de qué iba |
+| Tu proyecto · **Ahora**: Ordenar alacena · **Después**: Cambiar la iluminación | «Renovar la cocina» y «Ordenar alacena», uno sobre otro | Dos nombres seguidos sin rótulo no dicen cuál es el proyecto y cuál lo que toca (28 dic 2026) |
 
 **Pantallas vacías** (27 oct 2026): la misma regla que un aviso. Dicen qué va a
 haber ahí y dan el primer paso, sin disculparse.

@@ -1214,7 +1214,7 @@ function moduloConCosas(id) {
    menú, lo cerrado se queda a la vista con su candado y su nivel escrito. */
 function moduloAbierto(id) {
   const pide = MODULO_NIVEL[id];
-  if (!pide) return true;
+  if (!pide || modoProyectos()) return true;
   if (moduloConCosas(id)) return true;
   /* Lo que se abrió a golpes (`romperCandado`, más abajo). Romperlo es para
      siempre: pase lo que pase con el secreto, quien ya lo rompió no puede
@@ -1791,6 +1791,7 @@ function aplicarModulos() {
   /* Con la Jornada la barra del teléfono lleva seis círculos y hay que
      apretarlos para que quepan (css/jornada.css). */
   document.documentElement.classList.toggle("con-jornada", moduloOn("jornada"));
+  document.documentElement.classList.toggle("modo-proyectos", modoProyectos());
   /* El Pomodoro puede estar encendido y con candado a la vez (0.7.147.10). La
      barra le guarda el hueco igual —el candado se queda a la vista—, y lo que
      no debe correr cerrado lo para `jornadaEncendida()`, que pregunta por las
@@ -1814,7 +1815,14 @@ function setModulo(id, on) {
 function renderModulos() {
   const el = document.getElementById("modulos-list");
   if (!el) return;
-  el.innerHTML = MODULOS.map(m => {
+  const proy = modoProyectos();
+  el.innerHTML = `
+    <button class="mod-row ${proy ? "on" : ""}" role="switch" aria-checked="${proy}" onclick="setModoProyectos(${!proy})">
+      <span class="mod-tx"><b>${tx("Modo proyectos")}</b><span>${tx("Una cosa por hacer al abrir, y tus proyectos a la mano. Tus habilidades suben con cada etapa y no bajan; la racha y la expedición descansan.")}</span></span>
+      <span class="mod-sw"><i></i></span>
+    </button>` + MODULOS.map(m => {
+    // La etiqueta de prueba del Pomodoro se va también de aquí (`.jor-prueba`)
+    const hint = proy && m.id === "jornada" ? "Tu día en una rueda, con tramos de enfoque" : m.hint;
     const on = moduloOn(m.id);
     /* Un módulo que el nivel todavía no abrió no tiene interruptor, y no
        porque no se pueda: apagar lo que aún no existe no significa nada, y un
@@ -1830,7 +1838,7 @@ function renderModulos() {
     }
     return `
     <button class="mod-row ${on ? "on" : ""}" onclick="setModulo('${m.id}', ${!on})">
-      <span class="mod-tx"><b>${escapeHtml(tx(m.label))}</b><span>${escapeHtml(tx(m.hint))}</span></span>
+      <span class="mod-tx"><b>${escapeHtml(tx(m.label))}</b><span>${escapeHtml(tx(hint))}</span></span>
       <span class="mod-sw"><i></i></span>
     </button>`;
   }).join("");

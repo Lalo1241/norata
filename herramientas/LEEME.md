@@ -177,6 +177,11 @@ compuesto le sale alto por la cenefa; `debajo.js` mira sólo bajo el texto;
 `bandas.js` dice dónde está cada cosa. Talavera da 2,58 en campo y 1,25 en
 debajo, y las dos cifras son correctas.
 
+## Comprobar el modo proyectos
+
+`node herramientas/comprobar-proyectos.js` revisa qué filas salen en «Tus
+proyectos hoy» y qué etapa se puede marcar desde fuera.
+
 ## Comprobar lo que se publicó
 
 `comprobar-publicado.py` le pide al sitio EN VIVO todo lo que la app necesita y

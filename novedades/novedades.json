@@ -679,6 +679,37 @@
       }
     },
     {
+      "id": "modo-proyectos",
+      "version": "0.7.218",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "expansion",
+      "toca": [
+        "Resumen",
+        "Ramas",
+        "Pomodoro",
+        "Habilidades",
+        "Ajustes"
+      ],
+      "titulo": "Modo proyectos: abres Norata y ya sabes qué sigue",
+      "resumen": "Escribes un proyecto y lo primero que harías. Esa etapa queda arriba del Resumen, y cuando la marcas aparece la que sigue.",
+      "puntos": [
+        "«Dedicarle 25 min» pone el reloj de una vez. Si cuesta empezar, «Solo 5 min».",
+        "Cada etapa sube la habilidad que practicas, y en este modo no baja.",
+        "Se enciende en Ajustes → Mis módulos."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "Projects mode: open Norata and you know what's next",
+        "resumen": "Write down a project and the first thing you'd do. That stage sits at the top of your Summary, and once you mark it, the next one shows up.",
+        "puntos": [
+          "“Spend 25 min on it” starts the timer right away. If getting started is hard, “Just 5 min”.",
+          "Every stage raises the skill you're practicing, and in this mode it never drops.",
+          "Turn it on in Settings → My modules."
+        ]
+      }
+    },
+    {
       "id": "tiempo-una-forma",
       "version": "0.7.214",
       "fecha": "2026-10-05",

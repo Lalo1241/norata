@@ -318,6 +318,35 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.218 · 29 dic 2026
+
+**El modo proyectos: al abrir, una sola cosa por hacer.** Es la etapa 1 de
+`RENACER.md`, que Norata le sirva primero a Eduardo. Se enciende en Ajustes → Mis
+módulos y nace apagado: quien no lo encienda ve la app de siempre.
+
+- **Arriba del Resumen, un proyecto y no una lista** (`js/05e-proyectos.js`):
+  qué toca ahora, con sus botones dentro, y qué va después. Los demás
+  proyectos quedan debajo, para elegir. La primera versión enseñaba la
+  siguiente etapa de todos y Eduardo dijo que no lo movía a hacer nada.
+- **Cada texto lleva su rótulo** (Ahora, Después). «Renovar la cocina» y
+  «Ordenar alacena» seguidos no decían cuál era el proyecto.
+- **Enfocarse es empezar**: un toque y el tramo corre, ligado a la etapa, con
+  la pantalla puesta en el reloj. Al acabar pregunta si la terminaste.
+- **Las habilidades suben 15 XP por etapa y no bajan.** Quitarlas del todo fue
+  lo primero que se probó, y no le convenció. La racha, la expedición y los
+  candados por nivel descansan mientras el modo está puesto.
+- **No borra nada**: apagarlo devuelve todo como estaba. Se guarda con su hora
+  y en la fusión gana el toque más reciente (`js/10-fusion.js`).
+- **«Vaciar la app» con el modo puesto es empezar en limpio**: conserva las
+  preferencias y no regresa la bienvenida, que es la que siembra ejemplos.
+
+**Y tres cosas para todos:**
+
+- Se va el aviso «Norata tiene sonido» del primer sonido: Eduardo no le vio
+  sentido. El interruptor sigue en Ajustes.
+- La presentación del Pomodoro ya no tapa un tramo que está corriendo.
+- Con «menos movimiento», el reloj de arena ya no se voltea sin fin.
+
 ### 0.7.217 · 11 dic 2026
 
 **El botón «Pausa» de la burbuja de «Flotar» (0.7.207) vuelve a llevar su

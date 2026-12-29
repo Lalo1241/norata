@@ -981,6 +981,7 @@ function quizaVentanaDeVuelta() {
      Es la misma razón por la que `quizaPresentarModulo` se abstiene. */
   if (typeof modoEjemplo !== "undefined" && modoEjemplo) return;
   if (bienvenidaPendiente()) return;              // primero se presenta la app
+  if (modoProyectos()) return;                    // cuenta niveles y racha, que aquí no salen
   if (document.querySelector(CAPAS_QUE_TAPAN)) return;   // nunca encima de otra
 
   const d = vueltaDatos();
@@ -1067,12 +1068,12 @@ function quizaPresentarModulo(vista) {
      el estado vuelve como estaba y la marca de «ya presentado» se va con él,
      así que volvería a salir en la app de verdad. */
   if (typeof modoEjemplo !== "undefined" && modoEjemplo) return;
-  if (document.querySelector("#tuto.show, #ncel.show, #modal.show")) return;
+  if (document.querySelector("#tuto.show, #ncel.show, #modal.show, #cajon.show")) return;
   setTimeout(() => {
     /* Se vuelve a mirar al disparar: entre el viaje y este momento la persona
        pudo irse a otra pantalla, o pudo abrirse la escena de una racha. */
     if (activeMainView !== vista || moduloPresentado(id)) return;
-    if (document.querySelector("#tuto.show, #ncel.show, #modal.show")) return;
+    if (document.querySelector("#tuto.show, #ncel.show, #modal.show, #cajon.show")) return;
     presentarModulo(id);
   }, 620);
 }
@@ -1339,6 +1340,8 @@ function verElEjemplo() {
      pierde: al salir vuelve la copia de `estadoAntesDelEjemplo` entera. */
   delete state.ui.dash;
   delete state.ui.dashMovil;
+  delete state.ui.dashProy;
+  delete state.ui.dashMovilProy;
 
   loadExamples();
   pintarAvisoEjemplo();
@@ -2815,7 +2818,14 @@ async function resetAll() {
   }
 
   if (!await ask(tx("Última confirmación: se borrará todo. ¿Seguro?"), tx("Sí, borrar"), true, true)) return;
-  state = { skills: [], perks: [], projects: [], missions: [], settings: { timezone: userTZ() } };
+  /* Con el modo proyectos, vaciar es empezar en limpio y no volver a empezar:
+     se quedan tus preferencias y no regresa la bienvenida, que es la que
+     siembra las habilidades y misiones de ejemplo. */
+  const limpio = modoProyectos() ? {
+    settings: Object.assign({}, state.settings, { bienvenida: state.settings.bienvenida || todayKey(), siembra: undefined }),
+    ui: { tutorialVisto: true, modulosPresentados: (state.ui || {}).modulosPresentados || [] }
+  } : { settings: { timezone: userTZ() } };
+  state = Object.assign({ skills: [], perks: [], projects: [], missions: [] }, limpio);
   save();
   showView("summary");
   toast("Datos borrados", "deshecho");

@@ -25,6 +25,7 @@ function greeting() {
 function renderSummary() {
   quizaLuciernagas();
   if (typeof quizaAniversario === "function") quizaAniversario();
+  pintarProyectosHoy();
   const el = document.getElementById("summary-content");
   const skills = state.skills;
   const perks = state.perks;
@@ -74,6 +75,8 @@ function renderSummary() {
   if (vacio) {
     dashEditing = false;
     el.className = "dash";
+    // El primer paso ya lo da «Tus proyectos hoy», arriba
+    if (modoProyectos() && moduloUsable("tree")) { el.innerHTML = ""; return; }
     el.innerHTML = `
       <div class="empty">
         <div class="bubble">${icon("compass", 34)}</div>
@@ -159,7 +162,7 @@ function renderSummary() {
         <span class="tx"><b>${escapeHtml(p.name)}</b><span>${T`Estancado ${saludDeNodo(p).idle} días — retómalo o suéltalo`}</span></span>
         <span class="go">→</span>
       </button>`));
-  if (!stk.activeToday) {
+  if (!stk.activeToday && !modoProyectos()) {
     attention.push(`
       <button class="att-item" onclick="showView('home')">
         <span class="dot" style="background:var(--mint-soft);color:var(--mint)">${icon("flame", 17)}</span>
@@ -211,6 +214,7 @@ function renderSummary() {
                 pegadas arriba el resto se lee como un panel roto. */""}
           <p class="settings-note mt-hueco">${tiene
             ? tx("Un día sin misiones programadas también cuenta. Si quieres adelantar algo, tráelo a hoy desde Misiones.")
+            : modoProyectos() ? tx("Una misión es algo que haces hoy y no es de ningún proyecto: tender la cama, salir a caminar.")
             : tx("Una misión es algo que haces hoy y que suma a una habilidad. La primera es la que echa a andar la racha.")}</p>
         </div>`;
       }
@@ -903,6 +907,7 @@ const ACOMODOS_POR_FORMA = {
 };
 
 function acomodosDeAhora() {
+  if (modoProyectos()) return [Object.assign({}, PROY_ACOMODO, PROY_ACOMODOS[formaTablero()])];
   return ACOMODOS_POR_FORMA[formaTablero()] || DASH_ACOMODOS;
 }
 
@@ -1135,16 +1140,26 @@ let dashEditing = false;
    Así que cada uno guarda el suyo y ninguno toca al otro. El del teléfono
    estrena copiando al de escritorio —se lee de ahí mientras no exista, y la
    primera vez que se acomoda algo se queda con lo que había— para que el
-   día del cambio nadie se encuentre el tablero de fábrica. */
-function ranuraTablero() { return isDesktop() ? "dash" : "dashMovil"; }
+   día del cambio nadie se encuentre el tablero de fábrica.
+
+   El modo proyectos lleva los suyos, y esos no copian de nadie: así
+   acomodar con el modo puesto no toca el tablero al que se vuelve al apagarlo. */
+function ranuraTablero() { return (isDesktop() ? "dash" : "dashMovil") + (modoProyectos() ? "Proy" : ""); }
+function tableroGuardado() {
+  const ui = state.ui || {};
+  return ui[ranuraTablero()] || (!modoProyectos() && ui.dash) || {};
+}
 
 function dashLayout() {
-  const ui = state.ui || {};
-  const d = ui[ranuraTablero()] || ui.dash || {};
+  const d = tableroGuardado();
   const saved = Array.isArray(d.order) ? d.order.filter(id => DASH_META[id]) : [];
   const order = [...saved, ...DASH_DEFAULT.filter(id => !saved.includes(id))];
   const hidden = Array.isArray(d.hidden) ? d.hidden.slice() : [];
   DASH_LLEGAN_OCULTAS.forEach(id => { if (!saved.includes(id) && !hidden.includes(id)) hidden.push(id); });
+  if (modoProyectos()) {
+    PROY_FUERA.forEach(id => { if (!hidden.includes(id)) hidden.push(id); });
+    PROY_ESCONDIDAS.forEach(id => { if (!saved.includes(id) && !hidden.includes(id)) hidden.push(id); });
+  }
   return {
     order,
     hidden,
@@ -1295,7 +1310,7 @@ function disposicionTablero(ids, cols, extra) {
 function guardarPosiciones(pos) {
   state.ui = state.ui || {};
   const ranura = ranuraTablero();
-  const cur = state.ui[ranura] || state.ui.dash || {};
+  const cur = tableroGuardado();
   state.ui[ranura] = Object.assign({}, cur, { pos });
   marcarAcomodo(null);       // movido a mano: ya no es la plantilla
   save();
@@ -1413,7 +1428,7 @@ function dashSize(id) {
 function saveDash(order, hidden, sizes, pos) {
   state.ui = state.ui || {};
   const ranura = ranuraTablero();
-  const cur = state.ui[ranura] || state.ui.dash || {};
+  const cur = tableroGuardado();
   /* Lo que no se pasa sale de `dashLayout` y no de lo guardado a secas: ahí
      es donde una tarjeta que llega escondida (DASH_LLEGAN_OCULTAS) entra en
      `hidden`. Con lo guardado a secas, el primer arrastre la destapaba. */
@@ -1518,7 +1533,7 @@ function marcarDesbordes() {
 }
 
 function dashTray(hidden) {
-  const avail = Object.keys(DASH_META).filter(id => hidden.includes(id));
+  const avail = Object.keys(DASH_META).filter(id => hidden.includes(id) && !(modoProyectos() && PROY_FUERA.includes(id)));
   const escritorio = isDesktop();
   return `
   <div class="dash-tray full-row">

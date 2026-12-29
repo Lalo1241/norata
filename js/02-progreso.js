@@ -766,6 +766,8 @@ function revisarNivelExpedicion() {
   if (typeof sembrarLoApuntado === "function") sembrarLoApuntado();
   guardarLocal(state);
   if (typeof aplicarModulos === "function") aplicarModulos();
+  // En el modo proyectos el nivel se apunta y no se celebra: al apagarlo no llegan fiestas atrasadas
+  if (modoProyectos()) return;
   /* EN SU TURNO, no ahora (0.7.204). Esto corre también al arrancar y al bajar
      la sincronía, o sea con la carga puesta: la escena salía dentro del zoom
      y las dos animaciones se peleaban. El nivel ya quedó apuntado arriba; lo
@@ -912,7 +914,7 @@ function checkStreakMilestone() {
   const merece = HITOS_RACHA.includes(stk.cur);
   state.ui.rachaFestejada = stk.cur;
   guardarLocal(state);
-  if (merece) {
+  if (merece && !modoProyectos()) {
     const dias = stk.cur;
     if (typeof enTurno === "function") enTurno(() => celebrateStreak(dias), { clave: "racha" });
     else celebrateStreak(dias);
@@ -1371,7 +1373,9 @@ function applyDecay() {
     if (!s.lastCheck) { s.lastCheck = today; changed = true; continue; }
     if (s.lastCheck === today) continue;
 
-    if (!s.permanent && s.xp > 0) {
+    /* Con el modo proyectos las habilidades solo suben: el día se apunta y no
+       cobra, así que al apagarlo no llega la cuenta atrasada. */
+    if (!s.permanent && s.xp > 0 && !modoProyectos()) {
       const last = s.lastActivity || s.createdAt;
       /* El desgaste escala con el nivel. Con la curva exponencial, una cifra
          fija dejó de significar lo mismo arriba que abajo: 10 XP al día
@@ -1407,7 +1411,7 @@ function applyDecay() {
 }
 
 function isDecaying(s) {
-  if (s.permanent || s.xp <= 0) return false;
+  if (s.permanent || s.xp <= 0 || modoProyectos()) return false;
   const last = s.lastActivity || s.createdAt;
   return daysBetween(last, todayKey()) > s.graceDays;
 }
@@ -1419,7 +1423,7 @@ function isDecaying(s) {
    proteger un cero. applyDecay e isDecaying ya la dejaban fuera; lo que
    faltaba era que la cuenta tampoco existiera. */
 function daysUntilDecay(s) {
-  if (s.permanent || s.xp <= 0) return null;
+  if (s.permanent || s.xp <= 0 || modoProyectos()) return null;
   const last = s.lastActivity || s.createdAt;
   return Math.max(0, s.graceDays - daysBetween(last, todayKey()));
 }

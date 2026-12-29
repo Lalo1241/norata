@@ -219,6 +219,14 @@ function fusionarEstados(a, b, bEsMasNuevo) {
     }
   }
 
+  /* El modo proyectos (js/05e-proyectos.js): gana quien lo tocó más tarde, no
+     quien guardó más tarde. */
+  if (bs.modoProyectos || os.modoProyectos) {
+    const x = bs.modoProyectos || {}, y = os.modoProyectos || {};
+    out.settings = out.settings || {};
+    out.settings.modoProyectos = (y.t || 0) > (x.t || 0) ? y : x;
+  }
+
   /* Lo que ya se VIO, también: una tarjeta vista en un dispositivo está vista
      en todos. `ui` y `settings` salen enteros del lado más nuevo, así que la
      marca de «ya me presentaron las ramas de proyecto» puesta en el teléfono
@@ -245,7 +253,6 @@ function fusionarEstados(a, b, bEsMasNuevo) {
     if ((bs.hitosVistos || []).length || (os.hitosVistos || []).length) {
       poner("settings", "hitosVistos", unir(bs.hitosVistos, os.hitosVistos));
     }
-    if (bs.sonidoAvisado || os.sonidoAvisado) poner("settings", "sonidoAvisado", true);
   }
 
   /* Los secretos encontrados (Arcade, 0.7.131), igual: lo encontrado nunca se

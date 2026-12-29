@@ -626,7 +626,6 @@ function sonar(k, arg) {
     if (conArcade()) { if (ARC_MOM[k]) ARC_MOM[k](arg); }
     else mo.casa(MATERIAL[mundoSonido()], arg);
   } catch (e) { return false; }
-  avisoPrimerSonido();
   return true;
 }
 /* El camino para encontrar Arcade (la rara, el mando, el código) suena con su
@@ -635,7 +634,6 @@ function sonar(k, arg) {
 function sonarArcade(k) {
   if (!ARC[k] || !puedeYa()) return false;
   try { ARC[k](); } catch (e) { return false; }
-  avisoPrimerSonido();
   return true;
 }
 
@@ -718,7 +716,6 @@ function sonidoRecapEmpezar() {
           bus, notas: [], i: 0, t: c.currentTime + .08, inicio: c.currentTime, fin: false, rematado: false, reloj: null };
   recapAvanza();
   rec.reloj = setInterval(recapAvanza, 250);
-  avisoPrimerSonido();
 }
 function sonidoRecapFinal() { if (rec && !rec.fin) rec.fin = true; }
 function sonidoRecapParar() {
@@ -736,25 +733,13 @@ function sonidoRecapParar() {
 // Fuera de la vista no suena nada, y el recap no se guarda para después.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") sonidoRecapParar(); });
 
-/* ---------- El aviso del primer sonido ----------
-   Quien ya usaba la app no pasa por la bienvenida: la primera vez que le
-   suene algo, un aviso con el botón para silenciar. Android no calla la app
-   con el modo silencio (eso solo calla el timbre), así que ese primer sonido
-   puede caer en una junta: el botón tiene que estar ahí mismo. */
-function avisoPrimerSonido() {
-  if (typeof state === "undefined" || !state || !state.settings || state.settings.sonidoAvisado) return;
-  state.settings.sonidoAvisado = true;
-  if (typeof save === "function") save();
-  if (typeof toast === "function")
-    toast(tx("Norata tiene sonido. Si ahora no es buen momento, se silencia aquí o en Ajustes."), "hecho",
-      { label: tx("Silenciar"), onclick: "sonidoPoner(false)", ms: 9000 });
-}
-
 /* ---------- Los controles ----------
    El mismo bloque en dos sitios: Ajustes (debajo de Aspecto) y la tarjeta de
    la bienvenida. Sale de aquí para que las dos copias no digan cosas
    distintas, y con clases, no con ids, porque conviven. Del menú plegable del
-   engrane se quitó (Eduardo): ahí se queda solo el Aspecto.
+   engrane se quitó (Eduardo): ahí se queda solo el Aspecto. El aviso «Norata
+   tiene sonido» del primer sonido también lo quitó él (27 dic 2026): decía lo
+   que ya se estaba oyendo, encima de lo que acababas de lograr.
 
    **Una línea por interruptor, y no dos botones lado a lado.** El par
    «Silencio | Con sonido» medía 206 px y la columna de Ajustes 274: no cabía
@@ -796,7 +781,6 @@ function sonidoPoner(on) {
   if (typeof state === "undefined" || !state) return;
   state.settings = state.settings || {};
   state.settings.sonido = !!on;
-  state.settings.sonidoAvisado = true;
   if (typeof save === "function") save();
   if (!on) sonidoRecapParar();
   pintarSonido();
@@ -823,7 +807,6 @@ function sonidoVolumen(v, soltar) {
    oír cuantas veces se quiera hasta seguir (Eduardo). */
 function sonidoTarjetaBienvenida() {
   if (typeof askBase !== "function") return Promise.resolve();
-  if (state && state.settings) { state.settings.sonidoAvisado = true; if (typeof save === "function") save(); }
   const cuerpo = `
     <p class="son-intro">${tx("Suenan tus logros, nunca los botones. Ajusta el volumen y pruébalo las veces que quieras; si prefieres el silencio, se apaga aquí. Lo tienes siempre a la mano en Ajustes, junto al modo oscuro y claro.")}</p>
     <div class="sonido-hueco son-bienvenida">${sonidoControlesHTML()}</div>

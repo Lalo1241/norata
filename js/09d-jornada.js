@@ -519,8 +519,9 @@ function jIniciar(op) {
     const b = jBloqueEn(jAhora());
     bloque = b && !b.descanso && jEleccion === undefined ? b.id : null;
   }
-  j.run = { fase: "foco", tramo, dur: libre ? null : c.foco * J_MS, acum: 0, seg: op.seg || Date.now(), pausas: 0, libre, ref: ref || null, bloque,
-    origen: jEsteDispositivo(), fid: op.fid || uid(), reloj: jTipoReloj(libre ? 0 : c.foco) };
+  const min = op.min || (libre ? 0 : c.foco);   // «Solo 5 min» del modo proyectos no toca tu ritmo
+  j.run = { fase: "foco", tramo, dur: min ? min * J_MS : null, acum: 0, seg: op.seg || Date.now(), pausas: 0, libre: !min, ref: ref || null, bloque,
+    origen: jEsteDispositivo(), fid: op.fid || uid(), reloj: jTipoReloj(min) };
   save(); jPantallaDespierta(); jPintar();
 }
 function jPausa() {
@@ -872,11 +873,17 @@ function jEfecto(ref, min, terminada) {
 }
 
 let jRespuesta = "no", jAnimo = 2;
+/* Con el modo proyectos, el cierre pregunta por la etapa en la que se enfocó. */
+function jEtapa(ref) {
+  const r = modoProyectos() && jRef(ref);
+  return r && r.t === "proyecto" ? etapaDeHoy(r.o) : null;
+}
 function jGuardar(descansar) {
   const j = jDatos(), run = j.run;
   if (!run || run.fase !== "cierre") return;
   const ef = jEfecto(run.ref, run.min, jRespuesta === "si");
   const antes = ef.skill ? levelInfo(ef.skill.xp).level : null;
+  const etapa = jRespuesta === "si" ? jEtapa(run.ref) : null;
   if (ef.hacer) ef.hacer();
   const r = jRef(run.ref);
   j.registro.unshift({ id: uid(), fecha: todayKey(), hora: hhmmNow(), ref: run.ref, nombre: r ? r.nombre : tx("Sin vincular"),
@@ -893,9 +900,10 @@ function jGuardar(descansar) {
   if (typeof revisarNivelExpedicion === "function") revisarNivelExpedicion();
   if (ef.skill && levelInfo(ef.skill.xp).level > antes) {
     celebrate(T`Nivel ${levelInfo(ef.skill.xp).level}`, T`${ef.skill.name} sube de nivel`, ef.skill.color, ef.skill.icon, "habilidad");
-  } else if (!ef.propio) {
+  } else if (!ef.propio && !etapa) {
     toast(ultimo ? T`${ef.t} · terminaste los ${j.cfg.ciclos} tramos` : ef.t, "logro");
   }
+  if (etapa) togglePerkStep(r.o.id, etapa.id);   // al final: trae su propio aviso y su propia fiesta de nivel
   jPintar();
 }
 
@@ -1513,8 +1521,9 @@ function renderJornada() {
   /* `jor-fin` es la hora a la que acaba la fase (0.7.107.3). Nace escondido:
      solo hay hora que dar cuando algo está corriendo con final conocido. */
   /* El banner primero, como en los otros cuatro módulos. Sin registro todavía
-     no hay nada que resumir, y va la presentación en su lugar. */
-  const cabeza = (jDatos().registro || []).length ? jHeroHTML() : jBienvenidaHTML();
+     no hay nada que resumir, y va la presentación en su lugar. Con un tramo
+     corriendo tampoco va ella: pedía empezar otro y tapaba el que ya corre. */
+  const cabeza = (jDatos().registro || []).length ? jHeroHTML() : jDatos().run ? "" : jBienvenidaHTML();
   const numeros = `<div id="jor-tiempo">25:00</div><div id="jor-fase"></div><div id="jor-sub"></div><div id="jor-fin" hidden></div>`;
 
   if (modo === "lite") {
@@ -1845,7 +1854,8 @@ function jEstadoCentro() {
   }
   const el = jTrans(run), r = jRef(run.ref);
   const hfNom = run.lite ? jHfNombre(run.modo || "travesia") : "";
-  const nom = run.lite ? hfNom : (r ? r.nombre : tx("Sin vincular"));
+  const et = jEtapa(run.ref);   // con el modo proyectos, lo que estás haciendo y no de qué proyecto es
+  const nom = run.lite ? hfNom : et ? et.name : (r ? r.nombre : tx("Sin vincular"));
   if (run.fase === "foco") {
     const enPausa = !run.seg;
     const sub = run.lite
@@ -1877,8 +1887,11 @@ function jPintarCentro() {
   if (!reloj) return;
   const R = J_RELOJES[reloj.dataset.tipo] || J_RELOJES.mediano, mid = R.v.mid, alto = mid - R.y0;
   const s = jEstadoCentro();
-  if (s.arriba - jArribaAntes > 0.5 && !jVolteando) jVoltear();
+  /* Se apunta ANTES de voltear: con «menos movimiento» la vuelta acaba en el
+     acto y vuelve a llamar aquí, que con lo viejo apuntado volteaba sin fin. */
+  const antes = jArribaAntes;
   jArribaAntes = s.arriba;
+  if (s.arriba - antes > 0.5 && !jVolteando) jVoltear();
   const p = jVolteando ? 1 : 1 - s.arriba;
   const yA = R.y0 + p * alto, yB = R.y1 - p * alto;
   const A = document.getElementById("jor-a-arriba"), B = document.getElementById("jor-a-abajo"), ch = document.getElementById("jor-chorro");
@@ -3048,11 +3061,12 @@ function jPintarHoja() {
     if (!run || run.fase !== "cierre") { cerrarHojaJornada(); return; }
     const r = jRef(run.ref);
     const ef = jEfecto(run.ref, run.min, jRespuesta === "si");
-    const pregunta = r && r.t === "mision" && !missionDone(r.o, todayKey());
+    const etapa = jEtapa(run.ref);
+    const pregunta = etapa || (r && r.t === "mision" && !missionDone(r.o, todayKey()));
     const ultimo = !run.libre && run.tramo >= cfg.ciclos;
     h = `<div class="jor-hoja-cab"><span class="jor-ceja">${run.libre ? tx("Enfoque libre") : escapeHtml(T`Tramo ${run.tramo} de ${cfg.ciclos}`)}</span><h3>${escapeHtml(T`${run.min} min de foco`)}</h3></div>
       <div class="jor-efecto"><svg viewBox="0 0 24 24"><path d="M5 17l5-5 3 3 6-7"/><path d="M15 8h4v4"/></svg><div>${escapeHtml(ef.t)}${ef.s ? `<small>${escapeHtml(ef.s)}</small>` : ""}</div></div>
-      ${pregunta ? `<div class="jor-grupo-p"><p>${tx("¿La terminaste?")}</p><div class="jor-seg"><button type="button" data-act="sino" data-v="si" aria-pressed="${jRespuesta === "si"}">${tx("Sí")}</button><button type="button" data-act="sino" data-v="no" aria-pressed="${jRespuesta === "no"}">${tx("Todavía no")}</button></div></div>` : ""}
+      ${pregunta ? `<div class="jor-grupo-p"><p>${etapa ? escapeHtml(T`¿Terminaste «${etapa.name}»?`) : tx("¿La terminaste?")}</p><div class="jor-seg"><button type="button" data-act="sino" data-v="si" aria-pressed="${jRespuesta === "si"}">${tx("Sí")}</button><button type="button" data-act="sino" data-v="no" aria-pressed="${jRespuesta === "no"}">${tx("Todavía no")}</button></div></div>` : ""}
       <div class="jor-grupo-p"><p>${tx("¿Cómo te fue?")}</p><div class="jor-animo">${[[1, tx("Disperso")], [2, tx("Bien")], [3, tx("Muy enfocado")]].map(([v, t]) => `<button type="button" data-act="animo" data-v="${v}" aria-pressed="${jAnimo === v}"><span class="d">${[1, 2, 3].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span>${t}</button>`).join("")}</div></div>
       <button type="button" class="btn btn-primary btn-block" data-act="guardar" data-v="1">${run.libre ? tx("Guardar") : ultimo ? tx("Guardar y terminar") : escapeHtml(T`Descansar ${cfg.desc} min`)}</button>
       ${run.libre || ultimo ? "" : `<button type="button" class="btn btn-ghost btn-block" data-act="guardar" data-v="0">${tx("Seguir sin descanso")}</button>`}`;

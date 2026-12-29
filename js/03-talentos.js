@@ -316,7 +316,8 @@ function empezarSinPlan(p, motivo) {
   p.history.unshift({ date: todayKey(), at: stamp(), event: motivo || tx("Empezó") });
 }
 
-function togglePerkStep(perkId, stepId) {
+// `accion` es el botón del aviso, para quien necesite ofrecer «Deshacer»
+function togglePerkStep(perkId, stepId, accion) {
   const p = state.perks.find(x => x.id === perkId);
   if (!p) return;
   if (perkStatus(p) === "available" && !(p.cost > 0)) empezarSinPlan(p, tx("Empezó al marcar su primera etapa"));
@@ -331,14 +332,32 @@ function togglePerkStep(perkId, stepId) {
     event: `${s.done ? "Etapa hecha" : "Etapa reabierta"}: ${s.name}`
   });
   p.lastActivity = todayKey();
+  /* Con el modo proyectos la etapa suma a su habilidad, y se apunta EN la
+     etapa cuánto y a cuál: desmarcarla devuelve justo eso, aunque entre medias
+     se cambie la habilidad o se apague el modo. */
+  let hab = null, nivelAntes = 0, sumo = 0;
+  if (s.done && modoProyectos() && (hab = state.skills.find(x => x.id === p.skillId))) {
+    nivelAntes = levelInfo(hab.xp).level;
+    sumo = addXp(hab, XP_ETAPA, T`Etapa: ${s.name}`, "Proyecto · " + p.name);
+    s.dio = { hab: hab.id, xp: sumo };
+  } else if (!s.done && s.dio) {
+    const de = state.skills.find(x => x.id === s.dio.hab);
+    if (de) removeXp(de, s.dio.xp, T`Etapa reabierta: ${s.name}`, "Proyecto · " + p.name);
+    delete s.dio;
+  }
   save();
-  renderPerkDetail();
+  // Solo si es SU ficha: sin ninguna abierta, repintarla lleva a Ramas, y desde el Resumen te sacaba de ahí
+  if (currentPerkId === perkId) renderPerkDetail();
   /* El mapa también: la barrita de avance del nodo vive allí, y sin repintar
      se quedaba con el porcentaje viejo hasta la siguiente vez que se abría. */
   renderTree();
   const ahora = perkProgress(p);
-  if (ahora >= 100 && antes < 100) toast(tx("Todas las etapas hechas. Confirma la meta cuando quieras"), "logro");
-  else toast(`${p.name}: ${ahora}%`, s.done ? "hecho" : "deshecho");
+  // En el modo proyectos lo que sigue se pregunta en el Resumen, no aquí
+  if (ahora >= 100 && antes < 100 && !modoProyectos()) toast(tx("Todas las etapas hechas. Confirma la meta cuando quieras"), "logro", accion);
+  else toast(`${p.name}: ${ahora}%${sumo ? " · " + T`+${sumo} XP a ${hab.name}` : ""}`, s.done ? "hecho" : "deshecho", accion);
+  if (hab && levelInfo(hab.xp).level > nivelAntes) {
+    celebrate(T`Nivel ${levelInfo(hab.xp).level}`, T`${hab.name} sube de nivel`, hab.color, hab.icon, "habilidad");
+  }
 }
 
 /* ================= El puente con otros módulos (0.7.145) =================
