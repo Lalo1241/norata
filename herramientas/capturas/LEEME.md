@@ -47,5 +47,5 @@ una con su rótulo. Las capturas se copian a `_cap/` en la raíz de la app (se
 borra al terminar) y `x0` es donde acaba el menú lateral, que no cambia.
 
 ```sh
-RAIZ=../.. node tiras.mjs salida.png 246 Cobre=cobre.png Zafiro=zafiro.png Duna=duna.png Oliva=oliva.png
+RAIZ=../.. node tiras.mjs salida.png 238 Cobre=cobre.png Zafiro=zafiro.png Duna=duna.png Oliva=oliva.png
 ```

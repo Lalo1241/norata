@@ -318,6 +318,32 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.223 · 29 dic 2026
+
+**La Cápsula, para todos.** Eduardo la probó con el enlace de la 0.7.221 y pidió
+encenderla: es el menú de la computadora desde hoy. Se borró la prueba entera (el
+parámetro `?capsula=`, su rótulo y su fila del Puesto de mando) y la clase
+`menu-capsula` va puesta en `<html>`: no enciende nada, sirve para pesar más que
+la forma de base y que la de cada mundo.
+
+Al mirarla con las 70 combinaciones de mundo, paleta y ambiente, de día y de
+noche, salieron cuatro cosas que en la prueba no se vieron:
+
+- **En los ambientes la cápsula se quedaba con el azul de la casa.**
+  `--flotante-lateral` iba escrita a mano y ningún ambiente la declara. Ahora sale
+  de `--bg2` y `--card2`, que valen lo mismo en la casa: ahí no cambió nada.
+- **De día, en Acero y en Lapislázuli no se veía qué módulo estaba abierto**
+  (1,01 y 1,14 contra la cápsula): su acento es casi blanco. En Blueprint, Reliquia
+  y Cyberpunk la luz lleva de día la misma línea que el ＋.
+- **El globo solo sale con ratón.** En una tableta el toque deja el `:hover`
+  puesto y se quedaba abierto.
+- «Flotar» (la burbuja, en prueba) se alinea con Ajustes.
+
+**Comprobado en un Edge sin ventana**, que sí compone cuadros: el ＋ baja en
+medio segundo, sin un salto mayor de 13 px entre cuadros, y la cápsula no se
+mueve. En el teléfono, 18 455 elementos de seis pantallas, de noche y de día,
+contra la 0.7.222: solo cambia el número de versión.
+
 ### 0.7.222 · 29 dic 2026
 
 Dos cosas que salieron al instalar el APK final encima del anterior, en el

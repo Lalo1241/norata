@@ -1,9 +1,10 @@
-/* ================= La Cápsula (0.7.221, en prueba) =================
-   El menú de la computadora, con `?capsula=si`. Las piezas que cuelga (la luz,
-   el número y los globos) las pone js/13f-capsula.js.
+/* ================= La Cápsula (0.7.223) =================
+   El menú de la computadora. Las piezas que cuelga (la luz, el número y los
+   globos) las pone js/13f-capsula.js.
 
-   Todo va bajo `html.menu-capsula` y solo desde 900 px: en el teléfono no
-   cambia nada. Los tonos y los radios salen de las variables de la app, así
+   Todo va bajo `html.menu-capsula`, que está puesta siempre en index.html y
+   sirve para pesar más que la forma de base y que las de los mundos. Solo
+   desde 900 px: en el teléfono no cambia nada. Los tonos y los radios salen de las variables de la app, así
    que sigue al modo claro y a los mundos. */
 @media (max-width: 899px) { .cap-luz, .cap-num, .cap-globo { display: none; } }
 @media (min-width: 900px) {
@@ -37,6 +38,9 @@ html.menu-capsula .thumb-cluster .nav-circles .c-nav svg { width: 21px; height: 
   background: var(--mint-macizo); box-shadow: 0 0 26px color-mix(in srgb, var(--mint-macizo) 34%, transparent);
 }
 html.claro .cap-luz { box-shadow: none; }
+/* De día hay paletas con el acento casi blanco (Acero, Lapislázuli) y la luz se
+   perdía dentro de la cápsula: lleva la misma línea que el ＋. */
+html.claro:is([data-apariencia="plano"], [data-apariencia="reliquia"], [data-apariencia="cyber"]) .cap-luz { box-shadow: inset 0 0 0 1.5px var(--mint); }
 .cap-luz[hidden] { display: none; }
 .cap-num {
   margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: var(--r-pastilla);
@@ -53,7 +57,9 @@ html.menu-capsula.sc .cap-globo {
   pointer-events: none; opacity: 0; transform: translate(-8px, -50%); transition: opacity .16s ease, transform .16s ease;
 }
 html.menu-capsula.sc .cap-globo b { color: var(--text); font-size: 14.5px; font-weight: 700; }
-html.menu-capsula.sc .c-nav:hover .cap-globo, html.menu-capsula.sc .c-nav:focus-visible .cap-globo { opacity: 1; transform: translate(0, -50%); }
+html.menu-capsula.sc .c-nav:focus-visible .cap-globo { opacity: 1; transform: translate(0, -50%); }
+/* Solo con ratón: en una tableta el toque deja el `:hover` puesto y el globo se quedaba. */
+@media (hover: hover) { html.menu-capsula.sc .c-nav:hover .cap-globo { opacity: 1; transform: translate(0, -50%); } }
 /* El ＋ sale de detrás de la cápsula y vuelve a ella. Su hueco está guardado
    siempre, también cuando no se ve: con display:none, aparecer empujaba la
    cápsula entera hacia arriba, y ese brinco era lo tosco.
@@ -76,8 +82,8 @@ html.menu-capsula.sc .thumb-cluster button.c-main.hidden { scale: .62; }
 html.menu-capsula .fab-plus { transition: rotate .8s .1s var(--baja); }
 html.menu-capsula .c-main.hidden .fab-plus { rotate: -90deg; transition: rotate .36s ease-in; }
 html.menu-capsula .fab-plus { font-size: 22px; }
-html.menu-capsula .thumb-cluster #nav-settings-side { height: 50px; padding: 0 24px; border-radius: calc(20px * var(--r-factor)); }
-html.menu-capsula.sc .thumb-cluster #nav-settings-side { width: 52px; padding: 0; align-self: center; }
+html.menu-capsula .thumb-cluster :is(#nav-settings-side, #nav-flotante) { height: 50px; padding: 0 24px; border-radius: calc(20px * var(--r-factor)); }
+html.menu-capsula.sc .thumb-cluster :is(#nav-settings-side, #nav-flotante) { width: 52px; padding: 0; align-self: center; }
 html.menu-capsula #nav-settings-side::before { display: none; }
 html.menu-capsula .side-version { padding: 4px 12px 0; min-height: 40px; margin-top: -6px; }
 

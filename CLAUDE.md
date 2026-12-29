@@ -862,6 +862,15 @@ nueva su selector va en `TURNO_ESCENAS`. No se escribe otra espera suelta que
 pregunte por su cuenta si la carga sigue puesta: había cuatro, y la que
 faltaba fue la que chocó.
 
+## El menú de la computadora
+
+**Es la Cápsula desde la 0.7.223**: la forma en `css/capsula.css` y sus piezas
+(la luz, el número y los globos) en `js/13f-capsula.js`. En el teléfono, la barra
+de siempre. **El hueco del ＋ está guardado siempre**: si aparece con
+`display: none`, empuja la cápsula y brinca, que es lo que Eduardo llamó «salió
+de una forma bien tosca». Un mundo nuevo se mira con el menú abierto y plegado, de
+día y de noche: que se vea el módulo abierto y que nada recorte el número.
+
 ## Las capas
 
 **Ningún `z-index` se escribe a mano:** salen de variables `--piso-*`

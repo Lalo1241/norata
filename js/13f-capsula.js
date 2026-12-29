@@ -1,14 +1,11 @@
-/* ================= La Cápsula (0.7.221, en prueba) =================
+/* ================= La Cápsula (0.7.223) =================
    El menú de la computadora despegado del borde, en una cápsula de iconos. La
    forma vive entera en css/capsula.css; aquí van las tres piezas que cuelgan
    del menú de siempre: la luz que viaja al módulo que abres, el número de
    misiones pendientes y el globo que dice cómo va cada módulo.
 
-   Se enciende con `?capsula=si` (script de arriba de index.html). Sin la clase
-   se sale en la primera línea y no existe `capsulaPintar`: el menú es el de
-   hoy. En el teléfono las piezas no se ven y la barra no cambia. */
+   En el teléfono las piezas no se ven y la barra no cambia. */
 (function () {
-  if (!document.documentElement.classList.contains("menu-capsula")) return;
   const circulos = document.querySelector(".thumb-cluster .nav-circles");
   const navs = [...circulos.querySelectorAll(".c-nav")];
 

@@ -679,6 +679,33 @@
       }
     },
     {
+      "id": "menu-capsula",
+      "version": "0.7.223",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "mejora",
+      "toca": [
+        "Menú"
+      ],
+      "titulo": "Un menú nuevo en la computadora",
+      "resumen": "El menú lateral ahora es una cápsula despegada del borde, y te dice cuántas misiones te faltan hoy sin que tengas que abrirlas.",
+      "puntos": [
+        "Una luz viaja al módulo que abres.",
+        "El botón de crear baja de la cápsula solo donde hay algo que crear.",
+        "Si lo pliegas, pasa el ratón por un icono y te cuenta cómo va: la etapa que sigue, lo que practicaste hoy o lo que queda del Pomodoro."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "A new menu on your computer",
+        "resumen": "The side menu is now a capsule that floats off the edge, and it tells you how many missions you have left today without opening them.",
+        "puntos": [
+          "A light travels to the section you open.",
+          "The create button drops out of the capsule only where there's something to create.",
+          "Fold it, hover over an icon and it tells you how that's going: the next stage, what you practiced today or the time left on your Pomodoro."
+        ]
+      }
+    },
+    {
       "id": "parche-proyectos",
       "version": "0.7.220",
       "fecha": "2026-12-29",
