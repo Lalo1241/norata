@@ -1810,8 +1810,8 @@ const AJUSTES_SECS = [
   { id: "aspecto", nombre: "Mi apariencia",    icon: "brush",   sub: "Con qué luz se ve Norata" },
   { id: "menu",   nombre: "Mis módulos",       icon: "gamepad", sub: "Qué módulos aparecen en el menú" },
   { id: "datos",  nombre: "Mi almacenamiento", icon: "book",    sub: "Zona horaria, respaldos, copias y borrado" },
-  /* Lo que lee Norata desde fuera (0.7.224): ver `moonbarVisible`. */
-  { id: "conexiones", nombre: "Conexiones",    icon: "key",     sub: "Moonbar, tu widget de escritorio" },
+  /* Lo que se conecta a Norata desde fuera (0.7.224): ver `moonbarVisible`. */
+  { id: "conexiones", nombre: "Conexiones",    icon: "key",     sub: "Moonbar, tu widget de escritorio, y Claude" },
   /* Solo en el APK con Health Connect (0.7.213): ver `seccionesAjustes`. */
   { id: "telefono", nombre: "Tu teléfono",     icon: "movil",   sub: "Lo que tu teléfono puede cumplir por ti" },
   /* Las novedades (0.7.149): lo que ha cambiado, contado para quien usa la app.
@@ -1959,7 +1959,7 @@ function renderAjustes() {
   if (ajusteAbierto === "admin" && typeof renderPanelAdmin === "function") renderPanelAdmin();
   if (ajusteAbierto === "novedades" && typeof renderPanelNovedades === "function") renderPanelNovedades();
   if (ajusteAbierto === "conexiones" && typeof renderPanelMoonbar === "function") renderPanelMoonbar();
-  else if (typeof moonbarNueva !== "undefined") moonbarNueva = "";
+  else if (typeof moonbarNueva !== "undefined") moonbarNueva = null;
   if (ajusteAbierto === "telefono" && typeof renderPanelTelefono === "function") {
     renderPanelTelefono();
     if (window.norataSalud) window.norataSalud.revisarPermisos();

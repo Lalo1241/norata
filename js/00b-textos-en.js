@@ -4828,7 +4828,7 @@ const TEXTOS_EN = {
   "Tus proyectos y talentos": "Your projects and talents",
   "Quedan {0}": "{0} left",
   "{0} min de enfoque": "{0} min of focus",
-  "Moonbar, tu widget de escritorio": "Moonbar, your desktop widget",
+  "Moonbar, tu widget de escritorio, y Claude": "Moonbar, your desktop widget, and Claude",
   "Muestra en tu computadora tus misiones y las etapas de tus proyectos de los próximos 7 días. Lo que marques ahí y el tiempo que midas se guardan aquí la próxima vez que abras Norata.":
     "It shows your missions and your projects' stages for the next 7 days on your computer. What you check off there and the time you track are saved here the next time you open Norata.",
   "Se guardó 1 apunte de Moonbar": "Saved 1 entry from Moonbar",
@@ -4841,10 +4841,22 @@ const TEXTOS_EN = {
   "Cópiala ahora y pégala en Moonbar: después ya no se puede ver.": "Copy it now and paste it into Moonbar: you won't be able to see it again.",
   "Clave terminada en {0}": "Key ending in {0}",
   "Creada el {0}, sin usar todavía": "Created on {0}, not used yet",
-  "Moonbar la usó por última vez el {0}": "Moonbar last used it on {0}",
+  "{0} la usó por última vez el {1}": "{0} last used it on {1}",
   "La clave de ahora deja de funcionar y habrá que pegar la nueva en Moonbar.": "Your current key stops working and you'll need to paste the new one into Moonbar.",
   "Moonbar deja de ver tus misiones y tus proyectos al instante.": "Moonbar stops seeing your missions and projects right away.",
   "Clave quitada": "Key removed",
   "Clave copiada": "Key copied",
-  "Selecciona la clave y cópiala a mano": "Select the key and copy it by hand"
+  "Selecciona el texto y cópialo a mano": "Select the text and copy it by hand",
+  "Ve tus misiones, tus proyectos y tu bitácora. Pídele que te diga cómo vas, que arme un plan o que agregue un proyecto. Lo que haga se guarda aquí la próxima vez que abras Norata.":
+    "It sees your missions, your projects and your log. Ask it how you're doing, to put together a plan or to add a project. Whatever it does is saved here the next time you open Norata.",
+  "La clave de ahora deja de funcionar y habrá que quitar el conector en Claude y agregarlo con la nueva.": "Your current key stops working and you'll need to remove the connector in Claude and add it again with the new one.",
+  "Claude deja de ver tus misiones, tus proyectos y tu bitácora al instante.": "Claude stops seeing your missions, projects and log right away.",
+  "Se guardó lo que le pediste a Claude": "Saved what you asked Claude for",
+  "Falta lugar para «{0}»: tu plan llegó a su tope": "No room for \"{0}\": your plan reached its limit",
+  "1. La dirección": "1. The address",
+  "2. Tu clave": "2. Your key",
+  "En Claude, ve a Conectores, agrega uno personalizado y pégala.": "In Claude, go to Connectors, add a custom one and paste it.",
+  "Ahí mismo elige clave de API y pégala. Cópiala ahora: después ya no se puede ver.": "Right there, choose API key and paste it. Copy it now: you won't be able to see it again.",
+  "Copiar dirección": "Copy address",
+  "Dirección copiada": "Address copied"
 };

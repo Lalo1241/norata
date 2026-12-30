@@ -519,15 +519,42 @@ function opcionesDeHabilidad() {
     + [...new Set(libres.map(c => c.c))].map(cat => grupo(tx(cat), libres.filter(c => c.c === cat).map(c => ["+" + c.n, tx(c.n)]))).join("");
 }
 
-async function agregarProyecto() {
+/* En qué rama entra un proyecto nuevo, o qué tope del plan lo impide. */
+function ramaDeProyectoNuevo() {
   const ramas = ramasDe("perks");
   let rama = tx("Mis proyectos");
   // Una rama de talento con ese nombre no sale en el Resumen: el proyecto se perdería de vista
   if (ramas.includes(rama) && !esRamaDeProyecto(rama)) rama = ramas.find(esRamaDeProyecto) || rama + " 2";
   // Sin sitio para otra rama, el proyecto entra en una de proyectos que ya tengas
   if (!ramas.includes(rama) && !cabeUnoMas("ramas", ramas.length)) rama = ramas.find(esRamaDeProyecto);
-  if (!rama) { topeAlcanzado("ramas"); return; }
-  if (!cabeUnoMas("talentos", talentosDeRama(rama).length)) { topeAlcanzado("talentos"); return; }
+  if (!rama) return { tope: "ramas" };
+  return cabeUnoMas("talentos", talentosDeRama(rama).length) ? { rama } : { tope: "talentos" };
+}
+
+/* El alta, para el formulario y para lo que llega de Claude (js/13g-moonbar.js). */
+function altaDeProyecto(rama, datos) {
+  const p = Object.assign({
+    id: datos.id || uid(), name: "", branch: rama, desc: "", tipo: "meta", cost: 0, planDays: 0, steps: [],
+    skillId: null, xpReward: 100, requiere: [], modo: "todos", icon: iconoDeEstreno(state.perks.length, 5, 0), color: colorNuevoProyecto(),
+    status: null, startDate: null, endDate: null, completedAt: null, investedTotal: 0, progress: 0,
+    createdAt: todayKey(), lastActivity: todayKey(), history: []
+  }, datos);
+  empezarSinPlan(p);
+  fijarPosiciones(rama);
+  const hermanos = talentosDeRama(rama).filter(n => typeof n.x === "number");
+  if (hermanos.length) { p.x = Math.min(...hermanos.map(n => n.x)); p.y = Math.max(...hermanos.map(n => n.y)) + 126; }
+  if (!ramasDe("perks").includes(rama)) {
+    state.ui.ramasTalentos = [...ramasDe("perks"), rama];
+    ponerClaseDeRama(rama, "proyecto");
+    state.ui.ramaVista = Object.assign({}, state.ui.ramaVista, { [rama]: "lista" });
+  }
+  state.perks.push(p);
+  return p;
+}
+
+async function agregarProyecto() {
+  const { rama, tope } = ramaDeProyectoNuevo();
+  if (tope) { topeAlcanzado(tope); return; }
   npIcono = iconoDeEstreno(state.perks.length, 5, 0);
   const espera = askHtml(`<div class="np"><b class="np-t">${tx("Un proyecto tuyo")}</b>
     <label class="field"><span>${tx("¿Qué quieres terminar?")}</span><input type="text" id="np-nombre" maxlength="60" autocomplete="off"></label>
@@ -546,24 +573,9 @@ async function agregarProyecto() {
     state.skills.push(s);
     hab = s.id;
   }
-  const p = {
-    id: uid(), name, branch: rama, desc: "", tipo: "meta", cost: 0, planDays: 0,
-    steps: paso ? [{ id: uid(), name: paso, done: false, at: null }] : [],
-    skillId: hab || null, xpReward: 100, requiere: [], modo: "todos", icon: npIcono, color: colorNuevoProyecto(),
-    status: null, startDate: null, endDate: null, completedAt: null, investedTotal: 0, progress: 0,
-    createdAt: todayKey(), lastActivity: todayKey(), history: []
-  };
-  empezarSinPlan(p);
-  fijarPosiciones(rama);
-  const hermanos = talentosDeRama(rama).filter(n => typeof n.x === "number");
-  if (hermanos.length) { p.x = Math.min(...hermanos.map(n => n.x)); p.y = Math.max(...hermanos.map(n => n.y)) + 126; }
-  if (!ramasDe("perks").includes(rama)) {
-    state.ui.ramasTalentos = [...ramasDe("perks"), rama];
-    ponerClaseDeRama(rama, "proyecto");
-    state.ui.ramaVista = Object.assign({}, state.ui.ramaVista, { [rama]: "lista" });
-  }
-  state.perks.push(p);
-  state.ui.proyArriba = p.id;
+  state.ui.proyArriba = altaDeProyecto(rama, {
+    name, icon: npIcono, skillId: hab || null, steps: paso ? [{ id: uid(), name: paso, done: false, at: null }] : []
+  }).id;
   save();
   renderSummary();
   window.scrollTo(0, 0);

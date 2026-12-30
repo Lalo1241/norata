@@ -1,4 +1,4 @@
-/* Lo que la app le manda a Moonbar y lo que recoge de su bandeja
+/* Lo que la app les manda a Moonbar y a Claude y lo que recoge de su bandeja
    (js/13g-moonbar.js), con las funciones de verdad. Es un contrato con otro programa: si esto
    falla, o se corrige la app o se sube la `v` y se avisa en supabase/moonbar.md.
    Uso: node herramientas/comprobar-moonbar.js */
@@ -8,7 +8,7 @@ const m = (id, cadence, mas) => Object.assign({ id, name: "Misión " + id, caden
 const p = (id, branch, pasos, mas) => Object.assign({ id, branch, name: "Proyecto " + id, st: "active", color: "#8ecdf5",
   steps: pasos.map((at, i) => ({ id: id + i, name: "Etapa " + i, done: !!at, at: at || undefined })) }, mas);
 const ctx = {
-  console, tx: s => s, T: (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ""), ""), icon: () => "",
+  console, SB_URL: "https://ejemplo.test", tx: s => s, T: (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ""), ""), icon: () => "",
   todayKey: d => d ? d.toISOString().slice(0, 10) : HOY,
   addDaysKey: (k, n) => new Date(Date.parse(k) + n * 864e5).toISOString().slice(0, 10), weekdayOfKey: k => new Date(k).getUTCDay(),
   userTZ: () => "America/Mexico_City", moduloUsable: () => ctx.ramas, perkStatus: x => x.st, tipoDe: () => "meta", ramas: true,
@@ -91,7 +91,7 @@ const mundo = () => copia({
 });
 let orden = 0;
 const ev = (tipo, hora, mas, dia = HOY) => Object.assign({ id: "id-" + ++orden, orden, tipo, cuando: dia + "T" + hora + ":00.000+00:00", dia }, mas);
-const recoge = (estado, marcas) => { ctx.state = estado; ctx.avisos = []; vm.runInContext("moonbarBandeja = " + JSON.stringify(marcas.map(x => x.id)), ctx); const hubo = ctx.aplicarMoonbar(copia(marcas)); return hubo; };
+const recoge = (estado, marcas) => { ctx.state = estado; ctx.avisos = []; vm.runInContext("moonbarBandeja = " + JSON.stringify(marcas.map(x => ({ id: x.id, quien: x.quien || "moonbar" }))), ctx); const hubo = ctx.aplicarMoonbar(copia(marcas)); return hubo; };
 const mision = (id, hora, hecha = true, dia) => ev("mision", hora, { mision: id, hecha }, dia), etapa = (id, hora, hecha = true) => ev("etapa", hora, { proyecto: "libro", etapa: id, hecha });
 const hab = (e, id) => e.skills.find(s => s.id === id), log = (e, id, dia = HOY) => e.missions.find(x => x.id === id).log[dia] || [];
 
@@ -136,4 +136,47 @@ setTimeout(() => assert.equal(fallos, 1, "y el fallo se reporta"), 5);
 /* El tope de práctica es del día en que pasó. */
 const tope = mundo(); recoge(tope, [ev("tiempo", "20:00", { proyecto: "libro", min: 700 }, AYER), ev("tiempo", "21:00", { proyecto: "libro", min: 100 }, AYER), ev("tiempo", "09:00", { proyecto: "libro", min: 25 })]);
 assert.deepEqual(hab(tope, "h2").log.map(x => [x.date, x.min]), [[HOY, 25], [AYER, 20], [AYER, 700]]);
-console.log("Moonbar, el resumen y la bandeja: bien");
+
+/* ---- Claude ---- */
+saca1("01-base", "MOTIVO_MAX", "limpiarLibre", "daysBetween"); saca1("03-talentos", "empezarSinPlan"); saca1("08b-mision", "MF_TODOS");
+Object.assign(ctx, { COLORS: ["#5fe0b0"], cabe: true, cabeUnoMas: () => ctx.cabe, fijarPosiciones() {}, iconoDeEstreno: () => "star", mfPredecir: () => ({ icon: "book", skill: "h1" }), hourNow: () => 12,
+  ramasDe: () => [...new Set((ctx.state.ui.ramasTalentos || []).concat(ctx.state.perks.map(x => x.branch)))], ponerClaseDeRama() {}, renderMissions() {}, esNodoEnProyecto: x => ctx.esRamaDeProyecto(x.branch) });
+ctx.state = mundo(); ctx.state.perks.push(p("quieto", "B", [0], { st: "paused" })); ctx.state.perks[0].steps = Array.from({ length: 50 }, (_, i) => ({ id: "s" + i, name: "Etapa " + i, done: false }));
+ctx.state.bitacora = { [AYER]: { nota: "Sigue con la portada", t: 1 } };
+const foto2 = JSON.stringify(ctx.state), rc = copia(ctx.claudeResumen());
+assert.equal(JSON.stringify(ctx.state), foto2, "armar el de Claude tampoco escribe");
+assert.deepEqual([rc.proyectos[0].etapas.length, copia(ctx.moonbarResumen()).proyectos[0].etapas.length, "bitacora" in copia(ctx.moonbarResumen())], [40, 7, false], "Moonbar sigue recibiendo lo suyo");
+assert.deepEqual(rc.pausados, [{ id: "quieto", nombre: "Proyecto quieto" }]);
+assert.deepEqual(rc.bitacora, [{ fecha: AYER, etapas: [], minutos: 0, misiones: ["Misión yaera"], nota: "Sigue con la portada" }]);
+
+const cl = (tipo, hora, datos, mas) => ev(tipo, hora, Object.assign({ quien: "claude", datos }, mas));
+const plan = [
+  cl("proyecto", "10:00", { nombre: "  Mudanza <b>\nfinal ", etapas: [{ nombre: "Cotizar", momento: "Al terminar de comer", minutos: 25, hora: "15:00" }, { nombre: "" }, null, { nombre: "Empacar", minutos: 999, hora: "99:99" }], limite: "2027-01-08" }),
+  cl("etapas", "10:01", { etapas: [{ nombre: "Abrir la caja", minutos: 10 }, { nombre: "Leer el manual" }], antes: true }, { proyecto: "libro" }), cl("etapas", "10:02", { etapas: [{ nombre: "Al final" }] }, { proyecto: "libro" }),
+  cl("momento", "10:03", { momento: "Antes de dormir", minutos: 45 }, { proyecto: "libro", etapa: "libro1" }),
+  cl("mision_nueva", "10:04", { nombre: "Regar", cadencia: "semanal", dias: [6, 1, 1, 9, "2"], hora: "08:30", despues_de: "servirme el café" }), cl("mision_nueva", "10:05", { nombre: "Renta", cadencia: "mensual", dia_del_mes: 31, veces: 50 }),
+  cl("mision_nueva", "10:06", { nombre: "Pagar", cadencia: "una_vez", veces: 4 }), cl("nota", "10:07", { texto: "Empieza por la caja" }), mision("agua", "10:08")
+];
+const c1 = mundo(); c1.bitacora = { [HOY]: { nota: "Lo mío", t: 1, leida: true } };
+assert.equal(recoge(c1, plan), true); assert.deepEqual(ctx.avisos, ["Se guardó 1 apunte de Moonbar", "Se guardó lo que le pediste a Claude"]);
+const mud = copia(c1.perks[1]);
+assert.deepEqual([mud.name, mud.branch, mud.status, mud.endDate, mud.planDays, mud.history.length], ["Mudanza b final", "Mis proyectos", "active", "2027-01-08", 10, 1]);
+assert.deepEqual(mud.steps.map(s => [s.name, s.momento ? [s.momento.ancla, s.momento.min, s.momento.hora] : 0]), [["Cotizar", ["Al terminar de comer", 25, "15:00"]], ["Empacar", 0]], "lo vacío y lo que no tiene forma no entra");
+assert.deepEqual(c1.perks[0].steps.map(s => s.name), ["Abrir la caja", "Leer el manual", "Etapa 0", "Etapa 1", "Al final"]); assert.equal(c1.perks[0].steps[3].momento.min, 45);
+assert.deepEqual(copia(c1.missions.slice(-3)).map(x => [x.name, x.cadence, x.days, x.target, x.diaMes, x.avisos, x.ancla, x.skillId]), [["Regar", "weekly", [1, 6], 1, undefined, ["08:30"], "servirme el café", "h1"], ["Renta", "monthly", [], 20, 31, undefined, undefined, "h1"], ["Pagar", "once", [], 1, undefined, undefined, undefined, "h1"]]);
+assert.equal(c1.bitacora[HOY].nota, "Lo mío\nEmpieza por la caja", "se suma a la de la persona"); assert.ok(!c1.bitacora[HOY].leida);
+const f1 = copia(c1); assert.equal(recoge(c1, plan), false); assert.deepEqual(copia(c1), f1, "recogida otra vez no cambia nada");
+delete c1.ui.moonbarVistas; recoge(c1, plan.filter(x => ["proyecto", "etapas", "mision_nueva"].includes(x.tipo))); assert.deepEqual([c1.perks.length, c1.perks[0].steps.length, c1.missions.length], [2, 5, 7], "ni aunque se olvide de que ya la vio");
+/* Dos dispositivos a la vez: un proyecto, una misión y una nota, no dos. */
+const c2 = mundo(); c2.bitacora = { [HOY]: { nota: "Lo mío", t: 1 } }; recoge(c2, plan);
+for (const nuevo of [true, false]) {
+  const j = copia(ctx.fusionarEstados(copia(f1), copia(c2), nuevo));
+  assert.deepEqual([j.perks.length, j.perks.find(x => x.name === "Mudanza b final").steps.length, j.perks.find(x => x.id === "libro").steps.length, j.missions.length, j.bitacora[HOY].nota], [2, 2, 5, 7, "Lo mío\nEmpieza por la caja"]);
+}
+/* Lo decidido después en Norata se queda, lo que ya no está no revive y el tope del plan se dice. */
+const c3 = mundo(); c3.perks[0].steps[0].momento = { min: 60, t: Date.parse(HOY + "T12:00:00Z") }; ctx.cabe = false; c3.perks[0].branch = "Talento";
+recoge(c3, [cl("momento", "10:00", { minutos: 5 }, { proyecto: "libro", etapa: "libro0" }), cl("etapas", "10:00", { etapas: [{ nombre: "x" }] }, { proyecto: "nada" }), cl("proyecto", "10:00", { nombre: "Otro", etapas: [{ nombre: "x" }] }),
+  cl("mision_nueva", "10:00", { nombre: "x", cadencia: "anual" }), cl("mision_nueva", "10:00", { nombre: "x", cadencia: "semanal", dias: [] }), cl("nota", "10:00", {}), cl("proyecto", "10:00", null)]);
+assert.deepEqual([c3.perks[0].steps[0].momento.min, c3.perks.length, c3.missions.length, c3.bitacora, ctx.avisos], [60, 1, 4, undefined, ["Falta lugar para «Otro»: tu plan llegó a su tope"]]);
+recoge(c3, [cl("momento", "13:00", {}, { proyecto: "libro", etapa: "libro0" })]); assert.deepEqual(Object.keys(c3.perks[0].steps[0].momento), ["t"], "sin nada, se quita");
+console.log("Moonbar y Claude, el resumen y la bandeja: bien");

@@ -27,14 +27,15 @@ cierra.
 
 Lo de abajo está escrito por orden: lo de más arriba es lo más antiguo.
 
-**Nada pendiente.** Lo último que se pegó fue la bandeja de Moonbar (`moonbar.sql`, 0.7.225), el 29 dic 2026.
+**Nada pendiente.** Lo último que se pegó fue la clave de Claude (`moonbar.sql`, 0.7.228), el 30 dic 2026.
 
 **Desde una sesión de Claude, siempre con el proyecto escrito**, porque el conector
 de Supabase puede tener abierta otra cuenta:
 `supabase db query --linked --project-ref wifffghnyrqfuwqlatci -f supabase/archivo.sql`
 
-Al volver a desplegar `cobro`, siempre con `--no-verify-jwt`:
+Al volver a desplegar `cobro` o `claude`, siempre con `--no-verify-jwt`:
 `supabase functions deploy cobro --no-verify-jwt --project-ref wifffghnyrqfuwqlatci`
+`supabase functions deploy claude --no-verify-jwt --project-ref wifffghnyrqfuwqlatci`
 
 ---
 
@@ -90,13 +91,13 @@ datos cambiaran a la vez o todo dejaba de guardar.
 `select * from cron.job_run_details order by start_time desc limit 10;` para
 ver si corrió y qué contestó.
 
-## La conexión con Moonbar (`moonbar.sql`)
+## Las conexiones con Moonbar y con Claude (`moonbar.sql`)
 
 Moonbar, el widget de escritorio de Eduardo, lee las misiones y etapas de los
 próximos 7 días y deja en una bandeja lo que se marca y el tiempo que mide, con una
 clave que se crea y se quita en Ajustes → Conexiones.
 **Un solo paso**: pegar `moonbar.sql` entero en **SQL Editor**, en una pestaña
-nueva, y pulsar **Run**. No lleva función aparte ni secretos que guardar.
+nueva, y pulsar **Run**. Moonbar no lleva función aparte ni secretos que guardar.
 
 - **El resumen lo arma la app** (`js/13g-moonbar.js`) y lo sube al sincronizar.
   Aquí solo se guarda y se entrega: qué toca cada día ya lo decide el JavaScript,
@@ -105,12 +106,27 @@ nueva, y pulsar **Run**. No lleva función aparte ni secretos que guardar.
 - **La bandeja no toca el progreso** (`moonbar_bandeja`, 0.7.225): la vacía la app.
   Lo aplicado se guarda 90 días con su fecha, para reconocer una marca repetida.
 - **Quitarla borra la fila**, resumen y bandeja incluidos, y borrar la cuenta también.
-- Las dos tablas no tienen políticas: se entra por las siete funciones y nada más.
+- Las dos tablas no tienen políticas: se entra por sus funciones y nada más.
   `moonbar_resumen` y `moonbar_enviar` se llaman sin sesión, y piden la clave.
 
 Lo que Moonbar necesita saber está en `moonbar.md`. **Es un contrato**: el campo
 que se quite o se renombre lo rompe. `herramientas/comprobar-moonbar.js` avisa si
 el documento y la app dejan de decir lo mismo.
+
+**Claude (0.7.228)** usa las mismas tablas y las mismas funciones, con su fila y su
+clave (`quien = 'claude'`, empieza por `norc_`), y además su función,
+`functions/claude`, que es la que habla con los conectores de Claude:
+
+- **Primero el SQL y después la función**, que va con `--no-verify-jwt`: la cabecera
+  trae la clave de Norata y no una sesión.
+- **La función no tiene llave de servicio, y así se queda.** Puede lo mismo que la
+  clave que le mandan. No lleva secretos.
+- **Entra con clave y no con inicio de sesión (OAuth).** El de Supabase le daría a
+  Claude la cuenta entera; con la clave ve un resumen y deja cosas en la bandeja.
+- `node herramientas/comprobar-conector.mjs` prueba la función sin servidor.
+
+En Claude se agrega en Conectores → conector personalizado: la dirección que enseña
+Ajustes → Conexiones, «clave de API» y la clave, enviada como `Authorization: Bearer`.
 
 ---
 

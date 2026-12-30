@@ -417,7 +417,7 @@ async function syncRun(opts) {
       }
     };
     await vuelta(opts);
-    /* Moonbar (js/13g-moonbar.js), con lo de todos los dispositivos ya junto; en
+    /* Moonbar y Claude (js/13g-moonbar.js), con lo de todos los dispositivos ya junto; en
        la puerta no está. Lo que dejó se recoge, se sube a la cuenta y SOLO
        entonces se da por aplicado: un corte a la mitad lo deja para la próxima. */
     if (typeof recogerMoonbar === "function") {

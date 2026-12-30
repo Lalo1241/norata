@@ -318,6 +318,36 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.228 · 30 dic 2026
+
+**El conector con Claude.** Eduardo le pide a Claude «arma mi plan» o «cómo voy esta
+semana», y Claude lo lee de Norata y lo escribe en Norata. Es la sexta y última etapa
+de «Norata para Eduardo». Solo con el modo proyectos.
+
+- **La misma bandeja que Moonbar, con otra clave.** Se crea y se quita en Ajustes →
+  Conexiones, y quitar una no toca la otra. Lo que Claude manda entra cuando se abre
+  Norata, y Claude lo dice así.
+- **Ve** la semana, los proyectos con sus etapas y la bitácora. **Puede** marcar
+  misiones y etapas, apuntar tiempo, y agregar un proyecto, etapas, el momento de una
+  etapa, una misión o la nota del día. **Borrar y renombrar no existen**: si entiende
+  mal, lo de más se quita con un toque.
+- **La nota se suma** a la que ya hubiera ese día; no la reemplaza.
+- **Entra con clave y no con inicio de sesión.** El inicio de sesión de Supabase le
+  daría la cuenta entera. La función (`supabase/functions/claude`) no tiene más
+  permiso que la clave que le mandan.
+- El alta de un proyecto salió del formulario a `altaDeProyecto`, para que las dos
+  puertas hagan el mismo.
+- El aviso de privacidad dice que lo que Claude lee lo recibe Anthropic.
+
+`supabase/moonbar.sql` y la función quedaron puestos antes de publicar. Una app de
+antes sigue viendo solo lo de Moonbar, y la clave que ya hubiera se conserva.
+
+**Comprobado** contra un Postgres de verdad con el SQL nuevo y migrando desde el de
+antes, y con el cliente oficial de MCP conectado a la función, de la clave creada en
+Ajustes hasta el proyecto en el Resumen. `herramientas/comprobar-conector.mjs` y
+`comprobar-moonbar.js` repiten las reglas y la unión de dos dispositivos. **Sin probar
+desde claude.ai**: el conector lo agrega Eduardo en su cuenta. Sin otro APK.
+
 ### 0.7.227 · 29 dic 2026
 
 **El cierre del día y «regresar sin culpa».** Es la quinta etapa de «Norata para
