@@ -318,6 +318,19 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.230.2 · 30 dic 2026
+
+**El ejemplo en inglés también enlaza sus habilidades.** Con la app en inglés, los tres
+proyectos y cuatro misiones del ejemplo salían sin habilidad: `skillBy` las buscaba como
+«Reparaciones» y se guardan como «Repairs» (`js/09-inicio.js`). De paso se tradujo lo que
+seguía en español ahí: tres etapas, el nombre de cinco ramas y el botón «Salir».
+
+«Hogar» en inglés es ahora «Household»: «Casa» ya es «Home», y dos ramas con el mismo
+nombre se vuelven una, con talentos y proyectos revueltos.
+
+**Comprobado** abriendo el ejemplo en los dos idiomas: en inglés no queda ningún texto
+igual al español, y en español no cambió nada.
+
 ### 0.7.230.1 · 30 dic 2026
 
 **En español también había huecos.** «Ejercicio 30 minutos» salía «Sin habilidad»: cinco

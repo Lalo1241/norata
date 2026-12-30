@@ -2123,6 +2123,8 @@ const TEXTOS_EN = {
   "Dejar la cocina funcional y ordenada, sin obra mayor.":
     "Leave the kitchen working and tidy, with no major remodeling.",
   "Medir y hacer lista de lo que falta": "Measure and list what's missing",
+  "Comprar organizadores": "Buy organizers",
+  "Ordenar alacena": "Tidy the pantry",
   "Cambiar la iluminación": "Change the lighting",
   "Encargo creado en el proyecto Casa": "Assignment created in the Home project",
   "Curso de inglés en línea": "Online Spanish course",
@@ -2141,6 +2143,8 @@ const TEXTOS_EN = {
   "Fotos de producto": "Product photos",
   "Montar la tienda": "Set up the shop",
   "Etapa completada: Definir catálogo": "Stage completed: Define the catalog",
+  "Primera venta": "First sale",
+  "Negocio": "Business",
   "Encargo creado en el proyecto Negocio": "Assignment created in the Business project",
   "Se van tus habilidades, misiones, talentos, proyectos y todo el progreso que llevas. Esta acción no se puede deshacer.":
     "Your skills, missions, talents, projects and all the progress you've made are gone. This action can't be undone.",
@@ -4328,7 +4332,7 @@ const TEXTOS_EN = {
   "Ponle un nombre": "Give it a name",
   "Guardado": "Saved",
   "Borrado": "Deleted",
-  "Hogar": "Home",
+  "Hogar": "Household",
   "Proyectos en curso": "Projects in progress",
   "Ramas ilimitadas": "Unlimited branches",
   "Nodos ilimitados en cada rama": "Unlimited nodes in each branch",

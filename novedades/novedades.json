@@ -700,6 +700,13 @@
           "en": {
             "texto": "In Spanish, “Ejercicio 30 minutos” finds its skill too."
           }
+        },
+        {
+          "version": "0.7.230.2",
+          "texto": "El ejemplo en inglés también sale con sus habilidades.",
+          "en": {
+            "texto": "The example in English shows its skills too."
+          }
         }
       ],
       "en": {

@@ -2563,7 +2563,7 @@ function pintarAvisos() {
   marco.className = "aviso-modo";
   marco.innerHTML = '<span class="av-caja">' +
     '<span class="av-tx">' + partes.join(" · ") + '</span>' +
-    (ejemplo ? '<button type="button" onclick="salirDelEjemplo()">Salir</button>' : "") +
+    (ejemplo ? '<button type="button" onclick="salirDelEjemplo()">' + tx("Salir") + '</button>' : "") +
     '</span>';
   document.body.appendChild(marco);
 

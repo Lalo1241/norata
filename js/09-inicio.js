@@ -1429,7 +1429,7 @@ function loadExamples() {
   });
 
   const mkP = (extra) => Object.assign({
-    id: uid(), branch: "Salud", desc: "", tipo: "meta", cost: 0, planDays: 90, steps: [],
+    id: uid(), branch: tx("Salud"), desc: "", tipo: "meta", cost: 0, planDays: 90, steps: [],
     skillId: ejercicio.id, xpReward: 150, requiere: [], modo: "todos", icon: "star", color: "#5fe0b0",
     status: null, startDate: null, endDate: null, completedAt: null,
     investedTotal: 0, progress: 0, createdAt: today,
@@ -1541,24 +1541,24 @@ function loadExamples() {
 
   // Rama Casa: dos caminos independientes que nacen del mismo punto
   const recetario = mkP({
-    branch: "Casa", skillId: cocina.id, name: tx("Curso de cocina básica"), icon: "cap", color: "#f5d76e",
+    branch: tx("Casa"), skillId: cocina.id, name: tx("Curso de cocina básica"), icon: "cap", color: "#f5d76e",
     desc: tx("Aprender diez recetas que puedas hacer sin receta."),
     cost: 990, planDays: 120, xpReward: 250
   });
   const cenaAmigos = mkP({
-    branch: "Casa", skillId: cocina.id, name: tx("Cocinar para amigos"), icon: "heart", color: "#f0a5c0", tipo: "hito",
+    branch: tx("Casa"), skillId: cocina.id, name: tx("Cocinar para amigos"), icon: "heart", color: "#f0a5c0", tipo: "hito",
     desc: tx("Invitar a alguien y cocinarle. Sin plazo: se logra o no se logra."),
     xpReward: 60, requiere: [recetario.id]
   });
 
   // Rama Dinero: un talento listo para empezar, con costo real
   const fondo = mkP({
-    branch: "Dinero", skillId: finanzas.id, name: tx("Fondo de emergencia"), icon: "gem", color: "#5fe0b0",
+    branch: tx("Dinero"), skillId: finanzas.id, name: tx("Fondo de emergencia"), icon: "gem", color: "#5fe0b0",
     desc: tx("Juntar tres meses de gastos. Un año de plazo para lograrlo."),
     planDays: 365, xpReward: 500
   });
   const curso = mkP({
-    branch: "Dinero", skillId: finanzas.id, name: tx("Curso de inversión"), icon: "chart", color: "#6fc3e8",
+    branch: tx("Dinero"), skillId: finanzas.id, name: tx("Curso de inversión"), icon: "chart", color: "#6fc3e8",
     desc: tx("Entender en qué invertir antes de invertir."),
     cost: 1500, planDays: 180, xpReward: 350, requiere: [fondo.id]
   });
@@ -1568,7 +1568,7 @@ function loadExamples() {
 
   // La caja ya guardada, con lo del trimestre viejo dentro
   state.cajas = [{
-    id: uid(), branch: "Salud", trimestre: viejoTrim, guardadoEl: addDaysKey(todayKey(), -120),
+    id: uid(), branch: tx("Salud"), trimestre: viejoTrim, guardadoEl: addDaysKey(todayKey(), -120),
     abierta: false, perkIds: [revision.id, bici.id, natacion.id]
   }];
 
@@ -1591,7 +1591,7 @@ function loadExamples() {
    una de días sueltos y una de un solo uso. */
 function loadMissionExamples(silent) {
   const daysAgo = (n) => addDaysKey(todayKey(), -n);
-  const skillBy = (name) => (state.skills.find(s => s.name === name) || {}).id || null;
+  const skillBy = (name) => (state.skills.find(s => s.name === tx(name)) || {}).id || null;   // `mkS` la guarda traducida
   const streakLog = (n, val) => {
     const log = {};
     for (let i = 1; i <= n; i++) log[daysAgo(i)] = val;
@@ -1637,7 +1637,7 @@ function loadMissionExamples(silent) {
    para que se vea de inmediato para qué sirve el veredicto de salud. */
 function loadProjectExamples(silent) {
   const daysAgo = (n) => addDaysKey(todayKey(), -n);
-  const skillBy = (name) => (state.skills.find(s => s.name === name) || {}).id || null;
+  const skillBy = (name) => (state.skills.find(s => s.name === tx(name)) || {}).id || null;   // `mkS` la guarda traducida
   const steps = (arr) => arr.map(([name, done]) => ({ id: uid(), name, done: !!done, at: done ? stamp() : null }));
 
   state.projects.push(
@@ -1645,7 +1645,7 @@ function loadProjectExamples(silent) {
       id: uid(), name: tx("Renovar la cocina"), branch: tx("Hogar"), icon: "wrench", color: "#f5d76e",
       desc: tx("Dejar la cocina funcional y ordenada, sin obra mayor."),
       status: "active", skillId: skillBy("Reparaciones"), xpReward: 250,
-      steps: steps([[tx("Medir y hacer lista de lo que falta"), true], ["Comprar organizadores", true], ["Ordenar alacena", false], [tx("Cambiar la iluminación"), false]]),
+      steps: steps([[tx("Medir y hacer lista de lo que falta"), true], [tx("Comprar organizadores"), true], [tx("Ordenar alacena"), false], [tx("Cambiar la iluminación"), false]]),
       createdAt: daysAgo(24), lastActivity: daysAgo(2), completedAt: null,
       history: [
         { date: daysAgo(2), at: new Date(Date.now() - 2 * 864e5).toISOString(), event: tx("Etapa completada: Comprar organizadores") },
@@ -1653,7 +1653,7 @@ function loadProjectExamples(silent) {
       ]
     },
     {
-      id: uid(), name: tx("Curso de inglés en línea"), branch: "Aprender", icon: "cap", color: "#6fc3e8",
+      id: uid(), name: tx("Curso de inglés en línea"), branch: tx("Aprender"), icon: "cap", color: "#6fc3e8",
       desc: tx("Terminar los módulos y presentar la evaluación final."),
       status: "active", skillId: skillBy("Idiomas"), xpReward: 400,
       steps: steps([[tx("Módulos 1 a 4"), true], [tx("Módulos 5 a 8"), true], [tx("Práctica de conversación"), true], [tx("Evaluación final"), false]]),
@@ -1664,10 +1664,10 @@ function loadProjectExamples(silent) {
       ]
     },
     {
-      id: uid(), name: tx("Tienda en línea de artesanías"), branch: "Negocio", icon: "coin", color: "#ff8a70",
+      id: uid(), name: tx("Tienda en línea de artesanías"), branch: tx("Negocio"), icon: "coin", color: "#ff8a70",
       desc: tx("Vender lo que hago sin depender de redes sociales."),
       status: "active", skillId: skillBy("Finanzas"), xpReward: 600,
-      steps: steps([[tx("Definir catálogo"), true], [tx("Fotos de producto"), false], [tx("Montar la tienda"), false], ["Primera venta", false]]),
+      steps: steps([[tx("Definir catálogo"), true], [tx("Fotos de producto"), false], [tx("Montar la tienda"), false], [tx("Primera venta"), false]]),
       createdAt: daysAgo(120), lastActivity: daysAgo(58), completedAt: null,
       history: [
         { date: daysAgo(58), at: new Date(Date.now() - 58 * 864e5).toISOString(), event: tx("Etapa completada: Definir catálogo") },
