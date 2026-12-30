@@ -2288,8 +2288,9 @@ const LEXICO = {
   /* «pasos» y «caminata» desde 0.7.213: «Caminar 8,000 pasos» es de las
      misiones que más se escriben y caía en Senderismo, que es ir al monte.
      «!caminar» empata con el de Senderismo y gana Ejercicio por ir antes;
-     «caminar por la montaña» sigue llevando a Senderismo por la montaña. */
-  "Ejercicio":     "!entrenar !entreno !ejercitar !moverme !caminar pasos caminata gimnasio gym pesas rutina cardio abdominales flexiones sentadillas",
+     «caminar por la montaña» sigue llevando a Senderismo por la montaña.
+     «correr» y «trotar» suman 1, para quien no tiene Correr. */
+  "Ejercicio":     "!entrenar !entreno !ejercitar !moverme !caminar pasos caminata gimnasio gym pesas rutina cardio abdominales flexiones sentadillas correr trotar",
   "Correr":        "!correr !corro !trotar carrera maraton running trote kilometros km 5k 10k zapatillas",
   "Natación":      "!nadar !nado natacion alberca piscina brazadas crol",
   "Yoga":          "!estirar yoga postura asana flexibilidad esterilla",
@@ -2489,7 +2490,7 @@ function puntosDelLexico(titulo) {
      "cocina" y "cocinar" comparten raíz, pero solo una de las dos dice que
      la actividad sea cocinar. Esa diferencia es la que hace que "Renovar la
      cocina" vaya a Reparaciones y no a Cocina. */
-  const contar = lexico => Object.keys(lexico).forEach(nombre => {
+  const contar = (lexico, nombreDe) => Object.keys(lexico).forEach(nombre => {
     const terminos = lexico[nombre].split(" ").map(t => {
       const v = t[0] === "!";
       const w = v ? t.slice(1) : t;
@@ -2505,6 +2506,9 @@ function puntosDelLexico(titulo) {
       });
       total += mejor;
     });
+    /* Su propio nombre también la dice, y pesa menos que cualquier palabra:
+       «ejercicio 30 minutos» es de Ejercicio y «ejercicios de inglés», de Idiomas. */
+    if (!total && normalizarTexto(nombreDe(nombre)).every(w => raices.includes(raiz(w)))) total = 0.5;
     /* Con los dos nombres, el del catálogo y el que lleva la habilidad en este
        idioma: en inglés se guarda «Exercise» y no «Ejercicio» (ver `yaTengo`). */
     if (total > 0) new Set([nombre, tx(nombre)]).forEach(n => suma(n, total));
@@ -2512,8 +2516,8 @@ function puntosDelLexico(titulo) {
   /* Con la app en inglés también se escriben misiones en español: ese
      diccionario queda de respaldo, solo si el inglés no reconoció nada. Juntos
      se estorban: por raíz, «grab a coffee» contaba como grabar. */
-  if (idiomaActual() === "en") contar(LEXICO_EN);
-  if (!puntos.size) contar(LEXICO);
+  if (idiomaActual() === "en") contar(LEXICO_EN, tx);
+  if (!puntos.size) contar(LEXICO, String);
 
   // Lo aprendido de las correcciones del usuario pesa por encima del diccionario
   palabras.forEach(w => {

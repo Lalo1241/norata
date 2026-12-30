@@ -22,6 +22,10 @@ for (const idioma of ["es", "en"]) {
   propone(Object.fromEntries(lee("MF_IDEAS").map(x => [ctx.tx(x.t), x.hab || ""])));
 }
 propone({ "Run 5 km": "Correr", "Work out 30 minutes": "Ejercicio", "Work on my novel": "Escritura", "Water the plants": "Jardinería", "Practice public speaking": "Oratoria", "Correr 5 km": "Correr" });
+for (const idioma of ["es", "en"]) {
+  pone(idioma, catalogo);
+  propone(Object.fromEntries(catalogo.map(n => [ctx.tx(n), n])));
+}
 
 /* Con las diez del ejemplo, que no trae Correr. */
 pone("en", ejemplo);
@@ -30,7 +34,7 @@ assert.equal(ctx.mfPredecir("Meditate 10 minutes").catalogo.n, "Meditación", "l
 ctx.aprenderDeEleccion("Walk the dog", "Gardening", "Exercise"); ctx.aprenderDeEleccion("Walk the dog", "Gardening", "Exercise");
 propone({ "Walk the dog": "Jardinería", "Go to the gym": "Ejercicio" });
 pone("es", ejemplo);
-propone({ "Caminar 8,000 pasos": "Ejercicio", "Ir al gym": "Ejercicio", "Practicar idioma 15 min": "Idiomas", "Correr 5 km": "", "Renovar la cocina": "Reparaciones" });
+propone({ "Caminar 8,000 pasos": "Ejercicio", "Ir al gym": "Ejercicio", "Practicar idioma 15 min": "Idiomas", "Correr 5 km": "Ejercicio", "Ejercicio 30 minutos": "Ejercicio", "Ejercicios de inglés": "Idiomas", "Renovar la cocina": "Reparaciones" });
 
 /* Habilidades creadas en español y la app puesta después en inglés. */
 lee('IDIOMA = "en"');

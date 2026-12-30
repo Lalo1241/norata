@@ -318,6 +318,19 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.230.1 · 30 dic 2026
+
+**En español también había huecos.** «Ejercicio 30 minutos» salía «Sin habilidad»: cinco
+habilidades (Ejercicio, Jardinería, Reparaciones, Senderismo y Cuidado personal) no se
+reconocían ni por su propio nombre. Ahora el nombre cuenta en los dos idiomas, y pesa
+menos que cualquier otra palabra: «Ejercicios de inglés» sigue siendo de Idiomas. Y
+«correr» y «trotar» suman 1 a Ejercicio, para quien no tiene Correr, como ya en inglés.
+
+La novedad de la 0.7.213 estrena capturas en inglés, donde la habilidad ya sale.
+
+**Comprobado** con los textos de la app contra la 0.7.230, 6 736 comparaciones: solo se
+llenan huecos, y ninguna propuesta que ya salía cambia por otra.
+
 ### 0.7.230 · 30 dic 2026
 
 **En inglés, la misión también encuentra su habilidad.** Retoque de la 0.7.213: con la

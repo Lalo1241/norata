@@ -684,15 +684,30 @@
       "fecha": "2026-12-30",
       "estado": "borrador",
       "clase": "arreglo",
-      "toca": ["Misiones", "Ramas"],
+      "toca": [
+        "Misiones",
+        "Ramas"
+      ],
       "titulo": "En inglés, la misión también encuentra su habilidad",
       "resumen": "Si usas Norata en inglés, escribes «Go to the gym» y Exercise llega propuesta. Antes salía siempre «No skill».",
-      "puntos": ["También al crear un nodo en Ramas."],
-      "retoques": [],
+      "puntos": [
+        "También al crear un nodo en Ramas."
+      ],
+      "retoques": [
+        {
+          "version": "0.7.230.1",
+          "texto": "En español, «Ejercicio 30 minutos» también encuentra su habilidad.",
+          "en": {
+            "texto": "In Spanish, “Ejercicio 30 minutos” finds its skill too."
+          }
+        }
+      ],
       "en": {
         "titulo": "In English, missions find their skill too",
         "resumen": "With Norata in English, type “Go to the gym” and Exercise comes suggested. Before, it always said “No skill”.",
-        "puntos": ["It works when you create a node in Branches too."]
+        "puntos": [
+          "It works when you create a node in Branches too."
+        ]
       }
     },
     {
@@ -1035,7 +1050,7 @@
         "clip": "novedades/img/0.7.213-portada",
         "quieto": true,
         "en": {
-          "clip": "novedades/img/0.7.213-portada-en"
+          "clip": "novedades/img/0.7.213-portada-en-v2"
         }
       },
       "pasos": [
@@ -1047,8 +1062,8 @@
           "foco": "0%",
           "en": {
             "titulo": "Type and it fills in",
-            "texto": "The icon, the color, the days and the XP come from what you typed.",
-            "clip": "novedades/img/0.7.213-nombre-en"
+            "texto": "The icon, the color, the days, the skill and the XP come from what you typed.",
+            "clip": "novedades/img/0.7.213-nombre-en-v2"
           }
         },
         {
@@ -1085,7 +1100,7 @@
           "en": {
             "titulo": "Your phone completes it",
             "texto": "In the Android app, with Health Connect permission, your steps, workouts or sleep check it off for you. Your health data stays on your phone. It's in Alpha.",
-            "clip": "novedades/img/0.7.213-salud-en"
+            "clip": "novedades/img/0.7.213-salud-en-v2"
           }
         }
       ]
