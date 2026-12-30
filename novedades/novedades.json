@@ -679,6 +679,23 @@
       }
     },
     {
+      "id": "habilidad-en-ingles",
+      "version": "0.7.230",
+      "fecha": "2026-12-30",
+      "estado": "borrador",
+      "clase": "arreglo",
+      "toca": ["Misiones", "Ramas"],
+      "titulo": "En inglés, la misión también encuentra su habilidad",
+      "resumen": "Si usas Norata en inglés, escribes «Go to the gym» y Exercise llega propuesta. Antes salía siempre «No skill».",
+      "puntos": ["También al crear un nodo en Ramas."],
+      "retoques": [],
+      "en": {
+        "titulo": "In English, missions find their skill too",
+        "resumen": "With Norata in English, type “Go to the gym” and Exercise comes suggested. Before, it always said “No skill”.",
+        "puntos": ["It works when you create a node in Branches too."]
+      }
+    },
+    {
       "id": "novedades-recorrido",
       "version": "0.7.229",
       "fecha": "2026-12-30",

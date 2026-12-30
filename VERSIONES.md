@@ -318,6 +318,30 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.230 · 30 dic 2026
+
+**En inglés, la misión también encuentra su habilidad.** Retoque de la 0.7.213: con la
+app en inglés, crear una misión proponía el icono, el color y los días, y la habilidad
+siempre salía «No skill». Se vio al grabar las capturas de esa novedad, que en inglés
+prometía la habilidad. Le pasaba igual al formulario de un nodo.
+
+- **Eran dos cosas**: el diccionario que reconoce los títulos (`LEXICO`,
+  `js/05-resumen.js`) solo tenía palabras en español, y sus puntos se guardaban como
+  «Ejercicio» cuando la habilidad se llama «Exercise».
+- **`LEXICO_EN` va al lado, con las mismas llaves.** Una habilidad nueva del catálogo
+  necesita sus palabras en los dos, y la comprobación avisa si falta una. En el
+  diccionario de textos había dos de esas listas traducidas que nadie leía: se quitaron.
+- **Con la app en inglés, el español queda de respaldo**, solo si el inglés no reconoció
+  nada: hay quien la usa en inglés y escribe sus misiones en español.
+- **«Run 5 km» propone Exercise si no tienes Running.** En español, «Correr 5 km» sin
+  Correr sigue en «Sin habilidad», y «Ejercicio 30 minutos» también: no se tocó.
+- «the», «for» y otras palabras vacías del inglés ya no se aprenden al corregir una
+  propuesta; con ellas, una corrección torcía cualquier título que las llevara.
+
+**Comprobado** con `node herramientas/comprobar-habilidades.js` y en la app servida, con
+el ejemplo en los dos idiomas. En español, los 19 títulos medidos antes y después dan lo
+mismo, con las diez habilidades del ejemplo y con el catálogo entero. Sin SQL ni otro APK.
+
 ### 0.7.229 · 30 dic 2026
 
 **Las novedades, en recorrido.** Eduardo, con la ventana de siempre en una captura:

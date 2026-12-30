@@ -2350,6 +2350,67 @@ const LEXICO = {
   "Orientación":   "!orientar brujula mapa coordenadas norte orientacion"
 };
 
+/* Lo mismo para quien escribe en inglés, con la misma llave. Se escribe como se
+   ponen los títulos allí: los gerundios van enteros, porque `raiz` solo
+   recorta terminaciones españolas. «run» y «swim» suman 1 a Exercise para
+   que, sin Running, la carrera no se quede sin habilidad. Lo que valdría para
+   todo —«play», «clean», «record»— no está. */
+const LEXICO_EN = {
+  "Ejercicio":     "!exercise !exercising !workout !train !training !walk !walking !move !moving steps gym fitness weights dumbbells strength cardio abs ups pushups situps squats plank run running jog jogging swim swimming bike cycling",
+  "Correr":        "!run !running !jog !jogging marathon race kilometers miles treadmill",
+  "Natación":      "!swim !swimming pool laps freestyle breaststroke",
+  "Yoga":          "yoga pose poses asana flexibility mat stretch stretching",
+  "Meditación":    "!meditate !meditating !breathe !breathing meditation mindfulness calm silence breath",
+  "Ciclismo":      "!bike !biking !cycle !cycling !pedal bicycle",
+  "Escalada":      "!climb !climbing bouldering boulder crag",
+  "Baile":         "!dance !dancing salsa ballet choreography",
+  "Primeros auxilios": "cpr aid bandage emergencies",
+  "Cuidado personal": "!drink !drinking !hydrate !sleep !sleeping !brush !brushing !floss !flossing !shower !stretch !stretching water glasses bed bedtime nap rest teeth face skin skincare sunscreen hygiene hair nails",
+
+  "Cocina":        "!cook !cooking recipe recipes meal meals dinner lunch stove chef stew",
+  "Repostería":    "!bake !baking !knead cake cookies bread dough pastry pie oven",
+  "Jardinería":    "!plant !planting !prune !garden !gardening seeds soil weeds lawn",
+  "Botánica":      "botany species leaves flora herbarium plants",
+  "Carpintería":   "!carve !carving wood woodworking carpentry sanding furniture lumber",
+  "Reparaciones":  "!repair !fix !fixing !renovate !renovating !remodel !install repairs drill plumbing leak",
+  "Costura":       "!sew !sewing !embroider !mend !knit !knitting needle thread fabric",
+  "Mecánica":      "mechanics engine car garage oil tires",
+  "Electrónica":   "!solder !soldering !wire electronics circuit arduino",
+
+  "Dibujo":        "!draw !drawing !sketch !sketching !doodle !illustrate illustration pencil",
+  "Pintura":       "!paint !painting watercolor canvas mural brush acrylic",
+  "Fotografía":    "!photograph photo photos photography camera portrait",
+  "Escritura":     "!write !writing !journal !journaling story novel article blog essay poem diary",
+  "Caligrafía":    "calligraphy lettering handwriting",
+  "Guitarra":      "guitar chords strings",
+  "Piano":         "piano keyboard",
+  "Canto":         "!sing !singing choir karaoke voice vocal",
+  "Cerámica":      "pottery ceramics clay kiln",
+  "Vídeo":         "!film !filming video videos footage edit editing vlog",
+
+  "Idiomas":       "!speak !speaking !translate language languages vocabulary words grammar spanish english french german italian portuguese japanese chinese korean duolingo",
+  "Programación":  "!code !coding !programming software app web website python javascript",
+  "Lectura":       "!read !reading book books page pages chapter novel",
+  "Astronomía":    "astronomy star stars stargazing telescope planets constellations sky",
+  "Ajedrez":       "chess checkmate tactics elo",
+  "Historia":      "history historical museum documentary century",
+  "Oratoria":      "!speak !speaking public speech speeches presentation audience",
+
+  "Finanzas":      "!save !saving !invest !investing !budget !budgeting finance finances money expenses spending savings debt investment fund emergency stocks bills",
+  "Carisma":       "!talk !talking !socialize !chat !meet charisma conversation people social friend friends contacts networking",
+  "Escucha":       "!listen !listening empathy attention patience",
+  "Negociación":   "!negotiate !negotiating !sell !selling negotiation client clients sales deal price",
+  "Organización":  "!organize !organizing !tidy !tidying !declutter !planning organization planner agenda calendar paperwork schedule",
+  "Liderazgo":     "!lead !leading !delegate !coordinate !mentor leadership team meeting mentoring feedback decision",
+  "Barismo":       "!brew !brewing coffee barista espresso latte",
+
+  "Pesca":         "!fishing fish rod bait lure river pier",
+  "Senderismo":    "!hike !hiking !walk trail mountain summit backpack",
+  "Supervivencia": "!camp !camping campfire shelter survival tent",
+  "Buceo":         "!dive !diving scuba snorkel reef",
+  "Orientación":   "compass map maps coordinates navigation orienteering"
+};
+
 /* Palabras vacías. Además de artículos y preposiciones, aquí van las que
    aparecen en CUALQUIER meta —"curso", "taller", "proyecto", "semana"— y
    que por eso no distinguen nada: dejarlas dentro hacía que "curso" llevara
@@ -2359,13 +2420,19 @@ const PARADAS = new Set([
   "que","me","lo","su","sus","este","esta","primer","primera","mas","muy",
   "curso","cursos","clase","clases","taller","talleres","proyecto","meta","plan","reto",
   "semana","semanas","mes","meses","dia","dias","ano","anos","vez","veces","hora","horas",
-  "linea","online","basico","basica","nuevo","nueva","propio","propia"
+  "linea","online","basico","basica","nuevo","nueva","propio","propia",
+  /* Y en inglés: sin ellas, una sola corrección asociaba «the» a una
+     habilidad y torcía todos los títulos que lo llevaran. */
+  "the","and","for","with","from","your","our","his","her","this","that","some","about","before","after",
+  "first","more","most","new","every","each","all","day","days","week","weeks","month","months","year","years",
+  "time","times","hour","hours","minute","minutes","class","classes","course","courses","project","goal","challenge"
 ]);
 
 function normalizarTexto(s) {
   return String(s || "").toLowerCase()
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\bwork(ing)? out\b/g, "workout")   // suelto, «work» es también trabajar
     .split(/\s+/).filter(w => w.length > 2 && !PARADAS.has(w));
 }
 
@@ -2421,8 +2488,8 @@ function puntosDelLexico(titulo) {
      "cocina" y "cocinar" comparten raíz, pero solo una de las dos dice que
      la actividad sea cocinar. Esa diferencia es la que hace que "Renovar la
      cocina" vaya a Reparaciones y no a Cocina. */
-  Object.keys(LEXICO).forEach(nombre => {
-    const terminos = LEXICO[nombre].split(" ").map(t => {
+  const contar = lexico => Object.keys(lexico).forEach(nombre => {
+    const terminos = lexico[nombre].split(" ").map(t => {
       const v = t[0] === "!";
       const w = v ? t.slice(1) : t;
       return { v, w, r: raiz(w) };
@@ -2437,8 +2504,15 @@ function puntosDelLexico(titulo) {
       });
       total += mejor;
     });
-    if (total > 0) suma(nombre, total);
+    /* Con los dos nombres, el del catálogo y el que lleva la habilidad en este
+       idioma: en inglés se guarda «Exercise» y no «Ejercicio» (ver `yaTengo`). */
+    if (total > 0) new Set([nombre, tx(nombre)]).forEach(n => suma(n, total));
   });
+  /* Con la app en inglés también se escriben misiones en español: ese
+     diccionario queda de respaldo, solo si el inglés no reconoció nada. Juntos
+     se estorban: por raíz, «grab a coffee» contaba como grabar. */
+  if (idiomaActual() === "en") contar(LEXICO_EN);
+  if (!puntos.size) contar(LEXICO);
 
   // Lo aprendido de las correcciones del usuario pesa por encima del diccionario
   palabras.forEach(w => {

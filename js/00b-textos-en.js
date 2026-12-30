@@ -2565,9 +2565,6 @@ const TEXTOS_EN = {
      Los ocho ambientes y los mundos con sus premisas, las lecturas que arma la
      app sobre tus datos, y los errores que devuelve Supabase \u2014que son los que
      alguien lee justo cuando algo no le funciona.
-     Las dos lineas de LEXICO son terminos de BUSQUEDA, no rotulos: sirven para
-     reconocer una habilidad por lo que alguien escribe. Se traducen a los terminos
-     ingleses, no palabra por palabra.
   */
 
   "Sí, lo logré": "Yes, I made it",
@@ -2702,9 +2699,6 @@ const TEXTOS_EN = {
     "A one-off action that closes in itself: posting a drawing, teaching a trial class.",
   "Algo que sostienes en el tiempo. Avanza por etapas, y el plazo es opcional.":
     "Something you hold up over time. It moves stage by stage, and the deadline is optional.",
-  "!beber !hidratarme !dormir !cepillarme !lavarme !descansar !estirarme agua vasos dientes cepillo hilo dental piel crema protector solar higiene rutina sueño siesta uñas cabello ducha":
-    "!drink !hydrate !sleep !brush !wash !rest !stretch water glasses teeth toothbrush floss skin cream sunscreen hygiene routine sleep nap nails hair shower",
-  "!pescar pesca caña anzuelo carnada rio muelle": "!fish fishing rod hook bait river pier",
   "día seguido": "day in a row",
   "días seguidos": "days in a row",
   "por la mañana": "in the morning",
