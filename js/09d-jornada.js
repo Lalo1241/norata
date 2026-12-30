@@ -837,11 +837,12 @@ const jNivelPractica = min => min < 45 ? "suave" : min < 105 ? "moderada" : "int
    «Pomodoro» se escribe igual. */
 const jFuente = nombre => "Pomodoro · " + nombre;
 
-function jEfecto(ref, min, terminada) {
-  const r = jRef(ref);
+/* `fuera` es un tiempo que se midió en otra parte: con su día y su hora. */
+function jEfecto(ref, min, terminada, fuera) {
+  const r = jRef(ref), dia = fuera && fuera.dia;
   if (!r) return { t: tx("Queda en tu registro"), s: tx("Sin tocar ningún módulo.") };
   if (r.t === "mision") {
-    const m = r.o, hoy = todayKey();
+    const m = r.o, hoy = dia || todayKey();
     if (missionDone(m, hoy)) return { t: T`${min} min de foco en «${m.name}»`, s: tx("La misión ya estaba cumplida hoy.") };
     if (terminada) {
       /* Se cumple en Misiones —cuenta para la racha y su informe— y su XP va
@@ -861,7 +862,7 @@ function jEfecto(ref, min, terminada) {
   if (!s) return { t: T`${min} min de foco apuntados`, s: tx("Queda en tu registro del Pomodoro.") };
   /* Los mismos dos topes que el registro manual: medio día por habilidad y
      medio día sumando todas. Por encima el número deja de decir lo que pasó. */
-  const libre = Math.min(TOPE_MIN_DIA - minutosHoy(s), TOPE_MIN_DIA - minutosHoyGlobal());
+  const libre = Math.min(TOPE_MIN_DIA - minutosHoy(s, dia), TOPE_MIN_DIA - minutosHoyGlobal(dia));
   const cuenta = Math.max(0, Math.min(min, libre));
   const xp = jXp(cuenta);
   if (!xp) return { t: T`${min} min de foco apuntados`, s: tx("Ya llegaste al tope de práctica de hoy.") };
@@ -869,8 +870,19 @@ function jEfecto(ref, min, terminada) {
     t: T`+${xp} XP a ${s.name}`,
     s: r.t === "habilidad" ? tx("Cuenta como práctica de hoy: no baja.") : T`Por «${r.nombre}», que la entrena.`,
     skill: s,
-    hacer: () => addXp(s, xp, T`Enfoque: ${r.nombre}`, jFuente(r.nombre), { min: cuenta, nivel: jNivelPractica(cuenta) })
+    hacer: () => addXp(s, xp, T`Enfoque: ${r.nombre}`, jFuente(r.nombre),
+      Object.assign({ min: cuenta, nivel: jNivelPractica(cuenta) }, fuera && { date: dia, at: fuera.at }))
   };
+}
+
+/* El tiempo que se midió fuera (Moonbar, js/13g-moonbar.js) es un tramo más, con
+   las mismas reglas que uno de aquí. No toca el reloj que esté corriendo. */
+function jTiempoDeFuera(id, ref, nombre, min, fuera) {
+  const j = jDatos(), r = jRef(ref), ef = jEfecto(ref, min, false, fuera);
+  if (ef.hacer) ef.hacer();
+  j.registro.unshift({ id, fecha: fuera.dia, hora: fuera.hora, ref: r ? ref : null, nombre: r ? r.nombre : nombre || tx("Sin vincular"),
+    min, pausas: 0, animo: 0, res: ef.t, bloque: null, terminada: false });
+  j.registro = j.registro.slice(0, J_REG_MAX);
 }
 
 let jRespuesta = "no", jAnimo = 2;

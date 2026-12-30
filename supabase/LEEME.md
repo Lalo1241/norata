@@ -27,7 +27,7 @@ cierra.
 
 Lo de abajo está escrito por orden: lo de más arriba es lo más antiguo.
 
-**Nada pendiente.** Lo último que se pegó fue la conexión con Moonbar (`moonbar.sql`, 0.7.224), el 29 dic 2026.
+**Nada pendiente.** Lo último que se pegó fue la bandeja de Moonbar (`moonbar.sql`, 0.7.225), el 29 dic 2026.
 
 **Desde una sesión de Claude, siempre con el proyecto escrito**, porque el conector
 de Supabase puede tener abierta otra cuenta:
@@ -93,7 +93,8 @@ ver si corrió y qué contestó.
 ## La conexión con Moonbar (`moonbar.sql`)
 
 Moonbar, el widget de escritorio de Eduardo, lee las misiones y etapas de los
-próximos 7 días con una clave que se crea y se quita en Ajustes → Conexiones.
+próximos 7 días y deja en una bandeja lo que se marca y el tiempo que mide, con una
+clave que se crea y se quita en Ajustes → Conexiones.
 **Un solo paso**: pegar `moonbar.sql` entero en **SQL Editor**, en una pestaña
 nueva, y pulsar **Run**. No lleva función aparte ni secretos que guardar.
 
@@ -101,9 +102,11 @@ nueva, y pulsar **Run**. No lleva función aparte ni secretos que guardar.
   Aquí solo se guarda y se entrega: qué toca cada día ya lo decide el JavaScript,
   y tenerlo también en SQL serían dos respuestas a la misma pregunta.
 - **De la clave se guarda la huella.** Ni desde este panel se puede leer.
-- **Quitarla borra la fila**, resumen incluido, y borrar la cuenta también.
-- La tabla no tiene políticas: se entra por las cinco funciones y nada más.
-  `moonbar_resumen` es la única que se llama sin sesión, y pide la clave.
+- **La bandeja no toca el progreso** (`moonbar_bandeja`, 0.7.225): la vacía la app.
+  Lo aplicado se guarda 90 días con su fecha, para reconocer una marca repetida.
+- **Quitarla borra la fila**, resumen y bandeja incluidos, y borrar la cuenta también.
+- Las dos tablas no tienen políticas: se entra por las siete funciones y nada más.
+  `moonbar_resumen` y `moonbar_enviar` se llaman sin sesión, y piden la clave.
 
 Lo que Moonbar necesita saber está en `moonbar.md`. **Es un contrato**: el campo
 que se quite o se renombre lo rompe. `herramientas/comprobar-moonbar.js` avisa si

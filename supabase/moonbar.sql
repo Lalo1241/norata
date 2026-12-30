@@ -1,7 +1,8 @@
--- Moonbar: una clave de solo lectura y el resumen de 7 días.
+-- Moonbar: una clave, el resumen de 7 días y la bandeja.
 --
 -- Moonbar es el widget de escritorio de Eduardo. Aquí lee qué misiones y qué
--- etapas tocan, sin la contraseña de la cuenta y sin poder cambiar nada.
+-- etapas tocan, y deja en la bandeja lo que se marca y el tiempo que mide, sin la
+-- contraseña de la cuenta y sin tocar el progreso: eso solo lo escribe la app.
 --
 -- El resumen lo arma la APP (`moonbarResumen`, js/13g-moonbar.js) y no este
 -- archivo: qué misión toca un día y cuál es la etapa que sigue lo decide el
@@ -11,7 +12,10 @@
 -- De la clave se guarda la HUELLA (sha256), nunca la clave: se ve una sola vez,
 -- al crearla. Quitarla borra la fila entera, resumen incluido.
 --
--- Cómo lo lee Moonbar, en `moonbar.md` de esta carpeta.
+-- La bandeja va al revés: Moonbar deja y la app recoge (`recogerMoonbar`). Cada
+-- marca trae su `id`, y con él no entra dos veces aunque se mande dos veces.
+--
+-- Cómo lo usa Moonbar, en `moonbar.md` de esta carpeta.
 --
 -- Correr entero en SQL Editor → pestaña nueva con el `+`. Debe decir Success.
 -- No necesita ninguna extensión ni ningún otro archivo de esta carpeta.
@@ -26,9 +30,23 @@ create table if not exists public.moonbar (
   actualizado timestamptz                         -- cuándo lo subió la app
 );
 
--- Sin políticas: nadie toca la tabla desde la app. Se entra por las funciones.
+-- Lo aplicado se queda 90 días con su fecha en vez de borrarse: es lo que hace
+-- que una marca mandada otra vez se reconozca. Quitar la clave borra las suyas.
+create table if not exists public.moonbar_bandeja (
+  user_id  uuid        not null references public.moonbar(user_id) on delete cascade,
+  id       text        not null,                  -- lo pone Moonbar
+  orden    bigint      generated always as identity,
+  marca    jsonb       not null,
+  recibida timestamptz not null default now(),
+  aplicada timestamptz,                           -- cuándo la recogió la app
+  primary key (user_id, id)
+);
+
+-- Sin políticas: nadie toca las tablas desde la app. Se entra por las funciones.
 alter table public.moonbar enable row level security;
+alter table public.moonbar_bandeja enable row level security;
 revoke all on table public.moonbar from anon, authenticated;
+revoke all on table public.moonbar_bandeja from anon, authenticated;
 
 
 -- ---- 1. Crear la clave, o cambiarla por otra ----
@@ -85,8 +103,14 @@ $fn$;
 
 -- ---- 4. La app sube su resumen ----
 -- Contesta `false` si esta cuenta no tiene clave: así un dispositivo se entera
--- de que se quitó desde otro y deja de subir.
-create or replace function public.moonbar_subir(p_resumen jsonb)
+-- de que se quitó desde otro y deja de subir. Con el resumen nuevo van las marcas
+-- que ya trae dentro, en la misma operación: así Moonbar nunca ve una marca que no
+-- está ni pendiente ni aplicada.
+--
+-- La de la 0.7.224 tenía un solo dato. Se quita porque las dos a la vez son ambiguas
+-- para la API; quien la llame con `p_resumen` a secas cae en esta.
+drop function if exists public.moonbar_subir(jsonb);
+create or replace function public.moonbar_subir(p_resumen jsonb, p_aplicadas text[] default '{}')
 returns boolean
 language plpgsql
 security definer
@@ -100,13 +124,22 @@ begin
   update public.moonbar
      set resumen = p_resumen, actualizado = now()
    where user_id = auth.uid();
-  return found;
+  if not found then
+    return false;
+  end if;
+
+  update public.moonbar_bandeja
+     set aplicada = now()
+   where user_id = auth.uid() and id = any(p_aplicadas) and aplicada is null;
+  return true;
 end;
 $fn$;
 
 
--- ---- 5. Moonbar lee. La única que entra sin sesión: la clave es la sesión ----
+-- ---- 5. Moonbar lee. Esta y la de mandar entran sin sesión: la clave lo es ----
 -- `PT401` es como PostgREST deja elegir el código de la respuesta: sale un 401.
+-- `pendientes` es lo que mandó y la app todavía no recoge, para que lo siga
+-- enseñando marcado.
 create or replace function public.moonbar_resumen(clave text)
 returns jsonb
 language plpgsql
@@ -116,11 +149,14 @@ as $fn$
 declare
   r jsonb;
 begin
-  update public.moonbar
+  update public.moonbar m
      set usada = now()
-   where huella = encode(sha256(convert_to(clave, 'UTF8')), 'hex')
-  returning coalesce(resumen, '{"v": 1, "dias": [], "proyectos": []}'::jsonb)
-            || jsonb_build_object('actualizado', actualizado)
+   where m.huella = encode(sha256(convert_to(clave, 'UTF8')), 'hex')
+  returning coalesce(m.resumen, '{"v": 1, "dias": [], "proyectos": []}'::jsonb)
+            || jsonb_build_object('actualizado', m.actualizado, 'pendientes', (
+                 select coalesce(jsonb_agg(b.marca order by b.orden), '[]'::jsonb)
+                   from public.moonbar_bandeja b
+                  where b.user_id = m.user_id and b.aplicada is null))
        into r;
 
   if r is null then
@@ -133,17 +169,137 @@ end;
 $fn$;
 
 
+-- ---- 6. Moonbar manda lo que se marcó y el tiempo que midió ----
+-- Nada de esto toca el progreso: se queda en la bandeja hasta que la app lo
+-- recoge. De cada marca se guardan solo los campos conocidos, ya revisados. Una
+-- mala no detiene a las demás: se devuelve con su motivo. Repetir una ya
+-- recibida no es un error, que es lo que deja reintentar sin miedo.
+create or replace function public.moonbar_enviar(clave text, marcas jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+declare
+  yo uuid;
+  m jsonb;
+  mal text;
+  cuando timestamptz;
+  hay int;
+  bien int := 0;
+  rechazadas jsonb := '[]'::jsonb;
+begin
+  update public.moonbar b
+     set usada = now()
+   where b.huella = encode(sha256(convert_to(clave, 'UTF8')), 'hex')
+  returning b.user_id into yo;
+  if yo is null then
+    raise sqlstate 'PT401' using
+      message = 'clave',
+      hint = 'La clave no existe o se quitó. Crea otra en Norata, Ajustes, Conexiones.';
+  end if;
+
+  if (case when jsonb_typeof(marcas) = 'array'
+           then jsonb_array_length(marcas) > 100 or octet_length(marcas::text) > 100000
+           else true end) then
+    raise sqlstate 'PT400' using
+      message = 'marcas',
+      hint = 'Va una lista de 1 a 100 marcas.';
+  end if;
+
+  delete from public.moonbar_bandeja b where b.user_id = yo and b.aplicada < now() - interval '90 days';
+  select count(*) into hay from public.moonbar_bandeja b where b.user_id = yo and b.aplicada is null;
+
+  for m in select x.value from jsonb_array_elements(marcas) with ordinality x order by x.ordinality loop
+    mal := null;
+    begin
+      if coalesce(m->>'id', '') !~ '^[A-Za-z0-9_-]{8,64}$' then
+        mal := 'id';
+      elsif coalesce(m->>'cuando', '') !~ '^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$' then
+        mal := 'cuando';
+      elsif (m->>'cuando')::timestamptz < now() - interval '60 days' then
+        mal := 'cuando';                                     -- menos que lo que se recuerda lo aplicado
+      elsif m->>'dia' is not null and (m->>'dia' !~ '^\d{4}-\d\d-\d\d$'
+            or (m->>'dia')::date not between (now() - interval '60 days')::date and (now() + interval '14 hours')::date) then
+        mal := 'dia';
+      elsif m->>'tipo' in ('mision', 'etapa') then
+        if jsonb_typeof(m->'hecha') is distinct from 'boolean' then
+          mal := 'hecha';
+        elsif m->>'tipo' = 'mision' and coalesce(m->>'mision', '') = '' then
+          mal := 'mision';
+        elsif m->>'tipo' = 'etapa' and (coalesce(m->>'proyecto', '') = '' or coalesce(m->>'etapa', '') = '') then
+          mal := 'etapa';
+        end if;
+      elsif m->>'tipo' = 'tiempo' then
+        if coalesce(m->>'min', '') !~ '^\d{1,3}$' or (m->>'min')::int not between 1 and 720 then
+          mal := 'min';
+        end if;
+      else
+        mal := 'tipo';
+      end if;
+      cuando := least((m->>'cuando')::timestamptz, now());   -- un reloj adelantado no escribe en el futuro
+    exception when others then
+      mal := coalesce(mal, 'fecha');
+    end;
+    if mal is null and hay >= 2000 then
+      mal := 'llena';
+    end if;
+
+    if mal is not null then
+      rechazadas := rechazadas || jsonb_build_object('id', left(m->>'id', 64), 'motivo', mal);
+      continue;
+    end if;
+
+    insert into public.moonbar_bandeja (user_id, id, marca)
+    values (yo, m->>'id', jsonb_strip_nulls(jsonb_build_object(
+      'id', m->>'id', 'tipo', m->>'tipo', 'cuando', cuando, 'dia', m->>'dia',
+      'mision', left(m->>'mision', 80), 'proyecto', left(m->>'proyecto', 80), 'etapa', left(m->>'etapa', 80),
+      'hecha', m->'hecha', 'min', case when m->>'tipo' = 'tiempo' then (m->>'min')::int end, 'nombre', left(m->>'nombre', 120))))
+    on conflict (user_id, id) do nothing;
+    if found then
+      hay := hay + 1;
+    end if;
+    bien := bien + 1;
+  end loop;
+
+  return jsonb_build_object('recibidas', bien, 'rechazadas', rechazadas);
+end;
+$fn$;
+
+
+-- ---- 7. La app recoge. `orden` va aparte: es de la bandeja, no de la marca ----
+-- No las da por aplicadas: eso lo dice `moonbar_subir`, con el progreso ya a salvo.
+create or replace function public.moonbar_bandeja()
+returns jsonb
+language sql
+security definer
+stable
+set search_path = ''
+as $fn$
+  select coalesce(jsonb_agg(p.marca || jsonb_build_object('orden', p.orden) order by p.orden), '[]'::jsonb)
+    from (select b.marca, b.orden
+            from public.moonbar_bandeja b
+           where b.user_id = auth.uid() and b.aplicada is null
+           order by b.orden
+           limit 500) p;
+$fn$;
+
+
 -- ---- Quién puede llamar a qué ----
 revoke all on function public.moonbar_clave_crear() from public, anon;
 revoke all on function public.moonbar_clave_quitar() from public, anon;
 revoke all on function public.moonbar_clave_mia() from public, anon;
-revoke all on function public.moonbar_subir(jsonb) from public, anon;
+revoke all on function public.moonbar_subir(jsonb, text[]) from public, anon;
+revoke all on function public.moonbar_bandeja() from public, anon;
 revoke all on function public.moonbar_resumen(text) from public;
+revoke all on function public.moonbar_enviar(text, jsonb) from public;
 grant execute on function public.moonbar_clave_crear() to authenticated;
 grant execute on function public.moonbar_clave_quitar() to authenticated;
 grant execute on function public.moonbar_clave_mia() to authenticated;
-grant execute on function public.moonbar_subir(jsonb) to authenticated;
+grant execute on function public.moonbar_subir(jsonb, text[]) to authenticated;
+grant execute on function public.moonbar_bandeja() to authenticated;
 grant execute on function public.moonbar_resumen(text) to anon, authenticated;
+grant execute on function public.moonbar_enviar(text, jsonb) to anon, authenticated;
 
 -- Que la API se entere ya de que existen, sin esperar a que se reinicie.
 notify pgrst, 'reload schema';

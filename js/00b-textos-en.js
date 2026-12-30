@@ -4783,8 +4783,10 @@ const TEXTOS_EN = {
   "Quedan {0}": "{0} left",
   "{0} min de enfoque": "{0} min of focus",
   "Moonbar, tu widget de escritorio": "Moonbar, your desktop widget",
-  "Muestra en tu computadora tus misiones y las etapas de tus proyectos de los próximos 7 días. Con su clave solo puede leerlas, y se actualizan cada vez que Norata se sincroniza.":
-    "It shows your missions and your projects' stages for the next 7 days on your computer. With its key it can only read them, and they update every time Norata syncs.",
+  "Muestra en tu computadora tus misiones y las etapas de tus proyectos de los próximos 7 días. Lo que marques ahí y el tiempo que midas se guardan aquí la próxima vez que abras Norata.":
+    "It shows your missions and your projects' stages for the next 7 days on your computer. What you check off there and the time you track are saved here the next time you open Norata.",
+  "Se guardó 1 apunte de Moonbar": "Saved 1 entry from Moonbar",
+  "Se guardaron {0} apuntes de Moonbar": "Saved {0} entries from Moonbar",
   "Crear clave": "Create key",
   "Crear otra clave": "Create another key",
   "Copiar clave": "Copy key",

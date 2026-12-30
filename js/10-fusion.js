@@ -262,6 +262,10 @@ function fusionarEstados(a, b, bEsMasNuevo) {
     if (bu.vueltaVista || ou.vueltaVista) {
       poner("ui", "vueltaVista", [bu.vueltaVista, ou.vueltaVista].filter(Boolean).sort().pop());
     }
+    // Lo de Moonbar que ya se aplicó (js/13g-moonbar.js), o entraría dos veces
+    if ((bu.moonbarVistas || []).length || (ou.moonbarVistas || []).length) {
+      poner("ui", "moonbarVistas", unir(bu.moonbarVistas, ou.moonbarVistas));
+    }
     if ((bs.hitosVistos || []).length || (os.hitosVistos || []).length) {
       poner("settings", "hitosVistos", unir(bs.hitosVistos, os.hitosVistos));
     }
@@ -290,6 +294,18 @@ function fusionarEstados(a, b, bEsMasNuevo) {
   if ((base.ui && base.ui.caminos) || (otro.ui && otro.ui.caminos)) {
     out.ui = out.ui || {};
     out.ui.caminos = Object.assign({}, (otro.ui || {}).caminos, (base.ui || {}).caminos);
+  }
+
+  /* Y el registro de tiempo. `jornada` salía entera del lado más nuevo, y con
+     ella se iban los minutos apuntados en el otro. Lo demás del Pomodoro —la
+     rutina, el reloj— sigue siendo de quien guardó después. Se reconocen por
+     cuándo y qué, no por `id`: un tramo que terminó con la app abierta en dos
+     dispositivos lo apuntan los dos, cada uno con el suyo. */
+  const regB = (base.jornada || {}).registro || [], regO = (otro.jornada || {}).registro || [];
+  if (regO.length) {
+    out.jornada = Object.assign({}, out.jornada || otro.jornada);
+    out.jornada.registro = unirPorClave(regB, regO, r => [r.tipo, r.fecha, r.hora || r.inicio, r.min, r.nombre].join("|"))
+      .sort((x, y) => (y.fecha + (y.hora || "")).localeCompare(x.fecha + (x.hora || ""))).slice(0, J_REG_MAX);
   }
 
   COLECCIONES.forEach(col => {

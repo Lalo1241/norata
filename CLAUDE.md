@@ -862,7 +862,7 @@ nueva su selector va en `TURNO_ESCENAS`. No se escribe otra espera suelta que
 pregunte por su cuenta si la carga sigue puesta: había cuatro, y la que
 faltaba fue la que chocó.
 
-## Moonbar lee, no entra
+## Moonbar lee y deja, no entra
 
 **El widget de escritorio de Eduardo lee un resumen de 7 días con una clave**
 (0.7.224): lo arma `js/13g-moonbar.js` al terminar cada sincronía, lo guarda
@@ -871,6 +871,14 @@ faltaba fue la que chocó.
 `supabase/moonbar.md`: se le agregan campos, no se quitan ni se renombran. Y como
 la foto de los widgets, **armarlo no escribe nada**: qué toca un día se le
 pregunta a `misionTocaEl` y qué proyectos a `proyectosVivos`, nunca a `ramasDe()`.
+
+**Y lo que se marca en Moonbar entra por una bandeja** (0.7.225): el servidor lo
+guarda y la app lo aplica en cada sincronía por las puertas de siempre
+(`recogerMoonbar`). **Nada del servidor escribe el progreso**, y lo que se añada
+fuera —el conector de Claude será lo siguiente— usa esta misma bandeja. Dos
+dispositivos pueden recoger la misma marca a la vez, así que **todo lo que aplique
+lleva la identidad de la marca** (`marca` y `at`), nunca `uid()` ni `stamp()`: con
+una al azar, la fusión la contaría dos veces.
 
 ## El menú de la computadora
 

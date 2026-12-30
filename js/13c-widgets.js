@@ -381,31 +381,18 @@
      UNA vez lo que pasó, y entonces sí se pregunta por la racha y el nivel:
      si esas marcas te subieron de nivel, la celebración sale ahora, con el
      aviso al lado que explica de dónde vino. */
-  function hhmmDe(t) {
-    try {
-      const p = new Intl.DateTimeFormat("en-CA", { timeZone: userTZ(), hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(t));
-      const v = (k) => (p.find((x) => x.type === k) || {}).value || "";
-      const h = String(v("hour")).padStart(2, "0");
-      return (h === "24" ? "00" : h) + String(v("minute")).padStart(2, "0");
-    } catch (e) { return hhmmNow(); }
-  }
-  /* Una etapa se pone hecha o sin hacer, no se alterna: la misma marcada en dos
-     widgets, o en un día y otra vez al siguiente, es una sola. */
-  function aplicarEtapa(ev, hoy) {
-    const [, pid, sid] = ev.id.split("|"), p = state.perks.find((x) => x.id === pid), s = p && (p.steps || []).find((x) => x.id === sid);
-    if (!s || !!s.done === ev.d > 0 || !/^\d{4}-\d{2}-\d{2}$/.test(ev.dia || "") || ev.dia > hoy) return false;
-    togglePerkStep(pid, sid, null, { dia: ev.dia, at: new Date(Math.min(Number(ev.t) || Date.now(), Date.now())).toISOString() });
-    return !!s.done === ev.d > 0;
-  }
   function aplicar(marcas) {
     const hoy = todayKey();
     let n = 0;
     marcas.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach((ev) => {
-      if (ev && /^etapa\|/.test(ev.id || "")) { if (aplicarEtapa(ev, hoy)) n++; return; }
-      const m = ev && state.missions.find((x) => x.id === ev.id);
-      if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(ev.dia || "") || ev.dia > hoy) return;
+      if (!ev || !/^\d{4}-\d{2}-\d{2}$/.test(ev.dia || "") || ev.dia > hoy) return;
+      const cuando = new Date(Math.min(Number(ev.t) || Date.now(), Date.now()));
+      const [, pid, sid] = /^etapa\|(.*)\|(.*)$/.exec(ev.id || "") || [];
+      if (pid) { if (etapaDeFuera(pid, sid, ev.d > 0, ev.dia, cuando.toISOString())) n++; return; }
+      const m = state.missions.find((x) => x.id === ev.id);
+      if (!m) return;
       const antes = missionCount(m, ev.dia);
-      logMission(m.id, ev.d > 0 ? 1 : -1, { silencioso: true, mudo: true, dia: ev.dia, hora: hhmmDe(Math.min(Number(ev.t) || Date.now(), Date.now())) });
+      logMission(m.id, ev.d > 0 ? 1 : -1, { silencioso: true, mudo: true, dia: ev.dia, hora: hhmmNow(cuando) });
       if (missionCount(m, ev.dia) !== antes) n++;
     });
     if (!n) return;

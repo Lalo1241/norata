@@ -410,12 +410,20 @@ async function syncRun(opts) {
   try {
     // Un reintento cubre el caso de que otro dispositivo escriba justo entre
     // nuestra lectura y nuestra escritura.
-    for (let intento = 0; intento < 2; intento++) {
-      try { await syncOnce(opts); break; }
-      catch (e) { if (e && e.retry && intento === 0) continue; throw e; }
+    const vuelta = async (o) => {
+      for (let intento = 0; intento < 2; intento++) {
+        try { await syncOnce(o); break; }
+        catch (e) { if (e && e.retry && intento === 0) continue; throw e; }
+      }
+    };
+    await vuelta(opts);
+    /* Moonbar (js/13g-moonbar.js), con lo de todos los dispositivos ya junto; en
+       la puerta no está. Lo que dejó se recoge, se sube a la cuenta y SOLO
+       entonces se da por aplicado: un corte a la mitad lo deja para la próxima. */
+    if (typeof recogerMoonbar === "function") {
+      if (await recogerMoonbar()) await vuelta({ silent: true });
+      subirMoonbar();
     }
-    // Con lo de todos los dispositivos ya junto (js/13g-moonbar.js); en la puerta no está
-    if (typeof subirMoonbar === "function") subirMoonbar();
   } catch (e) {
     syncError = (e && e.message) || String(e);
     if (!opts.silent) toast(syncError);

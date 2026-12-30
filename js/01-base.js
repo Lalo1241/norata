@@ -48,7 +48,7 @@
      3. `CACHE` en sw.js, que lleva el mismo número: es lo que obliga a los
         dispositivos ya instalados a soltar la copia vieja.
    Y la línea que lo cuenta, en VERSIONES.md. */
-const VERSION = "0.7.224";
+const VERSION = "0.7.225";
 const VERSION_FECHA = "29 dic 2026";
 
 /* ---- La web de fuera, en UN solo sitio ----
@@ -2483,8 +2483,8 @@ function hourNow() {
    el día se sabe siempre, la hora solo si estaba puesta cuando pasó. Cada
    semana sin esto es una semana que nunca podrá contestar "¿a qué hora
    cumples?". */
-function hhmmNow() {
-  const p = tzParts(new Date(), { hour: "2-digit", minute: "2-digit", hour12: false });
+function hhmmNow(date) {
+  const p = tzParts(date || new Date(), { hour: "2-digit", minute: "2-digit", hour12: false });
   const get = (t) => (p.find(x => x.type === t) || {}).value || "";
   const h = String(get("hour")).padStart(2, "0");
   /* Intl da "24" a medianoche en algunos entornos y "24:10" no es una hora. */

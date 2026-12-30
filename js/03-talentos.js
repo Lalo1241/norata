@@ -317,8 +317,8 @@ function empezarSinPlan(p, motivo) {
 }
 
 /* `accion` es el botón del aviso, para quien necesite ofrecer «Deshacer».
-   `fuera` es una etapa marcada en un widget (js/13c-widgets.js): entra con el
-   día y la hora en que se tocó, y callada, que el widget ya lo dijo. */
+   `fuera` es una etapa marcada en un widget (js/13c-widgets.js) o en Moonbar
+   (js/13g-moonbar.js): entra con el día y la hora en que se tocó, y callada. */
 function togglePerkStep(perkId, stepId, accion, fuera) {
   const dia = (fuera && fuera.dia) || todayKey(), hora = (fuera && fuera.at) || stamp();
   const p = state.perks.find(x => x.id === perkId);
@@ -346,7 +346,7 @@ function togglePerkStep(perkId, stepId, accion, fuera) {
     s.dio = { hab: hab.id, xp: sumo };
   } else if (!s.done && s.dio) {
     const de = state.skills.find(x => x.id === s.dio.hab);
-    if (de) removeXp(de, s.dio.xp, T`Etapa reabierta: ${s.name}`, "Proyecto · " + p.name);
+    if (de) removeXp(de, s.dio.xp, T`Etapa reabierta: ${s.name}`, "Proyecto · " + p.name, fuera && { date: dia, at: hora });
     delete s.dio;
   }
   save();
@@ -363,6 +363,16 @@ function togglePerkStep(perkId, stepId, accion, fuera) {
   if (hab && levelInfo(hab.xp).level > nivelAntes) {
     celebrate(T`Nivel ${levelInfo(hab.xp).level}`, T`${hab.name} sube de nivel`, hab.color, hab.icon, "habilidad");
   }
+}
+
+/* Lo que se tocó fuera pone la etapa hecha o sin hacer, no la alterna: la misma
+   marcada en dos sitios, o en un día y otra vez al siguiente, es una sola. Y
+   quitarla no deshace una que se marcó después. */
+function etapaDeFuera(perkId, stepId, hecha, dia, at) {
+  const p = state.perks.find(x => x.id === perkId), s = p && (p.steps || []).find(x => x.id === stepId);
+  if (!s || !!s.done === hecha || (!hecha && s.at > at)) return false;
+  togglePerkStep(perkId, stepId, null, { dia, at });
+  return !!s.done === hecha;
 }
 
 /* ================= El puente con otros módulos (0.7.145) =================

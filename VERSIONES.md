@@ -318,6 +318,35 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.225 · 29 dic 2026
+
+**La bandeja de Moonbar.** Lo que Eduardo marca en su widget de escritorio y el
+tiempo que mide ahí entran a Norata. Es la tercera etapa de «Norata para Eduardo».
+
+- **Moonbar deja y la app recoge.** El servidor guarda las marcas y no toca el
+  progreso; la app las aplica al abrirse, al volver a ella y en cada sincronía, por
+  las puertas de siempre: `logMission`, `togglePerkStep` y el registro del Pomodoro.
+  Cada una con el día y la hora en que pasó, y un solo aviso al final.
+- **Nada entra dos veces.** Cada marca trae su `id`. Los ya aplicados viajan dentro
+  del progreso, y el servidor las da por aplicadas cuando ese progreso ya está en la
+  cuenta. Si dos dispositivos recogen la misma a la vez, los dos le ponen la misma
+  identidad y la fusión ve una.
+- **El registro de tiempo se une al sincronizar.** `jornada` salía entera del lado
+  más nuevo y con ella se iban los minutos apuntados en el otro dispositivo. Le
+  pasaba también al Pomodoro de siempre.
+- **Desmarcar una etapa o una misión desde fuera** devuelve su XP con la fecha en
+  que se tocó, no con la de abrir la app.
+- El texto de Ajustes → Conexiones ya no dice que la clave solo lee.
+
+`supabase/moonbar.sql` quedó puesto antes de publicar; `supabase/moonbar.md` trae
+la parte de mandar. **Sin entrada en `novedades.json`**: solo le sirve a Eduardo.
+
+**Comprobado** con un Postgres de prueba y la app entera contra un servidor imitado:
+marcas repetidas, cortes al leer, al subir y al confirmar, dos dispositivos a la
+vez, desmarcar, misiones que ya no existen, quitar la clave con algo pendiente, y
+los widgets de Android, que comparten el camino. `herramientas/comprobar-moonbar.js`
+lo repite.
+
 ### 0.7.224 · 29 dic 2026
 
 **La conexión con Moonbar.** Moonbar es el widget de escritorio de Eduardo, y

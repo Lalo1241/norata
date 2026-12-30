@@ -340,7 +340,11 @@ function rachaMensual(m) {
    misión y al informe de «¿a qué hora cumples?». `opciones.mudo` calla además
    el sonido y la moneda de Arcade: suenan a lo que ves pasar, y esto pasó en
    otra pantalla. Así el widget entra por esta misma puerta y no hay un segundo
-   camino para cumplir una misión. */
+   camino para cumplir una misión.
+
+   `opciones.marca` y `opciones.at` son la identidad de una marca que pueden
+   recoger dos dispositivos a la vez (Moonbar, js/13g-moonbar.js): con la misma
+   en los dos, la fusión ve una sola marca y un solo movimiento de XP. */
 function logMission(id, delta, opciones) {
   const op = opciones || {};
   const m = state.missions.find(x => x.id === id);
@@ -369,11 +373,12 @@ function logMission(id, delta, opciones) {
      lo que se guardó desde hoy. Las marcas viejas no la llevan y eso no es un
      fallo — se leen con `horaDeMarca`, que devuelve null y quien pregunta las
      deja fuera de la cuenta. */
-  while (marcas.length < after) marcas.push(uid() + "@" + (op.hora || hhmmNow()));
+  while (marcas.length < after) marcas.push((op.marca || uid()) + "@" + (op.hora || hhmmNow()));
   if (marcas.length) m.log[key] = marcas; else delete m.log[key];
 
   const wasDone = before >= target;
   const nowDone = after >= target;
+  const suyo = op.at && { date: key, at: op.at };
   /* Arcade (0.7.131): con el mundo puesto, cumplir suelta una moneda donde
      estaba el dedo —`dondeCaja`, medida antes de repintar— y suena. Sin él
      no hace nada. */
@@ -394,7 +399,7 @@ function logMission(id, delta, opciones) {
       /* `op.fuente` lo pasa quien cumple la misión por su cuenta —el Pomodoro,
          desde la 0.7.104— para que el informe le dé a él el mérito del XP. La
          misión se cumple igual y cuenta igual para la racha. */
-      if (s) addXp(s, m.xp, `Misión cumplida: ${m.name}`, op.fuente || `Misión · ${m.name}`);
+      if (s) addXp(s, m.xp, `Misión cumplida: ${m.name}`, op.fuente || `Misión · ${m.name}`, suyo);
     }
     if (esperaba > 0) {
       m.pospuestaUltima = { dias: esperaba, veces: (m.pospuesta && m.pospuesta.veces) || 1, cerradaEl: key };
@@ -412,7 +417,7 @@ function logMission(id, delta, opciones) {
          informe con XP del Pomodoro que ya no existe y un negativo en Misiones
          que nunca se ganó. */
       const dio = s && (s.log || []).find(e => e.date === key && e.xp > 0 && e.note === `Misión cumplida: ${m.name}`);
-      if (s) removeXp(s, m.xp, `Misión revertida: ${m.name}`, (dio && dio.fuente) || `Misión · ${m.name}`);
+      if (s) removeXp(s, m.xp, `Misión revertida: ${m.name}`, (dio && dio.fuente) || `Misión · ${m.name}`, suyo);
     }
     if (m.cadence === "once") { m.completedAt = null; m.archived = false; }
     /* Una que marcó el teléfono y se desmarca a mano no vuelve a marcarse sola

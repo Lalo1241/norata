@@ -1119,15 +1119,15 @@ function practicaDe(xp) { return PRACTICAS.find(p => p.xp === xp) || PRACTICAS[0
    el borde neutro del cuadro, no el rojo del castigo. */
 const MIN_DESCANSO = 480;
 
-function minutosHoy(s) {
-  const hoy = todayKey();
+function minutosHoy(s, dia) {
+  const hoy = dia || todayKey();
   return (s.log || []).reduce((a, e) => a + ((e.date === hoy && e.min) ? e.min : 0), 0);
 }
 
 /* El tope por habilidad evita inflar una; este evita inflar el día entero
    repartiendo entre varias. Doce horas es el techo en ambos casos. */
-function minutosHoyGlobal() {
-  return state.skills.reduce((a, s) => a + minutosHoy(s), 0);
+function minutosHoyGlobal(dia) {
+  return state.skills.reduce((a, s) => a + minutosHoy(s, dia), 0);
 }
 
 function avisoDescanso(msg) {
@@ -1150,10 +1150,10 @@ function addXp(s, amount, note, fuente, extra) {
    (p. ej. desmarcar una misión). No toca `lastActivity`: corregir un error
    de captura no es una sesión de práctica nueva, y no debe alimentar la
    racha ni el registro de actividad del día. */
-function removeXp(s, amount, note, fuente) {
+function removeXp(s, amount, note, fuente, extra) {
   const real = Math.max(0, Math.min(amount, s.xp));
   s.xp -= real;
-  s.log.unshift({ date: todayKey(), at: stamp(), xp: -real, note, fuente: fuente || null });
+  s.log.unshift(Object.assign({ date: todayKey(), at: stamp(), xp: -real, note, fuente: fuente || null }, extra || {}));
   return real;
 }
 

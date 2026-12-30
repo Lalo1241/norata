@@ -1,7 +1,14 @@
 # Norata para Moonbar
 
-Cómo lee Moonbar las misiones y las etapas de los próximos 7 días. Es de **solo
-lectura**: con esta clave no se puede cambiar nada en Norata.
+Dos cosas: **leer** las misiones y las etapas de los próximos 7 días, y **mandar**
+lo que se marca en Moonbar y el tiempo que se mide.
+
+Lo que se manda no cambia Norata al instante. Se queda en una bandeja y la app lo
+aplica al abrirse, al volver a ella y cada vez que se sincroniza, siempre que el
+modo proyectos esté encendido. Moonbar no puede borrar ni editar nada más.
+
+**Cambió en la 0.7.225:** se agregó mandar, y la respuesta de leer trae un campo
+más, `pendientes`. Lo que ya leía no cambia.
 
 No lleva claves reales. Los datos del ejemplo son inventados.
 
@@ -13,10 +20,11 @@ Moonbar.
 - Tiene esta forma: `norm_` y 64 letras y números. Son 69 caracteres.
 - Se ve **una sola vez**, al crearla. Norata guarda su huella, no la clave.
 - Hay una por cuenta. **Crear otra deja sin efecto la anterior.**
-- Al quitarla, Moonbar deja de leer al instante y se borra el resumen guardado.
+- Al quitarla, Moonbar deja de leer y de mandar al instante, y se borran el resumen
+  y lo que siga en la bandeja.
 - Moonbar la guarda cifrada, como las demás, y nunca la escribe en un registro.
 
-## La petición
+## Leer
 
 ```
 POST https://wifffghnyrqfuwqlatci.supabase.co/rest/v1/rpc/moonbar_resumen
@@ -102,6 +110,12 @@ sincroniza, que es unos segundos después de cada cambio.
       "principal": false, "hechas": 4, "total": 4, "limite": null,
       "nota": "Hiciste todas sus etapas. ¿Qué sigue?", "etapas": []
     }
+  ],
+  "pendientes": [
+    {
+      "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c001", "tipo": "mision", "cuando": "2027-01-12T15:20:00+00:00",
+      "dia": "2027-01-12", "mision": "mk3a9x0002cd", "hecha": true
+    }
   ]
 }
 ```
@@ -113,6 +127,7 @@ sincroniza, que es unos segundos después de cada cambio.
 | `v` | Versión de este formato. Si algún día no es `1`, avisar y no dibujar a ciegas |
 | `zona` | La zona horaria de Norata. Con ella se decide qué día es hoy |
 | `hoy` | El día en que Norata armó el resumen. **No es siempre el día de hoy** |
+| `pendientes` | Lo que Moonbar mandó y la app todavía no aplica, en orden, con los campos que mandó. Vacío casi siempre |
 | `actualizado` | Cuándo llegó el resumen al servidor, en UTC. `null`: la clave existe y la app no ha subido nada todavía |
 
 ### `dias[].misiones[]`
@@ -142,8 +157,7 @@ enseñarla solo en el de hoy.
 **Las etapas todavía no tienen día.** Van en orden, no repartidas en la semana. Si
 más adelante lo tienen, llegará como un campo nuevo y lo de aquí no cambia.
 
-Los `id` no cambian aunque se cambie el nombre. Hay que guardarlos: con ellos se
-podrá palomear desde Moonbar cuando exista esa parte.
+Los `id` no cambian aunque se cambie el nombre. Con ellos se marca desde Moonbar.
 
 ## Qué día enseñar
 
@@ -161,14 +175,111 @@ const dia = datos.dias.find(d => d.fecha === hoy);
 - `hechas` de un proyecto y `etapas[].hecha` son del día en que se armó. Una etapa
   hecha se enseña palomeada solo si su fecha es la de hoy.
 
+## Mandar
+
+```
+POST https://wifffghnyrqfuwqlatci.supabase.co/rest/v1/rpc/moonbar_enviar
+```
+
+Con las mismas dos cabeceras. El cuerpo lleva la clave y una lista de 1 a 100
+marcas:
+
+```json
+{
+  "clave": "norm_AQUI_VA_LA_CLAVE",
+  "marcas": [
+    {
+      "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c001", "tipo": "mision",
+      "mision": "mk3a9x0002cd", "hecha": true, "dia": "2027-01-12", "cuando": "2027-01-12T09:20:00-06:00"
+    },
+    {
+      "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c002", "tipo": "etapa",
+      "proyecto": "mk3a9x0010gh", "etapa": "mk3a9x0012kl", "hecha": true, "dia": "2027-01-12", "cuando": "2027-01-12T11:05:00-06:00"
+    },
+    {
+      "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c003", "tipo": "tiempo",
+      "proyecto": "mk3a9x0010gh", "min": 35, "cuando": "2027-01-12T11:05:00-06:00"
+    },
+    {
+      "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c004", "tipo": "tiempo",
+      "nombre": "Cotización de letreros", "min": 50, "cuando": "2027-01-12T12:30:00-06:00"
+    }
+  ]
+}
+```
+
+| Campo | Qué es |
+| --- | --- |
+| `id` | Lo pone Moonbar, uno distinto por marca: de 8 a 64 letras, números, `-` o `_`. `crypto.randomUUID()` sirve. **Al reintentar va el mismo** |
+| `tipo` | `mision`, `etapa` o `tiempo` |
+| `cuando` | El momento en que pasó, con su zona: `Z` o `-06:00`. En un tiempo, cuando terminó. Hasta 60 días atrás |
+| `dia` | A qué día cuenta, en la `zona` de Norata. En `mision`, el `fecha` del día en que se tocó. Si falta, es el día de `cuando` |
+| `mision` | El `id` de la misión |
+| `proyecto`, `etapa` | Los `id` del proyecto y de su etapa. Una etapa necesita los dos |
+| `hecha` | `true` al marcar, `false` al desmarcar |
+| `min` | Minutos enteros, de 1 a 720 |
+| `nombre` | Solo en `tiempo`, y solo si no es de una misión ni de un proyecto: qué se estaba haciendo |
+
+**La respuesta (200):**
+
+```json
+{ "recibidas": 3, "rechazadas": [{ "id": "0b9d6f4e-1c55-4a0e-9f0a-2f6a51f0c003", "motivo": "min" }] }
+```
+
+`motivo` es el campo que venía mal, `fecha` si alguna no existe en el calendario,
+o `llena` si hay 2,000 marcas esperando. Una rechazada no detiene a las demás.
+
+### Cómo mandarlo sin perder nada
+
+1. Guardar la marca en el equipo con su `id` **antes** de mandarla.
+2. Mandarla en ese momento.
+3. Con un 200, quitarla de la lista: también las rechazadas, porque repetirlas no
+   las arregla. La excepción es `llena`, que se vuelve a intentar.
+4. Sin respuesta, o con otro error, dejarla y volver a mandarla en la siguiente
+   vuelta, tal cual. **Mandarla dos veces no la cuenta dos veces.**
+
+Una marca enviada ya no se corrige. Si se marcó por error, va otra con
+`hecha: false` y su propio `id`. Por eso el tiempo se manda al cerrar la sesión, no
+mientras corre.
+
+### Qué hace Norata con cada una
+
+- **`mision`**: cada `true` suma una vez, hasta las que pide el día. Para «Tomar
+  agua», un toque es un vaso. Si ya estaba cumplida, no cambia nada.
+- **`etapa`**: la deja hecha o sin hacer.
+- **`tiempo` con `proyecto`**: suma los minutos al proyecto y a la habilidad que
+  sube, como un tramo de enfoque.
+- **`tiempo` con `mision`**: apunta los minutos. No la da por cumplida: eso lo dice
+  una marca `mision`.
+- **`tiempo` sin ninguno**: queda en su registro de enfoque con ese `nombre`.
+- Desmarcar algo que se volvió a marcar después en Norata no lo quita.
+- Si la misión o la etapa ya no existe, no pasa nada y deja de estar pendiente.
+
+### Qué enseñar mientras tanto
+
+Entre que se manda y Norata se abre, `hechas` todavía no lo cuenta. Está en
+`pendientes`, así que lo que se enseña de una misión es:
+
+```js
+const suyas = datos.pendientes.filter(p => p.tipo === "mision" && p.mision === m.id && p.dia === dia.fecha);
+const hechas = Math.max(0, Math.min(m.veces, m.hechas + suyas.reduce((n, p) => n + (p.hecha ? 1 : -1), 0)));
+```
+
+Para una etapa manda la última de las suyas en `pendientes`. Cuando Norata las
+aplica, salen de ahí y entran en `hechas` a la vez: nunca se cuentan dos veces ni
+desaparecen un momento.
+
 ## Los errores
+
+Los mismos para leer y para mandar.
 
 | Estado | Cómo se reconoce | Qué pasó | Qué hacer |
 | --- | --- | --- | --- |
 | `401` | `message` es `"clave"` | La clave no existe, se quitó o se cambió por otra | Dejar de preguntar y pedir una nueva: «Crea otra clave en Norata, Ajustes, Conexiones» |
+| `400` | `message` es `"marcas"` | Al mandar: `marcas` no es una lista, trae más de 100 o pesa más de 100 KB | Partirla y mandarla en varias |
 | `401` | `message` es otra cosa | Falta la cabecera `apikey` o está mal copiada | Es un error de Moonbar, no de la clave de Eduardo |
 | `404` | — | El cuerpo lleva un campo de más o de menos, o falta poner `moonbar.sql` en Supabase | Revisar el cuerpo |
-| `429`, `5xx` | — | El servidor está ocupado | Dejar en pantalla lo último y volver a intentar en la siguiente vuelta |
+| `429`, `5xx` | — | El servidor está ocupado | Dejar en pantalla lo último, guardar lo que no se pudo mandar y volver a intentar en la siguiente vuelta |
 | Sin respuesta | `fetch` falla | No hay internet | Lo mismo |
 
 El primero llega así:
