@@ -67,8 +67,8 @@ tres arreglos.
 
 | `clase` | Qué es | En la app | En la web |
 | --- | --- | --- | --- |
-| `expansion` | Algo que no existía: un mundo, un módulo, una forma nueva de usar Norata | Ventana, con imagen y gráfico | Destacada: tarjeta grande con su imagen |
-| `mejora` | Algo que ya tenías, ahora mejor | Ventana, solo texto | Tarjeta normal |
+| `expansion` | Algo que no existía: un mundo, un módulo, una forma nueva de usar Norata | Ventana, con sus pasos | Destacada: tarjeta grande con su imagen |
+| `mejora` | Algo que ya tenías, ahora mejor | Ventana, con sus pasos si los tiene | Tarjeta normal |
 | `arreglo` | Algo que fallaba y ya no | **Sin ventana**: el aviso chico | Renglón compacto |
 
 Sin `clase`, una entrada cuenta como `mejora`. Un arreglo no abre ventana a
@@ -125,6 +125,37 @@ la Play Store (`"version": "1.0"`, `"hito": "1.0"`). Eduardo pidió para ellos
   Novedades, «Probar el anuncio de la beta» y «de la 1.0». No apunta nada.
 - **La etiqueta «Alpha» del número de versión cambia sola**: `0.8` y siguientes
   dicen «Beta», y en la `1.0` desaparece (`pintarVersion`, `js/11-arranque.js`).
+
+## Los pasos: lo que se ve en la app (0.7.229)
+
+Eduardo eligió esta forma sobre un boceto: la ventana enseña cada cambio en su
+paso, con su captura al lado. **Solo los lee la app**; el sitio sigue con
+`puntos` e `imagenes`, así que una ficha que vaya al sitio lleva los dos.
+
+```json
+"corto": "Una o dos líneas, si el resumen es largo.",
+"portada": { "clip": "novedades/img/0.7.223-menu", "quieto": true, "en": { "clip": "…-menu-en" } },
+"pasos": [
+  { "icono": "bulb", "titulo": "La luz va contigo", "texto": "Una o dos frases.",
+    "clip": "novedades/img/0.7.223-luz",
+    "en": { "titulo": "…", "texto": "…", "clip": "novedades/img/0.7.223-luz-en" } }
+]
+```
+
+- **De dos a cuatro pasos.** El título dice qué cambió en menos de cinco
+  palabras y el texto, qué ganas. `icono` es uno de `ICONS`.
+- **Lo que se ve es UNA de tres cosas**: `clip`, `src` (una imagen suelta) o
+  `grafico` (cuál de los de la ficha, contando desde 1).
+- **Un `clip` son cuatro archivos**: `…-noche.webp` y `…-dia.webp`, y los
+  mismos con `-fijo` para quien pidió menos movimiento. Con `"quieto": true`
+  no se mueve y bastan los dos primeros. En inglés, otros cuatro.
+- 4:3, menos de 150 KB cada uno, de tres a seis segundos y en bucle. Salen de
+  la app de verdad, cuadro a cuadro: solo se mueve lo que se explica, que es
+  también lo que los deja ligeros.
+- `foco`: qué altura de la captura se ve cuando no cabe entera («30%»).
+- `portada` es la miniatura de Ajustes → Novedades; sin ella, la `imagen`.
+- **Sin `pasos`** la app los saca de los `puntos`, cada uno con las imágenes
+  de su `tras`. Sin una sola imagen, la ventana se encoge y enseña un dibujo.
 
 ## La imagen y el gráfico (opcionales)
 
@@ -292,8 +323,7 @@ raya. Tres consecuencias:
   siendo lo único que la saca: en la app y en el sitio.
 - **La app anuncia lo mismo** (0.7.180): la lista de Ajustes → Novedades y la
   ventana que sale al abrir siguen esta misma regla (`novedadDestacada`, que
-  tiene que decir lo mismo que `va_al_sitio`), y enseñan las imágenes y los
-  gráficos con su punto de pie, como la tarjeta del sitio.
+  tiene que decir lo mismo que `va_al_sitio`).
 - **Y solo lo destacado** (Eduardo, 2 oct 2026): Framer admite 1000 filas por
   colección y la app llevaba más de cien versiones en seis semanas. Al sitio
   van las **expansiones y las nuevas etapas**; una mejora o un arreglo se

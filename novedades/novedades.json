@@ -679,6 +679,29 @@
       }
     },
     {
+      "id": "novedades-recorrido",
+      "version": "0.7.229",
+      "fecha": "2026-12-30",
+      "estado": "borrador",
+      "clase": "mejora",
+      "toca": [
+        "Ajustes"
+      ],
+      "titulo": "Las novedades ahora se ven",
+      "resumen": "Cada cambio te enseña cómo funciona, paso a paso, con la app en movimiento al lado.",
+      "puntos": [
+        "En Ajustes → Novedades están todas por mes. Toca una y la recorres completa."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "What's new, now in motion",
+        "resumen": "Each change shows you how it works, step by step, with the app moving right beside it.",
+        "puntos": [
+          "In Settings → What's new they're all there by month. Tap one to go through it."
+        ]
+      }
+    },
+    {
       "id": "conector-claude",
       "version": "0.7.228",
       "fecha": "2026-12-30",
@@ -795,7 +818,52 @@
           "The create button drops out of the capsule only where there's something to create.",
           "Fold it, hover over an icon and it tells you how that's going: the next stage, what you practiced today or the time left on your Pomodoro."
         ]
-      }
+      },
+      "portada": {
+        "clip": "novedades/img/0.7.223-menu",
+        "quieto": true,
+        "en": {
+          "clip": "novedades/img/0.7.223-menu-en"
+        }
+      },
+      "pasos": [
+        {
+          "icono": "bulb",
+          "titulo": "La luz va contigo",
+          "texto": "Abre un módulo y la luz llega hasta él desde el anterior. Así ubicas de un vistazo dónde estás.",
+          "clip": "novedades/img/0.7.223-luz",
+          "foco": "14%",
+          "en": {
+            "titulo": "The light follows you",
+            "texto": "Open a section and the light travels there from the last one, so you can tell at a glance where you are.",
+            "clip": "novedades/img/0.7.223-luz-en"
+          }
+        },
+        {
+          "icono": "mas",
+          "titulo": "Crear aparece donde toca",
+          "texto": "El botón baja de la cápsula en Misiones, Habilidades y Ramas. Donde no hay nada que crear, se guarda.",
+          "clip": "novedades/img/0.7.223-crear",
+          "foco": "88%",
+          "en": {
+            "titulo": "Create shows up where it belongs",
+            "texto": "The button drops out of the capsule in Missions, Skills and Branches. Where there's nothing to create, it tucks away.",
+            "clip": "novedades/img/0.7.223-crear-en"
+          }
+        },
+        {
+          "icono": "compass",
+          "titulo": "Plegado también te cuenta",
+          "texto": "Si lo pliegas quedan los iconos. Pasa el ratón por uno y te dice cómo va: la etapa que sigue, lo que practicaste hoy o lo que queda del Pomodoro.",
+          "clip": "novedades/img/0.7.223-globo",
+          "foco": "56%",
+          "en": {
+            "titulo": "Folded, it still keeps you posted",
+            "texto": "Fold it and only the icons stay. Hover over one and it tells you how that's going: the next stage, what you practiced today or the time left on your Pomodoro.",
+            "clip": "novedades/img/0.7.223-globo-en"
+          }
+        }
+      ]
     },
     {
       "id": "parche-proyectos",
@@ -1948,7 +2016,8 @@
         "puntos": [
           "Your path there: Signal, Link, Protocol, Core and Legend.",
           "Voltage, the fifth palette, is earned with the third rank."
-        ]
+        ],
+        "corto": "A new world for Norata: cards drop their frame and become visor panels."
       },
       "imagenes": [
         {
@@ -1960,6 +2029,51 @@
             "pie": "The Summary with the world on, by day and by night."
           },
           "pie": "El Resumen con el mundo puesto, de día y de noche."
+        }
+      ],
+      "corto": "Un mundo nuevo para Norata: las tarjetas dejan el marco y se vuelven paneles con visor.",
+      "pasos": [
+        {
+          "icono": "bolt",
+          "titulo": "Tu racha se vuelve circuito",
+          "texto": "Cada semana que cumples enciende un tramo más.",
+          "src": "novedades/img/0.7.148-cyberpunk.jpg",
+          "foco": "12%",
+          "en": {
+            "titulo": "Your streak becomes a circuit",
+            "texto": "Every week you complete lights up one more stretch."
+          }
+        },
+        {
+          "icono": "sol",
+          "titulo": "También de día",
+          "texto": "Sus paletas tienen cara clara, para que lo uses a la hora que sea.",
+          "src": "novedades/img/0.7.148-cyberpunk-dia-y-noche-v2.jpg",
+          "en": {
+            "titulo": "Daytime too",
+            "texto": "Its palettes have a light side, so you can use it at any hour.",
+            "src": "novedades/img/0.7.148-cyberpunk-dia-y-noche-en.jpg"
+          }
+        },
+        {
+          "icono": "brush",
+          "titulo": "Cinco paletas, una por ganar",
+          "texto": "Cuatro llegan con el mundo. Voltaje te espera en el nivel 18.",
+          "grafico": 2,
+          "en": {
+            "titulo": "Five palettes, one to earn",
+            "texto": "Four come with the world. Voltage is waiting for you at level 18."
+          }
+        },
+        {
+          "icono": "crown",
+          "titulo": "Un camino con nombres propios",
+          "texto": "Empiezas como Señal y, si sigues, llegas a Leyenda.",
+          "grafico": 1,
+          "en": {
+            "titulo": "A path with its own names",
+            "texto": "You start as Signal and, if you keep going, you reach Legend."
+          }
         }
       ]
     },

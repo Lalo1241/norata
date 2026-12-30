@@ -8658,115 +8658,150 @@
   .aviso-version .avv-no svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
   @media (prefers-reduced-motion: reduce) { .aviso-version.show { animation: none; } }
 
-  /* ---------- Las novedades (0.7.149) ----------
-     La misma pieza en la ventana y en Ajustes → Novedades: número y fecha,
-     título, resumen, los puntos y, plegados, los retoques. */
-  .nov-ent { text-align: left; }
-  .nov-lista { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-  .nov-lista .nov-ent {
-    background: var(--sup-tarjeta);
-    border: var(--borde-tarjeta) solid var(--line);
-    border-image: var(--marco-tarjeta);
-    border-radius: var(--r-caja);
-    padding: 13px 14px;
-  }
-  .nov-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  /* El número de versión es un DATO, y va neutro (0.7.157). Iba en el acento
-     del mundo, relleno: en Averno eso era un número rojo sobre rojo, que ni se
-     leía ni decía lo que es —el rojo es «falló», y una versión no falla—. Lo
-     paró Eduardo: «no puedes usar rojo en un número de versión… esto igual se
-     aplica para cualquier mundo». La tinta del mundo sobre un velo de ella
-     misma se lee en todos, porque es el par que cada mundo ya afinó para leer. */
-  .nov-ver {
-    font-family: var(--tipo-cifra); font-size: 10.5px; font-weight: 800;
-    color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent);
-    border: var(--borde-fino) solid color-mix(in srgb, var(--text) 22%, transparent);
-    border-radius: var(--r-pastilla); padding: 2px 8px;
-  }
-  .nov-fecha { font-size: 11.5px; color: var(--muted); }
+  /* ---------- Las novedades (0.7.149; la ventana y la lista, 0.7.229) ----------
+     El recorrido: cada cambio es un nodo y al lado se ve. Radios, fondos y
+     tonos salen de las variables, para que cada mundo lo vista; lo que habla
+     Norata —la clase, los nodos, el dibujo— va en `--casa-menta`, que ningún
+     mundo cambia (Eduardo, 0.7.187: en Averno salía en rojo sangre). */
+  html:not(.claro) .solo-dia, html.claro .solo-noche { display: none; }
+  .modal-card.nv-card { padding: 0; overflow: hidden; max-height: calc(100dvh - 20px); display: flex; }
+  .nv-card > .modal-ic, .nv-card > .modal-titulo, .nv-card > .modal-actions { display: none !important; }
+  .nv-card > #modal-msg { margin: 0; flex: 1; min-width: 0; display: flex; }
+  .nv { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; text-align: left; color: var(--text); white-space: normal; }
+  .nv p, .nv h2 { margin: 0; text-align: left; }
+  .nv img { display: block; max-width: 100%; }
+  .nv-tx, .nv-graf { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .nv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 500 13px/1.4 var(--sans); color: var(--muted); }
+  .nv-meta b { color: var(--casa-menta); font-weight: 700; }
+  /* «Nueva etapa» va en morado, y lo pidió Eduardo: el lila de la CASA. */
+  .nv-meta b.c-hito, .nv-ft i.c-hito { color: var(--casa-lila); }
   .nov-borrador {
-    font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--estado-curso-tinta); background: var(--estado-curso-soft);
-    border-radius: var(--r-pastilla); padding: 2px 7px;
-  }
-  .nov-tit { margin: 9px 0 0; font-family: var(--tipo-titulo); font-size: 16px; font-weight: 700; line-height: 1.3; }
-  .nov-res { margin: 5px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; text-align: left; }
-  .nov-res + .nov-res { margin-top: 8px; }
-  .nov-puntos { margin: 9px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
-  .nov-puntos li + li { margin-top: 4px; }
-  .nov-puntos li::marker { color: var(--mint); }
-  .nov-ret { margin-top: 10px; font-size: 12px; color: var(--muted); }
-  .nov-ret summary { cursor: pointer; font-weight: 700; color: var(--text); }
-  .nov-ret ul { margin: 7px 0 0; padding-left: 18px; line-height: 1.5; }
-  .nov-ret li + li { margin-top: 3px; }
-  .nov-ret b { font-family: var(--tipo-cifra); font-size: 10.5px; color: var(--faint); margin-right: 3px; }
-  /* La clase (0.7.151): cuánto pesa la novedad. Son tonos de CATEGORÍA, no de
-     estado —ninguna es «hecho» ni «falla»—: la expansión con el acento, que es
-     lo más vistoso que tiene cada mundo; la mejora en celeste; el arreglo
-     apagado, porque no tiene que llamar la atención. */
-  .nov-clase {
-    font-size: 9px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+    font-size: 11px; font-weight: 700; color: var(--estado-curso-tinta); background: var(--estado-curso-soft);
     border-radius: var(--r-pastilla); padding: 2px 8px;
   }
-  /* La expansión va en el verde de la casa y no en el acento (0.7.157): en
-     Averno y Catedral el acento es rojo, y «EXPANSIÓN» en rojo se lee como un
-     aviso. Lo nuevo que crece es verde en cualquier mundo. */
-  .nov-clase.c-expansion { color: var(--casa-menta); background: var(--casa-menta-soft); }
-  .nov-clase.c-mejora { color: var(--celeste); background: var(--celeste-soft); }
-  .nov-clase.c-arreglo { color: var(--muted); background: var(--sup-panel); }
-  /* «Nueva etapa» (la clase `hito`) va en morado, y lo pidió Eduardo. Sale
-     del lila de la CASA y no de `--lila`, que los mundos recolorean: la
-     etiqueta tiene que ser la misma en cualquier mundo, como la expansión. */
-  .nov-clase.c-hito { color: var(--casa-lila); background: var(--casa-lila-soft); }
-  /* La expansión pesa más también en la lista: su tarjeta lleva el filo del
-     acento y el título más grande. */
-  /* La destacada: su marco y, montada sobre él cerca de la esquina de arriba
-     a la izquierda, una etiqueta que lo dice (0.7.187). Eduardo: «ya las
-     destacas con un marco, pero agrega un tag en el marco… algo que haga
-     mención de ser relevante». El marco solo, sin palabra, se leía como una
-     tarjeta más. Los dos van en el verde de Norata y no en el acento del
-     mundo, como el letrero de la ventana: quien destaca es Norata. Y la
-     etiqueta va en `--sans`, que en Arcade y Averno la letra del mundo a este
-     tamaño no se lee. `border-image: none`, o el marco forjado de un mundo
-     taparía el color del borde. */
-  .nov-sello { display: none; }
-  .nov-lista .nov-expansion { position: relative; border-color: var(--casa-menta); border-image: none; margin-top: 8px; }
-  .nov-lista .nov-expansion .nov-sello {
-    display: inline-flex; align-items: center; gap: 5px;
-    position: absolute; top: 0; left: 14px; transform: translateY(-55%);
-    font-family: var(--sans); font-size: 11px; font-weight: 700; line-height: 1;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 5px 10px 5px 8px; border-radius: var(--r-pastilla);
-    background: var(--casa-menta-macizo); color: var(--sobre-casa);
+  /* Con `#modal`: un mundo le pone su medida a todo `h2`, y aquí el título es
+     lo primero que se lee. */
+  #modal .nv .nv-tit { font-family: var(--tipo-titulo); font-size: 26px; line-height: 1.14; letter-spacing: -.02em; font-weight: 700; margin: 8px 0 10px; text-wrap: balance; }
+  html[data-apariencia="averno"] #modal .nv .nv-tit { font-size: 24px; letter-spacing: 0; }
+  .nv p.nv-res { font-size: 15.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .nv p.nv-res + .nv-res { margin-top: 10px; }
+  .nv-x { position: absolute; z-index: 3; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-redondo); background: var(--card); color: var(--text); cursor: pointer; }
+  .nv-pie { display: flex; align-items: center; gap: 14px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .nv-pie .btn { min-width: 148px; min-height: 48px; margin: 0 0 0 auto; }
+  .nv-todas { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 600 15px var(--sans); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
+  .nv-todas:hover { color: var(--text); }
+  .nv :focus-visible, .nv-fila:focus-visible { outline: 2.5px solid var(--casa-menta); outline-offset: 2px; }
+  .nv p.nv-mas { margin: 14px 0 8px; font-size: 13.5px; color: var(--muted); }
+  .nov-ret { margin: 14px 0 8px; font-size: 13.5px; color: var(--muted); }
+  .nov-ret summary { cursor: pointer; font-weight: 700; color: var(--text); padding: 6px 0; }
+  .nov-ret ul { margin: 5px 0 0; padding-left: 18px; line-height: 1.5; }
+  .nov-ret li + li { margin-top: 3px; }
+  .nov-ret b { font-family: var(--tipo-cifra); font-size: 11.5px; margin-right: 3px; }
+
+  /* El escenario: el suelo liso de Ramas y sus puntos, con la captura encima. */
+  .nv-escena, .nv-hex, .nv-fila .nv-dib { background: var(--lienzo-trama), var(--sup-hondo); }
+  html.claro :is(.nv-escena, .nv-hex, .nv-fila .nv-dib) { background-color: var(--lienzo-suelo, var(--sup-hondo)); }
+  .nv-escena { position: relative; overflow: hidden; }
+  .nv-foto { border: 1px solid var(--line); border-radius: var(--r-caja); overflow: hidden; background: var(--sup-hondo); }
+  .nv-foto img { width: 100%; }
+  .nv-dib { display: grid; place-items: center; width: 100%; height: 100%; }
+  .nv-dib > * { grid-area: 1 / 1; }
+  .nv-dib > svg { width: 100%; height: 100%; padding: 14px 0; box-sizing: border-box; }
+  .nv-dib .h path { fill: none; stroke: var(--lienzo-hilo); stroke-width: 2; }
+  .nv-dib .n > * { fill: var(--card); stroke: var(--lienzo-hilo); stroke-width: 2; }
+  .nv-dib .g { fill: var(--casa-menta-macizo); }
+  .nv-dib .ic { color: var(--sobre-casa); display: grid; }
+
+  .nv-a .nv-escena { height: clamp(150px, 34dvh, 290px); flex: none; }
+  .nv-cuadro { position: absolute; inset: 0; display: grid; align-items: center; padding: 18px 0 18px 18px; opacity: 0; visibility: hidden; transform: translateX(26px); transition: opacity .28s ease-out, transform .42s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
+  .nv-cuadro.fue { transform: translateX(-26px); }
+  .nv-cuadro.va { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nv-cuadro .nv-foto { border-right: 0; border-radius: var(--r-grande) 0 0 var(--r-grande); height: 100%; }
+  .nv-cuadro .nv-foto img { height: 100%; object-fit: cover; object-position: left var(--foco, 50%); }
+  .nv-cuadro .nv-graf { padding-right: 18px; align-self: safe center; max-height: 100%; overflow-y: auto; display: grid; gap: 10px; }
+  .nv-a .nv-tx { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 4px; }
+  .nv-rama { list-style: none; margin: 16px 0 0; padding: 0; }
+  .nv-rama li { position: relative; }
+  .nv-rama li::before { content: ""; position: absolute; left: 17px; top: 40px; bottom: -4px; width: 2px; background: var(--lienzo-hilo); }
+  .nv-rama li:last-child::before { display: none; }
+  .nv-rama li.fue::before { background: var(--casa-menta); }
+  .nv-rama button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 600 16px/1.3 var(--sans); text-align: left; cursor: pointer; }
+  .nv-rama button:hover { color: var(--text); }
+  .nv-rama i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-redondo); border: 2px solid var(--lienzo-hilo); background: var(--card); color: var(--muted); font-style: normal; }
+  .nv-rama i .ic, .nv-hex .ic { display: grid; }
+  .nv-rama .fue i { border-color: var(--casa-menta); color: var(--casa-menta); }
+  .nv-rama .va i { border-color: var(--casa-menta-macizo); background: var(--casa-menta-macizo); color: var(--sobre-casa); }
+  .nv-rama .va button { color: var(--text); font-weight: 700; }
+  /* La explicación se abre midiendo filas y no con una altura escrita: cada
+     una mide lo suyo, en español y en inglés. */
+  .nv-det { display: grid; grid-template-rows: 0fr; padding-left: 49px; transition: grid-template-rows .3s cubic-bezier(.2, .8, .2, 1); }
+  .nv-det p { overflow: hidden; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .nv-rama .va .nv-det { grid-template-rows: 1fr; }
+  .nv-rama .va .nv-det p { padding-bottom: 10px; }
+  /* Una ficha de antes no tiene títulos: su nodo lleva la frase entera. */
+  .nv-rama li:not(:has(.nv-det)) button { padding: 6px 0; align-items: flex-start; font-size: 15px; line-height: 1.45; font-weight: 500; }
+  .nv-rama li:not(:has(.nv-det)) button > span { padding-top: 7px; }
+
+  .nv-sola .nv-escena { height: 168px; flex: none; }
+  .nv-sola .nv-tx { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 6px; }
+  .nv-hilo { list-style: none; margin: 18px 0 0; padding: 0; }
+  .nv-hilo li { position: relative; padding: 0 0 14px 28px; }
+  .nv-hilo li::before { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: var(--r-redondo); border: 2.5px solid var(--casa-menta); }
+  .nv-hilo li:not(:last-child)::after { content: ""; position: absolute; left: 7.5px; top: 24px; bottom: -1px; width: 2px; background: var(--lienzo-hilo); }
+  .nv-hilo p { font-size: 15.5px; line-height: 1.5; color: var(--text); }
+
+  @media (min-width: 760px) {
+    .modal-card.nv-card { border-bottom: var(--borde-tarjeta) solid var(--line); border-radius: calc(24px * var(--r-factor)); max-height: calc(100dvh - 48px); max-width: 1000px; }
+    .modal-card.nv-card:has(.nv-sola) { max-width: 520px; }
+    .nv-pie { padding: 16px 28px 24px; }
+    .nv-sola .nv-tx { padding: 24px 28px 6px; }
+    .nv-a { display: grid; grid-template: minmax(0, 1fr) auto / minmax(340px, 400px) minmax(0, 1fr); height: min(612px, calc(100dvh - 50px)); }
+    .nv-a .nv-tx { grid-area: 1 / 1; padding: 30px 28px 4px; }
+    .nv-a .nv-escena { grid-area: 1 / 2 / 3 / 3; height: auto; }
+    #modal .nv-a .nv-tit { font-size: 30px; }
+    .nv-rama { margin-top: 20px; }
+    .nv-cuadro { padding: 64px 0 64px 40px; }
+    .nv-cuadro .nv-foto, .nv-cuadro .nv-foto img { height: auto; }
+    /* El hueco se aparta antes de que baje la captura: sin él era una raya. */
+    .nv-cuadro .nv-foto img { aspect-ratio: auto 4 / 3; }
+    .nv-cuadro .nv-graf { padding-right: 40px; zoom: 1.25; }
+    /* Dos gráficos en un paso: a su tamaño, y con el alto que hay de verdad. */
+    .nv-cuadro:has(.nov-graf + .nov-graf) { padding: 64px 0 20px 40px; }
+    .nv-cuadro .nv-graf:has(.nov-graf + .nov-graf) { zoom: 1; }
   }
-  .nov-sello svg { width: 12px; height: 12px; }
-  .nov-expansion .nov-tit { font-size: 18px; }
-  .nov-lista .nov-arreglo .nov-tit { font-size: 14.5px; }
-  .nov-img { margin: 0 0 12px; border-radius: var(--r-chico); overflow: hidden; background: var(--sup-hondo); }
-  .nov-img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  /* Un tramo: sus imágenes y sus gráficos arriba, y el punto que los explica
-     debajo, de pie (0.7.180, las reglas del changelog del sitio). Todas las
-     imágenes de una ficha miden lo mismo. */
-  .nov-tramo { display: grid; gap: 8px; margin-top: 14px; }
-  .nov-tramo .nov-graf { margin-top: 0; }
-  .nov-tramo + .nov-puntos, .nov-tramo + .nov-tramo { margin-top: 14px; }
-  /* De dos en dos como mucho, y de una cuando no caben (0.7.191). Con un
-     número impar la última ocupa la fila entera en vez de dejar un hueco; lo
-     que pide Eduardo es que sean pares, y de eso avisa el exportador. */
-  .nov-medios { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(210px, 34%), 1fr)); gap: 14px 10px; margin-top: 14px; }
-  .nov-medios.impar > .nov-pieza:last-child { grid-column: 1 / -1; }
-  .nov-medios + .nov-graf, .nov-medios + .nov-puntos { margin-top: 14px; }
-  .nov-puntos + .nov-medios { margin-top: 12px; }
-  /* El gráfico como pieza de la rejilla: sus bloques, uno debajo de otro,
-     llenan la celda. */
-  .nov-lamina { display: grid; gap: 8px; align-content: start; }
-  .nov-lamina .nov-graf { margin-top: 0; }
-  .nov-fig { margin: 0; aspect-ratio: 16 / 9; border-radius: var(--r-mini); overflow: hidden; background: var(--sup-hondo); }
-  .nov-fig img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  /* La imagen con su pie debajo, centrado (0.7.185). */
-  .nov-pieza { display: grid; gap: 6px; min-width: 0; align-content: start; }
-  .nov-leyenda { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
-  .nov-puntos.nov-pie { margin-top: 0; }
+  @media (max-width: 759px) {
+    .nv-tx, .nv-graf { scrollbar-width: none; }
+    .nv-a .nov-col-fila { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+    .nv-a .nov-col { gap: 8px; }
+    .nv-a .nov-col-muestras { width: 44px; }
+    .nv-a .nv-graf .nov-graf { padding: 12px 14px; }
+    .nv-cuadro:has(.nv-graf) { padding: 12px 0 12px 16px; }
+    .nv-cuadro .nv-graf { padding-right: 16px; }
+    .nv-a .nov-graf-tit { padding-right: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nv-cuadro, .nv-det { transition: none; } .nv-cuadro, .nv-cuadro.fue { transform: none; } }
+
+  /* La lista de Ajustes: renglones por mes con su miniatura, y la más nueva
+     en grande. */
+  .nv-mes { margin: 26px 0 6px; font: 700 13px/1.4 var(--sans); color: var(--muted); }
+  .nv-fila { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; border: 0; border-radius: var(--r-caja); background: none; color: var(--text); text-align: left; font-family: var(--sans); cursor: pointer; }
+  .nv-fila:hover { background: var(--sup-tarjeta2); }
+  .nv-fila .nv-foto, .nv-hex { flex: none; width: 76px; height: 57px; border-radius: var(--r-chico); }
+  .nv-fila .nv-foto img { width: 100%; height: 100%; object-fit: cover; object-position: left var(--foco, 50%); }
+  .nv-hex { display: grid; place-items: center; border: 1px solid var(--line); color: var(--casa-menta); }
+  .nv-ft { min-width: 0; display: grid; gap: 2px; }
+  .nv-ft b { font-size: 16px; line-height: 1.3; font-weight: 650; text-wrap: pretty; }
+  .nv-ft small { font-size: 13px; color: var(--muted); }
+  .nv-ft i { font-style: normal; }
+  .nv-ft i.c-expansion { color: var(--casa-menta); font-weight: 700; }
+  .nv-ft em { font-style: normal; font-size: 15px; line-height: 1.5; color: var(--muted); white-space: pre-line; }
+  .nv-fila.grande { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; background: var(--sup-tarjeta2); border: 1px solid var(--line); border-radius: var(--r-grande); }
+  .nv-fila.grande .nv-foto { width: 100%; height: auto; aspect-ratio: 16 / 8; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .nv-fila.grande .nv-foto:not(.de-src) img { width: 165%; max-width: none; height: auto; }
+  .nv-fila.grande .nv-dib { height: 168px; border-bottom: 1px solid var(--line); }
+  .nv-fila.grande .nv-ft { padding: 16px 18px 18px; gap: 6px; }
+  .nv-fila.grande b { font: 700 22px/1.2 var(--tipo-titulo); letter-spacing: -.015em; }
+
   /* ---- Los gráficos de una novedad (rehechos en 0.7.153 y en 0.7.175) ----
      Cada dato en su tono (`--t`, uno de los ocho de la app) con su icono, y
      escrito con la mezcla de `tinta()` para que de día llegue a 4,5.
@@ -8830,30 +8865,11 @@
   .nov-col-nota { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); line-height: 1.3; }
   .nov-col-nota.gana { color: var(--estado-curso-tinta); }
   .nov-col-nota svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  /* Una novedad se lee a la izquierda, también dentro de la ventana. La regla
-     que centraba es `.modal-card p` —todo párrafo de cualquier cuadro—, que
-     le gana a `.nov-res` por especificidad: el resumen salía centrado entre el
-     título y los puntos, que iban a la izquierda (0.7.149, visto en sus
-     capturas). Se apunta a los párrafos de DENTRO de una novedad, y «Hay una
-     novedad más…», que va fuera, sigue centrado como el resto del cuadro. */
-  .modal-card .nov-ent, .modal-card .nov-ent p { text-align: left; }
-  .nov-ventana { max-height: min(58vh, 520px); overflow-y: auto; }
-  /* El letrero de la ventana —la estrella y «Novedades de Norata»— va en el
-     verde de Norata en TODOS los temas (Eduardo, 0.7.187): quien habla ahí es
-     Norata, no el mundo, y en Averno salía en rojo sangre. `--casa-menta` es
-     el tono que ningún mundo cambia. Debajo del bloque `.menta` del modal y
-     no junto a él: con la misma fuerza gana la regla que va después. */
-  .modal-card.novedades .modal-titulo { color: var(--casa-menta); }
-  .modal-card.novedades .modal-ic { background: var(--casa-menta-soft); color: var(--casa-menta); }
-  /* En la computadora, el doble de ancha (0.7.187): con los 460 px de todo
-     cuadro, una ficha con banner e imágenes se leía por una rendija con
-     medidas de teléfono. */
-  @media (min-width: 900px) {
-    .modal-card.novedades { max-width: 920px; }
-    .modal-card.novedades .nov-ventana { max-height: min(64vh, 680px); }
-  }
-  .nov-mas { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-  .nov-todas { margin-top: 12px; }
+  /* Dentro del recorrido, un gráfico va en su propia tarjeta y con letra que se
+     lea: en Ajustes iba metido en una ficha y podía ser más chico. */
+  .nv-graf .nov-graf { margin: 0; background: var(--sup-tarjeta); border: 1px solid var(--line); padding: 16px; }
+  .nv-graf .nov-graf-tit { font-size: 12px; letter-spacing: .04em; }
+  .nv-graf .nov-col-nota, .nv-graf .nov-det { font-size: 12.5px; }
   .nov-vacio { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
   .nov-prueba {
     display: flex; flex-direction: column; gap: 4px;

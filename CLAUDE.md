@@ -340,6 +340,9 @@ y la lee también el changelog del sitio.
   por lo que le cambia a quien usa la app y no por el número. Un arreglo no
   abre ventana. Las grandes pueden llevar `imagen` (en `novedades/img/`, que
   nunca se sobrescribe) y `grafico` (datos, no dibujo).
+- **La ventana es un recorrido (0.7.229)**: cada cambio es un nodo con su
+  captura al lado, y Ajustes → Novedades es una lista por mes que abre esa
+  misma ventana. Los pasos van en `pasos`; sin ellos salen de los `puntos`.
 - **La beta y la 1.0 tienen su propio anuncio (0.7.152, rehecho en 0.7.153)**:
   la clase `hito` abre una escena a pantalla completa en vez de la ventana
   (`abrirHito`), una vez por persona, con el estilo del mundo puesto pero el

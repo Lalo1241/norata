@@ -324,118 +324,164 @@ function novedadImgSrc(src) {
   return nativa && src && !/^[a-z]+:/i.test(src) ? NOVEDADES_IMG_RED + src.replace(/^\.?\//, "") : src;
 }
 
-/* ---- El cuerpo con sus imágenes, como en el sitio (0.7.180) ----
-   Las mismas reglas que la tarjeta del changelog (`cuerpo()` en
-   herramientas/novedades-framer.py): cada imagen y cada bloque de gráfico
-   acompañan a un punto (`tras`: 1 es el primero; sin él, el último; 0, antes
-   de todos), van ARRIBA y el punto debajo, de pie. La `imagen` no se repite
-   aquí: ya sale arriba de la ficha. */
-function novedadCuerpoHTML(e, puntos) {
-  const medios = {};
-  const poner = (donde, html) => {
-    let n = Number(donde);
-    if (donde == null || !Number.isFinite(n)) n = puntos.length;
-    n = Math.max(0, Math.min(puntos.length, Math.round(n)));
-    (medios[n] = medios[n] || { figs: [], grafs: [] });
-    return medios[n];
-  };
-  (Array.isArray(e.imagenes) ? e.imagenes : []).forEach((i) => {
-    /* `src` y `pie` por idioma (0.7.185): las imágenes de claro contra oscuro
-       llevan sus cápsulas rotuladas, y en inglés tienen que decir «Light
-       mode». El pie va debajo y centrado, y dice qué se VE: Eduardo pidió uno
-       en cada imagen, «alusivo al contenido de la imagen para entenderlo
-       mejor». */
-    if (!i || !i.src) return;
-    const pie = novedadCampo(i, "pie");
-    const fig = `<figure class="nov-fig"><img src="${escapeAttr(novedadImgSrc(novedadCampo(i, "src")))}" alt="${escapeAttr(novedadCampo(i, "alt") || "")}" loading="lazy" onerror="this.closest('.nov-pieza').remove()"></figure>`;
-    poner(i.tras).figs.push(`<div class="nov-pieza">${fig}${pie ? `<p class="nov-leyenda">${escapeHtml(pie)}</p>` : ""}</div>`);
-  });
-  (Array.isArray(e.grafico) ? e.grafico : e.grafico ? [e.grafico] : []).forEach((b) => {
-    const html = novedadBloqueHTML(b);
-    if (html) { const m = poner(b.tras); m.grafs.push(html); m.pie = m.pie || novedadCampo(b, "pie") || ""; }
-  });
-  /* Todas las imágenes en UNA rejilla, de dos en dos, y sin el punto que
-     acompañaban (0.7.191). Eduardo, al ver el pie y debajo el punto con
-     bolita: «dan información repetida… el texto con bolita se tendría que
-     ir», y «en PC tienen que salir sí o sí de 2 en dos». Antes cada punto
-     abría su tramo y sus imágenes salían de una en una. El `tras` sigue
-     dando el orden, y un punto con imagen o con gráfico ya no se escribe.
+/* ---- El recorrido (0.7.229) ----
+   Eduardo, con la ventana de siempre delante: «son feos, se explican muy poco
+   y no tienen un diseño atractivo o moderno». Contaba la novedad en vez de
+   enseñarla: tres renglones a todo lo ancho. De las tres rutas del boceto
+   eligió ésta: **cada cambio es un nodo, como en Ramas, y al lado se ve**.
 
-     El gráfico es una pieza MÁS de la rejilla (0.7.191.1): los bloques que
-     comparten punto van juntos en una celda, con su pie, igual que en el
-     sitio van en una lámina. La referencia de Eduardo es la tarjeta de
-     Cyberpunk del sitio —la captura a un lado y el gráfico al otro—, y aquí
-     el gráfico quedaba fuera de la rejilla, con la captura sola a todo lo
-     ancho. La portada no cuenta para el par. */
-  const orden = Object.keys(medios).map(Number).sort((a, b) => a - b);
-  const piezas = orden.flatMap((n) => {
-    const m = medios[n];
-    const graf = m.grafs.length
-      ? [`<div class="nov-pieza nov-pieza-graf"><div class="nov-lamina">${m.grafs.join("")}</div>${m.pie ? `<p class="nov-leyenda">${escapeHtml(m.pie)}</p>` : ""}</div>`]
-      : [];
-    return m.figs.concat(graf);
-  });
-  /* Los puntos sin imagen de ANTES de la primera se quedan encima de la
-     rejilla, y los de después, debajo: como en la tarjeta de Cyberpunk. */
-  const primera = orden.find((n) => n > 0) || 0;
-  const lista = (ps) => ps.length ? `<ul class="nov-puntos">${ps.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>` : "";
-  let html = lista(puntos.filter((p, i) => !medios[i + 1] && i + 1 < primera));
-  html += piezas.length ? `<div class="nov-medios${piezas.length % 2 ? " impar" : ""}">${piezas.join("")}</div>` : "";
-  html += lista(puntos.filter((p, i) => !medios[i + 1] && i + 1 >= primera));
-  return html;
+   Lo escrito para esto va en `pasos` (ver novedades/LEEME.md). Una ficha de
+   antes no los tiene y salen de sus `puntos`: cada uno con la imagen y los
+   gráficos que ya le tocaban por su `tras`, y si le toca más de una cosa, la
+   segunda es otro paso, contado por su pie. */
+function novedadPasos(e) {
+  const grafs = Array.isArray(e.grafico) ? e.grafico : e.grafico ? [e.grafico] : [];
+  if (Array.isArray(e.pasos) && e.pasos.length) {
+    return e.pasos.map((p) => ({
+      ic: p.icono, titulo: novedadCampo(p, "titulo"), texto: novedadCampo(p, "texto"),
+      medio: p.clip || p.src ? p : p.grafico ? { grafs: [grafs[p.grafico - 1]] } : null
+    }));
+  }
+  const puntos = novedadCampo(e, "puntos") || [];
+  const donde = (x) => (x.tras == null || !Number.isFinite(Number(x.tras)) ? puntos.length : Math.max(0, Math.min(puntos.length, Math.round(x.tras))));
+  const de = (n) => {
+    const g = grafs.filter((x) => donde(x) === n);
+    return (Array.isArray(e.imagenes) ? e.imagenes : []).filter((i) => i && i.src && donde(i) === n).map((i) => ({ medio: i, texto: novedadCampo(i, "pie") || "" }))
+      .concat(g.length ? [{ medio: { grafs: g }, texto: (g.map((x) => novedadCampo(x, "pie")).find(Boolean)) || "", ic: "chart" }] : []);
+  };
+  const portada = e.imagen && e.imagen.src ? { medio: e.imagen } : {};
+  return de(0).concat(puntos.flatMap((p, i) => {
+    const ms = de(i + 1);
+    return [{ ...(ms[0] || portada), texto: p }].concat(ms.slice(1));
+  }));
 }
 
-/* `medios`: la imagen y el gráfico. Van en la ventana de una expansión y en
-   Ajustes; no en la ventana de una mejora, que se lee de pie y en corto. La
-   imagen, si no llega (sin red, o el APK sin ella), se quita sola y no deja un
-   hueco roto. */
-function novedadHTML(e, medios) {
-  const puntos = novedadCampo(e, "puntos") || [];
-  const retoques = Array.isArray(e.retoques) ? e.retoques : [];
-  const clase = novedadClase(e);
-  const img = medios && e.imagen && e.imagen.src ? `
-      <figure class="nov-img"><img src="${escapeAttr(novedadImgSrc(e.imagen.src))}" alt="${escapeAttr(novedadCampo(e.imagen, "alt") || "")}" loading="lazy" onerror="this.parentNode.remove()"></figure>` : "";
+/* De qué habla una ficha, para el nodo que se dibuja cuando no hay imagen. */
+const NOVEDAD_ICONOS = {
+  Pomodoro: "reloj", "App de Android": "movil", Android: "movil", Widgets: "movil", Misiones: "check", Ramas: "map",
+  Habilidades: "chart", Resumen: "compass", "Menú": "compass", Ajustes: "settings", "Reportar o sugerir": "carta"
+};
+function novedadIconoDe(e) {
+  return NOVEDAD_ICONOS[(e.toca || [])[0]] || (novedadClase(e) === "arreglo" ? "wrench" : "star");
+}
+/* De las que salen publicadas, casi ninguna mejora tiene captura: en vez de un
+   hueco, un nodo con sus ramas y el icono de lo que cambió. */
+function novedadDibujo(ic) {
   return `
-    <article class="nov-ent nov-${clase}">
-      ${clase === "expansion" ? `<span class="nov-sello">${icon("star", 12)}${escapeHtml(tx("Destacada"))}</span>` : ""}
-      ${img}
-      <div class="nov-cab">
-        <span class="nov-clase c-${clase}">${escapeHtml(tx(NOVEDAD_CLASES[clase].nombre))}</span>
-        <span class="nov-ver">V${escapeHtml(e.version)}</span>
-        <span class="nov-fecha">${escapeHtml(novedadFecha(e.fecha))}</span>
-        ${e.estado === "borrador" ? `<span class="nov-borrador">${escapeHtml(tx("Por aprobar"))}</span>` : ""}
-        ${e.estado === "aprobado" ? `<span class="nov-borrador">${escapeHtml(tx("Por subir"))}</span>` : ""}
-      </div>
-      <h4 class="nov-tit">${escapeHtml(novedadCampo(e, "titulo") || "")}</h4>
-      ${/* Un párrafo por cada tramo separado por una línea en blanco (0.7.200):
-            los resúmenes se alargaron para contarse «más humanos». */
-        String(novedadCampo(e, "resumen") || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-          .map((p) => `<p class="nov-res">${escapeHtml(p)}</p>`).join("")}
-      ${medios ? novedadCuerpoHTML(e, puntos) : (puntos.length ? `<ul class="nov-puntos">${puntos.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>` : "")}
-      ${retoques.length ? `
-        <details class="nov-ret">
-          <summary>${escapeHtml(retoques.length === 1 ? tx("Y un retoque") : T`Y ${retoques.length} retoques`)}</summary>
-          <ul>${retoques.map((r) => `<li><b>V${escapeHtml(r.version || "")}</b> ${escapeHtml(novedadCampo(r, "texto") || "")}</li>`).join("")}</ul>
-        </details>` : ""}
-    </article>`;
+    <div class="nv-dib" aria-hidden="true">
+      <svg viewBox="30 38 342 164">
+        <g class="h"><path d="M200 120C140 120 130 60 74 60"/><path d="M200 120C130 120 120 184 52 184"/><path d="M200 120C264 120 268 66 330 66"/><path d="M200 120C280 120 290 176 356 176"/></g>
+        <g class="n"><circle cx="74" cy="60" r="11"/><path d="M52 170l14 14-14 14-14-14z"/><circle cx="330" cy="66" r="8"/><path d="M356 162l13 23h-26z"/></g>
+        <path class="g" d="M200 70l43.3 25v50L200 170l-43.3-25V95z"/>
+      </svg>${icon(ic, 40)}
+    </div>`;
+}
+
+/* Lo que se ve de un paso. Tres clases:
+   - `clip`: una captura en movimiento, con su cara de noche y la de día
+     (`…-noche.webp` y `…-dia.webp`) y una fija para quien pidió menos
+     movimiento (`-fijo.webp`). `quieto`: no se mueve y no tiene fija.
+   - `src`: una imagen suelta.
+   Las dos admiten su versión en inglés (`en.clip`, `en.src`).
+   - `grafs`: los gráficos de la ficha.
+   Las dos caras van siempre en la página y el CSS enseña una: la otra, con
+   `loading="lazy"` y sin caja, no se descarga. Con `tarde`, la dirección se
+   queda en `data-src` hasta que a ese paso le toca (`novedadPaso`): abrir la
+   ventana no puede costar las capturas que quizá nadie llegue a ver. */
+function novedadMedioHTML(m, e, tarde) {
+  if (!m) return novedadDibujo(novedadIconoDe(e));
+  if (m.grafs) return `<div class="nv-graf">${m.grafs.map(novedadBloqueHTML).join("")}</div>`;
+  const img = (src, clase) => `<img class="${clase || ""}" ${tarde ? "data-src" : "src"}="${escapeAttr(novedadImgSrc(src))}" alt="${escapeAttr(novedadCampo(m, "alt") || "")}" loading="lazy" onerror="novedadSinFoto(this, '${novedadIconoDe(e)}')">`;
+  const cola = !m.quieto && hitoQuieto() ? "-fijo.webp" : ".webp";
+  return `<div class="nv-foto${m.clip ? "" : " de-src"}"${m.foco ? ` style="--foco: ${escapeAttr(m.foco)}"` : ""}>${m.clip
+    ? img(novedadCampo(m, "clip") + "-noche" + cola, "solo-noche") + img(novedadCampo(m, "clip") + "-dia" + cola, "solo-dia")
+    : img(novedadCampo(m, "src"))}</div>`;
+}
+/* Sin red —o en el APK, que no lleva las imágenes dentro— entra el dibujo. */
+function novedadSinFoto(img, ic) {
+  const foto = img.closest(".nv-foto");
+  if (foto) foto.outerHTML = foto.closest(".nv-fila:not(.grande)") ? `<span class="nv-hex">${icon(ic, 22)}</span>` : novedadDibujo(ic);
+}
+
+function novedadCabHTML(e) {
+  const clase = novedadClase(e);
+  const parrafos = String((e.pasos && novedadCampo(e, "corto")) || novedadCampo(e, "resumen") || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return `
+    <p class="nv-meta"><b class="c-${clase}">${escapeHtml(tx(NOVEDAD_CLASES[clase].nombre))}</b><span>${escapeHtml(novedadFecha(e.fecha))}</span><span>V${escapeHtml(e.version)}</span>${e.estado === "publicado" ? "" : `<span class="nov-borrador">${escapeHtml(e.estado === "aprobado" ? tx("Por subir") : tx("Por aprobar"))}</span>`}</p>
+    <h2 class="nv-tit">${escapeHtml(novedadCampo(e, "titulo") || "")}</h2>
+    ${parrafos.map((p) => `<p class="nv-res">${escapeHtml(p)}</p>`).join("")}`;
+}
+function novedadRetoquesHTML(e) {
+  const rs = Array.isArray(e.retoques) ? e.retoques : [];
+  return rs.length ? `
+    <details class="nov-ret">
+      <summary>${escapeHtml(rs.length === 1 ? tx("Y un retoque") : T`Y ${rs.length} retoques`)}</summary>
+      <ul>${rs.map((r) => `<li><b>V${escapeHtml(r.version || "")}</b> ${escapeHtml(novedadCampo(r, "texto") || "")}</li>`).join("")}</ul>
+    </details>` : "";
 }
 
 /* ---- La ventana ----
-   La más nueva entera, y si hay más sin ver, cuántas: no se apilan tres
-   resúmenes en una ventana que se lee de pie en el metro. El resto está a un
-   toque, en Ajustes → Novedades. */
-function ventanaNovedades(lista) {
-  const e = lista[0];
-  const mas = lista.length - 1;
-  const cuerpo = `
-    <div class="nov-ventana">
-      ${novedadHTML(e, novedadClase(e) === "expansion")}
-      ${mas > 0 ? `<p class="nov-mas">${escapeHtml(mas === 1 ? tx("Hay una novedad más que no habías visto.") : T`Hay ${mas} novedades más que no habías visto.`)}</p>` : ""}
-      <button type="button" class="btn btn-linea btn-block nov-todas" onclick="modalDone(true); abrirNovedades()">${escapeHtml(tx("Ver todas las novedades"))}</button>
+   La más nueva, y si hay más sin ver, cuántas: no se apilan tres novedades en
+   una ventana que se lee de pie en el metro. El resto está a un toque, en
+   Ajustes → Novedades. Desde esa lista (`deLista`) no se ofrece volver a ella.
+
+   Sin una sola imagen el panel se encoge y todo el texto queda a la vista: ir
+   de paso en paso para no ver nada es hacer perder el tiempo. */
+function ventanaNovedades(lista, deLista) {
+  const e = lista[0], mas = lista.length - 1, pasos = novedadPasos(e);
+  const cola = novedadRetoquesHTML(e) + (mas > 0
+    ? `<p class="nv-mas">${escapeHtml(mas === 1 ? tx("Hay una novedad más que no habías visto.") : T`Hay ${mas} novedades más que no habías visto.`)}</p>` : "");
+  const cerrar = `<button type="button" class="nv-x" aria-label="${escapeAttr(tx("Cerrar"))}" onclick="modalDone(true)">${icon("close", 20)}</button>`;
+  const pie = `<div class="nv-pie">${deLista ? "" : `<button type="button" class="nv-todas" onclick="modalDone(true); abrirNovedades()">${escapeHtml(tx("Ver todas"))}</button>`}<button type="button" class="btn btn-primary" onclick="novedadPaso(novedadPasoEn + 1, true)">${escapeHtml(tx("Entendido"))}</button></div>`;
+  const cuerpo = pasos.some((p) => p.medio) ? `
+    <div class="nv nv-a">${cerrar}
+      <div class="nv-escena">${pasos.map((p) => `<div class="nv-cuadro">${novedadMedioHTML(p.medio, e, true)}</div>`).join("")}</div>
+      <div class="nv-tx">${novedadCabHTML(e)}
+        <ol class="nv-rama">${pasos.map((p, i) => `
+          <li><button type="button" onclick="novedadPaso(${i})"><i>${icon(p.ic || "star", 17)}</i><span>${escapeHtml(p.titulo || p.texto)}</span></button>${p.titulo ? `<div class="nv-det"><p>${escapeHtml(p.texto || "")}</p></div>` : ""}</li>`).join("")}</ol>${cola}</div>
+      ${pie}
+    </div>` : `
+    <div class="nv nv-sola">${cerrar}
+      <div class="nv-escena">${novedadDibujo(novedadIconoDe(e))}</div>
+      <div class="nv-tx">${novedadCabHTML(e)}
+        ${pasos.length ? `<ul class="nv-hilo">${pasos.map((p) => `<li>${p.titulo ? `<b>${escapeHtml(p.titulo)}</b>` : ""}<p>${escapeHtml(p.texto || "")}</p></li>`).join("")}</ul>` : ""}${cola}</div>
+      ${pie}
     </div>`;
-  return askBase(cuerpo, true, tx("Entendido"), false, false, null,
-    { soloOk: true, icono: "star", tono: "menta", clase: "novedades", titulo: tx("Novedades de Norata") });
+  const cierre = askBase(cuerpo, true, "", false, false, null, { soloOk: true, clase: "nv-card" });
+  novedadPaso(0);
+  return cierre;
 }
+
+/* A qué cambio se va. `boton`: viene del botón de abajo, que en el último
+   cierra; las flechas y el dedo se quedan en él. */
+let novedadPasoEn = 0;
+function novedadPaso(n, boton) {
+  const nv = document.querySelector("#modal.show .nv"); if (!nv) return;
+  const cuadros = nv.querySelectorAll(".nv-cuadro"), nodos = nv.querySelectorAll(".nv-rama li"), ultimo = Math.max(0, nodos.length - 1);
+  if (boton && n > ultimo) { modalDone(true); return; }
+  n = novedadPasoEn = Math.max(0, Math.min(ultimo, n));
+  /* La captura de este paso y la del siguiente, para que al llegar ya esté. */
+  [n, n + 1].forEach((i) => { if (cuadros[i]) cuadros[i].querySelectorAll("img[data-src]").forEach((x) => { x.src = x.dataset.src; x.removeAttribute("data-src"); }); });
+  cuadros.forEach((q, i) => { q.classList.toggle("va", i === n); q.classList.toggle("fue", i < n); q.setAttribute("aria-hidden", String(i !== n)); });
+  nodos.forEach((q, i) => { q.classList.toggle("va", i === n); q.classList.toggle("fue", i < n); q.firstElementChild.setAttribute("aria-current", i === n ? "step" : "false"); });
+  if (n && nodos[n]) setTimeout(() => nodos[n].scrollIntoView({ block: "nearest" }), 320);
+  nv.querySelector(".nv-pie .btn").textContent = tx(n < ultimo ? "Siguiente" : "Entendido");
+}
+document.addEventListener("keydown", (ev) => {
+  if (!document.querySelector("#modal.show .nv")) return;
+  if (ev.key === "Escape") modalDone(true);
+  else if (ev.key === "ArrowRight") novedadPaso(novedadPasoEn + 1);
+  else if (ev.key === "ArrowLeft") novedadPaso(novedadPasoEn - 1);
+});
+/* Con el dedo, y solo si va de lado: bajar por el texto no cambia de paso. */
+let novedadDedo = null;
+document.addEventListener("touchstart", (ev) => { novedadDedo = ev.target.closest && ev.target.closest(".nv-a") ? ev.touches[0] : null; }, { passive: true });
+document.addEventListener("touchend", (ev) => {
+  if (!novedadDedo) return;
+  const x = ev.changedTouches[0].clientX - novedadDedo.clientX, y = ev.changedTouches[0].clientY - novedadDedo.clientY;
+  novedadDedo = null;
+  if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) novedadPaso(novedadPasoEn + (x < 0 ? 1 : -1));
+}, { passive: true });
 
 /* Con la app asentada: la carga cerrada, ninguna ventana encima, fuera de la
    bienvenida y de la elección de idioma. Encima de la carga no se vería, y
@@ -518,6 +564,30 @@ function abrirNovedades() {
   if (typeof abrirAjustes === "function") abrirAjustes("novedades");
 }
 
+/* Un renglón de la lista (0.7.229). Antes cada novedad salía entera, una
+   debajo de otra, y era una columna de texto. Ahora son renglones por mes con
+   su miniatura; la más nueva, en grande, y al tocar una se abre su ventana. */
+function novedadFilaHTML(e, grande) {
+  const portada = e.portada || (e.imagen && e.imagen.src ? e.imagen : null), clase = novedadClase(e), ic = novedadIconoDe(e);
+  return `
+    <button type="button" class="nv-fila${grande ? " grande" : ""}" data-ficha="${escapeAttr(novedadLlave(e))}" onclick="abrirNovedad(this.dataset.ficha)">
+      ${portada ? novedadMedioHTML(portada, e) : grande ? novedadDibujo(ic) : `<span class="nv-hex">${icon(ic, 22)}</span>`}
+      <span class="nv-ft"><b>${escapeHtml(novedadCampo(e, "titulo") || "")}</b>${grande ? `<em>${escapeHtml((e.pasos && novedadCampo(e, "corto")) || novedadCampo(e, "resumen") || "")}</em>` : ""}
+      <small><i class="c-${clase}">${escapeHtml(tx(NOVEDAD_CLASES[clase].nombre))}</i> · ${escapeHtml(novedadFecha(e.fecha).replace(/,? \d{4}$/, ""))} · V${escapeHtml(e.version)}</small></span>
+    </button>`;
+}
+function novedadMes(iso) {
+  const d = new Date(iso + "T12:00:00");
+  if (isNaN(d)) return "";
+  const lengua = typeof idiomaActual === "function" && idiomaActual() === "en" ? "en-US" : "es-MX";
+  const t = d.toLocaleDateString(lengua, { month: "long", year: "numeric" }).replace(" de ", " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+async function abrirNovedad(llave) {
+  const e = novedadesVisibles(await cargarNovedades(), false).find((x) => novedadLlave(x) === llave);
+  if (e) ventanaNovedades([e], true);
+}
+
 async function renderPanelNovedades() {
   const caja = document.getElementById("panel-novedades");
   if (!caja) return;
@@ -555,7 +625,10 @@ async function renderPanelNovedades() {
     <p class="settings-note">${escapeHtml(tx("Lo que ha ido cambiando en Norata, de lo más nuevo a lo más viejo."))}</p>
     ${aviso}
     ${lista.length
-      ? `<div class="nov-lista">${lista.map((e) => novedadHTML(e, true)).join("")}</div>`
+      ? lista.map((e, i) => {
+          const mes = novedadMes(e.fecha);
+          return (mes && (!i || mes !== novedadMes(lista[i - 1].fecha)) ? `<h4 class="nv-mes">${escapeHtml(mes)}</h4>` : "") + novedadFilaHTML(e, !i);
+        }).join("")
       : `<p class="nov-vacio">${escapeHtml(tx("Todavía no hay novedades publicadas."))}</p>`}`;
 }
 

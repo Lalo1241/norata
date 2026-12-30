@@ -318,6 +318,35 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.229 · 30 dic 2026
+
+**Las novedades, en recorrido.** Eduardo, con la ventana de siempre en una captura:
+«siento que son feos, se explican muy poco y que no tienen como un diseño atractivo o
+moderno para nuestros tiempos». Contaba la novedad en vez de enseñarla. De tres rutas
+en un boceto eligió «Recorrido»: cada cambio es un nodo, como en Ramas, y al lado se ve.
+
+- **La ventana** lleva la captura a un lado y los pasos al otro; en el teléfono, arriba
+  y abajo. Se avanza con el botón, tocando un nodo, con las flechas o con el dedo.
+- **Las capturas se mueven y tienen dos caras**, de noche y de día, y las dos en inglés.
+  Solo se baja la del paso en que estás y la del siguiente. Con «menos movimiento» sale
+  una fija, y sin red, un dibujo.
+- **Ajustes → Novedades es una lista por mes** con miniatura, y la más nueva en grande.
+  Antes cada ficha salía entera, una debajo de otra. Al tocar una se abre su ventana.
+- **Campos nuevos en la ficha**: `pasos`, `portada` y `corto` (`novedades/LEEME.md`).
+  Los llevan la 0.7.223 y la 0.7.148, con los textos que Eduardo vio en el boceto. Las
+  demás sacan sus pasos de los `puntos` y las imágenes que ya tenían.
+- **Se fueron** la rejilla de imágenes de dos en dos (sigue en el sitio), el sello
+  «Destacada» —la clase va en menta— y el título «Novedades de Norata».
+- El Puesto de mando enseña los pasos y sus capturas junto a los demás textos.
+
+**Comprobado** con la app servida, no con el boceto: 375×600, 390, 820 y 1280, de noche
+y de día, en español y en inglés, en los cinco mundos y Arcade; la apertura sola, el
+teclado, el dedo, la imagen que no llega y el menos movimiento. **Sin probar en un
+teléfono de verdad ni en el APK**, que pide las capturas a la red. Sin SQL.
+
+**Queda**: las fichas de antes traen el resumen largo, así que en la computadora su
+columna se desplaza. Se arregla escribiéndoles su `corto` y sus `pasos`.
+
 ### 0.7.228 · 30 dic 2026
 
 **El conector con Claude.** Eduardo le pide a Claude «arma mi plan» o «cómo voy esta

@@ -1007,8 +1007,13 @@ function dnFichaNovedad(e) {
     b.datos.forEach(d => { const es = dnDatoTx(b, d, false), ing = dnDatoTx(b, d, true); filas.push(par("", es.tx, ing.falta ? "" : ing.tx)); });
   });
   (e.retoques || []).forEach(r => filas.push(par("Retoque " + dnE(r.version || ""), r.texto, r.en && r.en.texto)));
-  const imgs = [e.banner, e.imagen].concat(e.imagenes || []).filter(i => i && i.src);
-  imgs.forEach((i, n) => filas.push(par("Imagen " + (n + 1), i.alt, i.en && i.en.alt)));
+  /* Los pasos del recorrido (0.7.229): su texto se lee aquí como todo lo demás,
+     y sus capturas, con las dos caras. No llevan `alt`: lo dice su texto. */
+  if (e.corto) filas.push(par("Resumen corto", e.corto, en.corto));
+  (e.pasos || []).forEach((p, i) => filas.push(par("Paso " + (i + 1), p.titulo, p.en && p.en.titulo, "tit"), par("", p.texto, p.en && p.en.texto)));
+  const caras = [e.portada].concat(e.pasos || []).filter(p => p && p.clip).flatMap(p => [p.clip, p.en && p.en.clip].filter(Boolean)).flatMap(c => ["-noche.webp", "-dia.webp"].map(x => ({ src: c + x })));
+  const conAlt = [e.banner, e.imagen].concat(e.imagenes || []).filter(i => i && i.src), imgs = conAlt.concat(caras);
+  conAlt.forEach((i, n) => filas.push(par("Imagen " + (n + 1), i.alt, i.en && i.en.alt)));
   const clase = typeof novedadClase === "function" ? novedadClase(e) : (e.clase || "mejora");
   const alSitio = typeof novedadDestacada === "function" ? novedadDestacada(e) : (e.sitio != null ? !!e.sitio : (clase === "expansion" || clase === "hito"));
   return `<div class="dn-nf">
