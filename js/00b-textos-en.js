@@ -4781,5 +4781,22 @@ const TEXTOS_EN = {
   "{0} en práctica": "{0} in practice",
   "Tus proyectos y talentos": "Your projects and talents",
   "Quedan {0}": "{0} left",
-  "{0} min de enfoque": "{0} min of focus"
+  "{0} min de enfoque": "{0} min of focus",
+  "Moonbar, tu widget de escritorio": "Moonbar, your desktop widget",
+  "Muestra en tu computadora tus misiones y las etapas de tus proyectos de los próximos 7 días. Con su clave solo puede leerlas, y se actualizan cada vez que Norata se sincroniza.":
+    "It shows your missions and your projects' stages for the next 7 days on your computer. With its key it can only read them, and they update every time Norata syncs.",
+  "Crear clave": "Create key",
+  "Crear otra clave": "Create another key",
+  "Copiar clave": "Copy key",
+  "Quitar clave": "Remove key",
+  "Tu clave": "Your key",
+  "Cópiala ahora y pégala en Moonbar: después ya no se puede ver.": "Copy it now and paste it into Moonbar: you won't be able to see it again.",
+  "Clave terminada en {0}": "Key ending in {0}",
+  "Creada el {0}, sin usar todavía": "Created on {0}, not used yet",
+  "Moonbar la usó por última vez el {0}": "Moonbar last used it on {0}",
+  "La clave de ahora deja de funcionar y habrá que pegar la nueva en Moonbar.": "Your current key stops working and you'll need to paste the new one into Moonbar.",
+  "Moonbar deja de ver tus misiones y tus proyectos al instante.": "Moonbar stops seeing your missions and projects right away.",
+  "Clave quitada": "Key removed",
+  "Clave copiada": "Key copied",
+  "Selecciona la clave y cópiala a mano": "Select the key and copy it by hand"
 };

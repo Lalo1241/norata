@@ -862,6 +862,16 @@ nueva su selector va en `TURNO_ESCENAS`. No se escribe otra espera suelta que
 pregunte por su cuenta si la carga sigue puesta: había cuatro, y la que
 faltaba fue la que chocó.
 
+## Moonbar lee, no entra
+
+**El widget de escritorio de Eduardo lee un resumen de 7 días con una clave**
+(0.7.224): lo arma `js/13g-moonbar.js` al terminar cada sincronía, lo guarda
+`supabase/moonbar.sql`, y la clave se crea y se quita en Ajustes → Conexiones.
+**Lo que se sube es un contrato con otro programa**, escrito en
+`supabase/moonbar.md`: se le agregan campos, no se quitan ni se renombran. Y como
+la foto de los widgets, **armarlo no escribe nada**: qué toca un día se le
+pregunta a `misionTocaEl` y qué proyectos a `proyectosVivos`, nunca a `ramasDe()`.
+
 ## El menú de la computadora
 
 **Es la Cápsula desde la 0.7.223**: la forma en `css/capsula.css` y sus piezas

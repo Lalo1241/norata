@@ -318,6 +318,38 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.224 · 29 dic 2026
+
+**La conexión con Moonbar.** Moonbar es el widget de escritorio de Eduardo, y
+desde aquí puede leer sus misiones y las etapas de sus proyectos de los próximos
+7 días. Es la segunda etapa de «Norata para Eduardo».
+
+- **La clave se crea y se quita en Ajustes → Conexiones**, una sección nueva. Se
+  ve una sola vez, solo sirve para leer, y crear otra apaga la anterior. Sale con
+  el modo proyectos encendido, o si ya hay una clave: a nadie más se le ofrece
+  algo que no puede usar.
+- **El resumen se sube al terminar cada sincronía**, y solo si algo cambió. Lo
+  arma la app con las mismas funciones que los widgets de Android: `misionTocaEl`
+  y `proyectosVivos` salieron de `js/13c-widgets.js` para que la pregunta «¿qué
+  toca ese día?» tenga una sola respuesta. La foto de los widgets sale idéntica.
+- **Quien sabe si hay clave es el servidor**, no un ajuste guardado: los ajustes
+  viajan enteros entre dispositivos y uno rezagado la habría borrado.
+- **Sin función aparte.** Bastan una tabla y cinco funciones de la base de datos.
+
+`supabase/moonbar.sql` quedó puesto el mismo día, antes de publicar. El
+documento para Moonbar es `supabase/moonbar.md`. El aviso de privacidad se queda
+igual: es una copia de lo que ya se guarda, en el mismo sitio, y se borra con la
+clave o con la cuenta. **Sin entrada en `novedades.json`**: solo le sirve a
+Eduardo.
+
+**Comprobado** con un Postgres de prueba y la app entera contra un servidor
+imitado: crear, cambiar y quitar la clave, también desde otro dispositivo; sin
+conexión; sin el SQL puesto; sin datos; con textos de 200 letras; teléfono y
+computadora, de día y de noche, en español y en inglés. Y con el SQL ya puesto,
+contra el Supabase de verdad: una clave que no existe da el 401 del documento, sin
+sesión no se crea ni se quita nada, y el recorrido entero en una transacción que
+se deshizo.
+
 ### 0.7.223 · 29 dic 2026
 
 **La Cápsula, para todos.** Eduardo la probó con el enlace de la 0.7.221 y pidió

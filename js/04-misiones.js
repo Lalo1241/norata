@@ -64,6 +64,18 @@ function missionDueToday(m) {
   return missionScheduledOn(m, todayKey());
 }
 
+/* La misma pregunta para un día cualquiera: lo que se manda fuera de la app
+   —los widgets y Moonbar— lleva siete días. Y además lo ya cumplido ese día:
+   una misión de una sola vez se archiva al cumplirla, y sin esto desaparecería
+   en el momento de marcarla en vez de quedarse tachada. */
+function misionTocaEl(m, dia) {
+  if (missionCount(m, dia) > 0) return true;
+  if (m.archived) return false;
+  if (m.paraHoy === dia) return true;
+  if (m.tablero) return false;
+  return missionScheduledOn(m, dia);
+}
+
 /* ================= Tableros de Misiones =================
    Misiones dejó de ser una lista larga para ser un tablero de columnas. Tres
    están siempre y no se pueden ni borrar ni renombrar, porque no son cosas

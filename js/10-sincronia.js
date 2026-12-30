@@ -414,6 +414,8 @@ async function syncRun(opts) {
       try { await syncOnce(opts); break; }
       catch (e) { if (e && e.retry && intento === 0) continue; throw e; }
     }
+    // Con lo de todos los dispositivos ya junto (js/13g-moonbar.js); en la puerta no está
+    if (typeof subirMoonbar === "function") subirMoonbar();
   } catch (e) {
     syncError = (e && e.message) || String(e);
     if (!opts.silent) toast(syncError);

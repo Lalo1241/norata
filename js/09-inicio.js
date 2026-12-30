@@ -1810,6 +1810,8 @@ const AJUSTES_SECS = [
   { id: "aspecto", nombre: "Mi apariencia",    icon: "brush",   sub: "Con qué luz se ve Norata" },
   { id: "menu",   nombre: "Mis módulos",       icon: "gamepad", sub: "Qué módulos aparecen en el menú" },
   { id: "datos",  nombre: "Mi almacenamiento", icon: "book",    sub: "Zona horaria, respaldos, copias y borrado" },
+  /* Lo que lee Norata desde fuera (0.7.224): ver `moonbarVisible`. */
+  { id: "conexiones", nombre: "Conexiones",    icon: "key",     sub: "Moonbar, tu widget de escritorio" },
   /* Solo en el APK con Health Connect (0.7.213): ver `seccionesAjustes`. */
   { id: "telefono", nombre: "Tu teléfono",     icon: "movil",   sub: "Lo que tu teléfono puede cumplir por ti" },
   /* Las novedades (0.7.149): lo que ha cambiado, contado para quien usa la app.
@@ -1853,6 +1855,7 @@ function seccionesAjustes() {
   /* «Tu teléfono» solo donde hay teléfono que leer: en la web sería una
      pantalla que promete algo que ahí no puede pasar. */
   if (!window.norataSalud) secs = secs.filter(x => x.id !== "telefono");
+  if (typeof moonbarVisible !== "function" || !moonbarVisible()) secs = secs.filter(x => x.id !== "conexiones");
 
   /* La fila del plan no puede decir lo mismo a todo el mundo: es la única de
      las cuatro cuyo contenido cambia de una cuenta a otra, y decía "Qué
@@ -1955,6 +1958,8 @@ function renderAjustes() {
   if (ajusteAbierto === "aspecto" && typeof renderPanelApariencia === "function") renderPanelApariencia();
   if (ajusteAbierto === "admin" && typeof renderPanelAdmin === "function") renderPanelAdmin();
   if (ajusteAbierto === "novedades" && typeof renderPanelNovedades === "function") renderPanelNovedades();
+  if (ajusteAbierto === "conexiones" && typeof renderPanelMoonbar === "function") renderPanelMoonbar();
+  else if (typeof moonbarNueva !== "undefined") moonbarNueva = "";
   if (ajusteAbierto === "telefono" && typeof renderPanelTelefono === "function") {
     renderPanelTelefono();
     if (window.norataSalud) window.norataSalud.revisarPermisos();

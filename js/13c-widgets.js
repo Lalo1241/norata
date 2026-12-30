@@ -126,20 +126,9 @@
     };
   }
 
-  /* ---- Lo que toca un día ----
-     La misma pregunta que `missionDueToday` (js/04-misiones.js), para un día
-     cualquiera. Y además lo ya cumplido ese día: una misión de una sola vez se
-     archiva al cumplirla, y sin esto desaparecería del widget en el momento de
-     marcarla en vez de quedarse tachada. */
-  function tocaEl(m, dia) {
-    if (missionCount(m, dia) > 0) return true;
-    if (m.archived) return false;
-    if (m.paraHoy === dia) return true;
-    if (m.tablero) return false;
-    return missionScheduledOn(m, dia);
-  }
+  /* ---- Lo que toca un día ---- (`misionTocaEl`, js/04-misiones.js) */
   function misionesDe(dia) {
-    const lista = state.missions.filter((m) => tocaEl(m, dia));
+    const lista = state.missions.filter((m) => misionTocaEl(m, dia));
     return (typeof ordenarMisiones === "function" ? ordenarMisiones(lista) : lista).map((m) => {
       const s = m.skillId && Array.isArray(state.skills) ? state.skills.find((x) => x.id === m.skillId) : null;
       return { id: m.id, n: m.name || "", c: tono(trazo(m.color), "#5fe0b0"), t: missionTarget(m), k: missionCount(m, dia), de: s ? s.name || "" : "" };
@@ -203,21 +192,16 @@
      la siguiente siempre pendiente, el día no se completaría nunca. */
   const conModo = () => typeof modoProyectos === "function" && modoProyectos();
   function elDeArriba() {
-    if (!conModo() || !moduloUsable("tree")) return null;
-    const ramas = new Set(((state.ui || {}).ramasTalentos || []).concat(state.perks.map((p) => p.branch || "General")));
-    return proyectoDeArriba(proyectosDeHoy([...ramas])) || null;
+    return conModo() ? proyectoDeArriba(proyectosVivos()) || null : null;
   }
   const comoFila = (p) => (s) => ({ id: "etapa|" + p.id + "|" + s.id, n: s.name || "", c: tono(trazo(p.color || "#5fe0b0"), "#5fe0b0"), t: 1, k: s.done ? 1 : 0, de: p.name || "" });
-  const hechasHoy = (p) => (p.steps || []).filter((s) => s.done && s.at && todayKey(new Date(s.at)) === todayKey())
-    .sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  const pendientes = (p) => (etapaDeHoy(p) ? p.steps.filter((s) => !s.done) : []);
   /* Lo del widget «Mi proyecto». `pasos` lleva varias por delante para que, al
      marcar una con la app cerrada, salga la siguiente. */
   function proyecto(p) {
     if (!conModo()) return null;
     if (!moduloUsable("tree")) return { vacio: tx("Tus ramas están apagadas"), b: tx("Abrir"), ir: "modulos" };
     if (!p) return { vacio: tx("¿Qué quieres sacar adelante?"), b: tx("Agregar un proyecto"), ir: "proyecto:nuevo" };
-    const st = p.steps || [], de = hechasHoy(p), sig = pendientes(p), c = trazo(p.color || "#5fe0b0");
+    const st = p.steps || [], de = etapasHechasHoy(p), sig = etapasPorHacer(p), c = trazo(p.color || "#5fe0b0");
     const cfg = Object.assign({ foco: 25 }, (state.jornada || {}).cfg);
     return {
       id: p.id, n: p.name || "", c: tono(c, "#5fe0b0"), ct: tono(tinta(p.color || "#5fe0b0"), "#5fe0b0"), icono: { dibujo: jIconoDe(p), color: c, forma: "linea" },
@@ -232,8 +216,8 @@
     const suya = p && state.skills.find((x) => x.id === p.skillId);
     const s = suya || state.skills.filter((x) => x.xp > 0).sort((a, b) => diasSinGanar(a) - diasSinGanar(b))[0];
     if (!s) return null;
-    const d = diasSinGanar(s), li = levelInfo(s.xp), paso = suya && pendientes(p)[0];
-    const m = paso ? comoFila(p)(paso) : state.missions.find((x) => x.skillId === s.id && tocaEl(x, hoy) && !missionDone(x, hoy));
+    const d = diasSinGanar(s), li = levelInfo(s.xp), paso = suya && etapasPorHacer(p)[0];
+    const m = paso ? comoFila(p)(paso) : state.missions.find((x) => x.skillId === s.id && misionTocaEl(x, hoy) && !missionDone(x, hoy));
     return {
       n: s.name || "", sub: tx("Nivel {n}").replace("{n}", li.level), pct: li.pct, bien: !!s.lastActivity && d === 0, dia: hoy, mid: m ? m.id : "",
       a1: paso || !s.lastActivity ? tx("Sube con tu proyecto") : d <= 1 ? tx("Practicaste ayer") : tx("Practicaste hace {n} días").replace("{n}", d),
@@ -248,7 +232,7 @@
     if (!vivas.length) return null;
     const s = vivas.slice().sort((a, b) => diasSinGanar(b) - diasSinGanar(a))[0];
     const d = diasSinGanar(s), gracia = daysUntilDecay(s), li = levelInfo(s.xp);
-    const suyas = state.missions.filter((m) => m.skillId === s.id && tocaEl(m, hoy));
+    const suyas = state.missions.filter((m) => m.skillId === s.id && misionTocaEl(m, hoy));
     const m = suyas.find((x) => !missionDone(x, hoy)) || suyas[0];
     return {
       n: s.name || "", sub: tx("Nivel {n}").replace("{n}", li.level), pct: li.pct, bien: d === 0, dia: hoy, mid: m ? m.id : "",
@@ -314,7 +298,7 @@
   function foto() {
     /* Se vuelven a leer en cada foto: el modo claro cambia los tonos sin recargar la app. */
     leidos.clear();
-    const dias = {}, modo = conModo(), p = sinFallo(elDeArriba), sigue = p && pendientes(p)[0], hecha = p && hechasHoy(p).pop();
+    const dias = {}, modo = conModo(), p = sinFallo(elDeArriba), sigue = p && etapasPorHacer(p)[0], hecha = p && etapasHechasHoy(p).pop();
     let dia = todayKey();
     for (let i = 0; i < DIAS; i++) {
       const paso = (i === 0 && hecha) || sigue;

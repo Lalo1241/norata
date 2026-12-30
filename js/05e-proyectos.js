@@ -72,12 +72,15 @@ function etapaDeHoy(p) {
   if (st !== "active" && !(st === "available" && !(p.cost > 0))) return null;
   return (p.steps || []).find(s => !s.done) || null;
 }
+function etapasPorHacer(p) { return etapaDeHoy(p) ? p.steps.filter(s => !s.done) : []; }
+function etapasHechasHoy(p) {
+  return (p.steps || []).filter(s => s.done && s.at && todayKey(new Date(s.at)) === todayKey())
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
 
 /* Qué nodos salen: todo lo que está en curso y, en un proyecto sin nada en
    curso, el primero que se puede empezar. Así cada proyecto vivo tiene su
-   renglón, y uno con veinte nodos abiertos no se come la pantalla.
-   Las ramas se pueden pasar: `ramasDe` apunta las que no conocía, y la foto de
-   los widgets no puede escribir. */
+   renglón, y uno con veinte nodos abiertos no se come la pantalla. */
 function proyectosDeHoy(ramas) {
   return (ramas || ramasDe("perks")).filter(esRamaDeProyecto).flatMap(b => {
     const ns = talentosDeRama(b);
@@ -87,6 +90,12 @@ function proyectosDeHoy(ramas) {
     const primero = abiertos.find(etapaDeHoy) || abiertos[0];
     return primero ? [primero] : [];
   });
+}
+/* Los mismos, sin escribir nada: `ramasDe` apunta las ramas que no conocía, y
+   lo que se manda fuera —los widgets y Moonbar— no puede guardar al armarse. */
+function proyectosVivos() {
+  if (!moduloUsable("tree")) return [];
+  return proyectosDeHoy([...new Set(((state.ui || {}).ramasTalentos || []).concat(state.perks.map(p => p.branch || "General")))]);
 }
 
 function minutosDeNodo(id) {
