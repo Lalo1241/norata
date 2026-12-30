@@ -2353,10 +2353,11 @@ const LEXICO = {
 /* Lo mismo para quien escribe en inglés, con la misma llave. Se escribe como se
    ponen los títulos allí: los gerundios van enteros, porque `raiz` solo
    recorta terminaciones españolas. «run» y «swim» suman 1 a Exercise para
-   que, sin Running, la carrera no se quede sin habilidad. Lo que valdría para
+   que, sin Running, la carrera no se quede sin habilidad; «move» también, porque
+   «move money to savings» es de Finance. Lo que valdría para
    todo —«play», «clean», «record»— no está. */
 const LEXICO_EN = {
-  "Ejercicio":     "!exercise !exercising !workout !train !training !walk !walking !move !moving steps gym fitness weights dumbbells strength cardio abs ups pushups situps squats plank run running jog jogging swim swimming bike cycling",
+  "Ejercicio":     "!exercise !exercising !workout !train !training !walk !walking move moving steps gym fitness weights dumbbells strength cardio abs ups pushups situps squats plank run running jog jogging swim swimming bike cycling",
   "Correr":        "!run !running !jog !jogging marathon race kilometers miles treadmill",
   "Natación":      "!swim !swimming pool laps freestyle breaststroke",
   "Yoga":          "yoga pose poses asana flexibility mat stretch stretching",

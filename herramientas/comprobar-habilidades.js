@@ -25,7 +25,7 @@ propone({ "Run 5 km": "Correr", "Work out 30 minutes": "Ejercicio", "Work on my 
 
 /* Con las diez del ejemplo, que no trae Correr. */
 pone("en", ejemplo);
-propone({ "Walk 8,000 steps": "Ejercicio", "Exercise 30 minutes": "Ejercicio", "Run 5 km": "Ejercicio", "Go to the gym": "Ejercicio", "Practice a language 15 min": "Idiomas", "Call my mom": "", "Meditate 10 minutes": "" });
+propone({ "Walk 8,000 steps": "Ejercicio", "Exercise 30 minutes": "Ejercicio", "Run 5 km": "Ejercicio", "Go to the gym": "Ejercicio", "Practice a language 15 min": "Idiomas", "Call my mom": "", "Move money to savings": "Finanzas", "Move for 20 minutes": "Ejercicio", "Meditate 10 minutes": "" });
 assert.equal(ctx.mfPredecir("Meditate 10 minutes").catalogo.n, "Meditación", "la que no tienes se propone del catálogo");
 ctx.aprenderDeEleccion("Walk the dog", "Gardening", "Exercise"); ctx.aprenderDeEleccion("Walk the dog", "Gardening", "Exercise");
 propone({ "Walk the dog": "Jardinería", "Go to the gym": "Ejercicio" });
