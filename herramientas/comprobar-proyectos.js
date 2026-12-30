@@ -64,6 +64,68 @@ assert.equal(junta({ min: 45, t: 7 }, { min: 10, t: 5 }).min, 45);
 assert.equal(junta({ min: 10, t: 5 }, { t: 9 }).min, undefined, "quitarlo también viaja");
 console.log("El momento de una etapa: bien");
 
+/* Regresar sin culpa: por cuál se pregunta, uno a la vez, y qué cuenta como moverlo. */
+let hora = 22;
+const masDias = (d, x) => new Date(Date.parse(d + "T00:00:00Z") + x * 864e5).toISOString().slice(0, 10), hace = x => masDias(hoy, -x);
+Object.assign(ctx, {
+  addDaysKey: masDias, daysBetween: (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), hourNow: () => hora,
+  todayKey: d => d ? d.toISOString().slice(0, 10) : hoy, missionDone: (m, d) => (m.log[d] || []).length >= m.target,
+  uid: () => "nueva", stamp: () => hoy, empezarSinPlan: () => {}, save: () => {}, renderSummary: () => {}
+});
+ctx.state.missions = [{ id: "m1", name: "Leer", target: 2, log: { [hace(1)]: ["a", "b"], [hace(3)]: ["a"] } }];
+ctx.state.jornada = { registro: [] };
+const q = (id, dias, mas) => Object.assign({ id, st: "active", steps: [{ id: id + "0", name: id, done: false }], history: [], lastActivity: hace(dias) }, mas);
+const porCual = (...l) => (ctx.proyectoPorDecidir(l, l[0]) || {}).id;
+assert.equal(porCual(q("x", 4), q("y", 0)), undefined, "cuatro días todavía no son varios");
+assert.equal(porCual(q("x", 5), q("y", 30)), "x", "antes el de arriba");
+assert.equal(porCual(q("x", 0), q("y", 9), q("z", 30)), "z", "de los demás, el más quieto, y solo uno");
+assert.equal(porCual(q("x", 9, { sigueEl: hace(4) })), undefined, "«Seguir igual» lo calla");
+assert.equal(porCual(q("x", 9, { sigueEl: hace(5) })), "x", "y luego vuelve a preguntar");
+assert.equal(porCual(q("x", 9, { st: "due" }), q("y", 9, { st: "available", cost: 5 })), undefined, "con su plazo o su costo se decide en la ficha");
+assert.equal(porCual(q("x", 9, { puente: { mision: "m1" } })), undefined, "su misión lo movió ayer");
+ctx.state.jornada = { registro: [{ min: 5, fecha: hace(2), ref: { id: "x" } }] };
+assert.equal(porCual(q("x", 9)), undefined, "dedicarle tiempo también es moverlo");
+ctx.state.jornada = { registro: [], run: { fase: "foco", ref: { id: "x" } } };
+assert.equal(porCual(q("x", 9)), undefined, "en eso estás");
+const chico = q("x", 9, { steps: [{ id: "h", name: "h", done: true }, { id: "s", name: "s", done: false }] });
+ctx.state.perks = [chico];
+ctx.siguienteEtapa("x", " Abrirlo ", true);
+assert.equal(chico.steps.map(s => s.name).join(), "h,Abrirlo,s", "la chica va antes de la que tocaba");
+assert.equal(ctx.momentoDe(ctx.etapaDeHoy(chico)).min, 10);
+ctx.siguienteEtapa("x", "Al final");
+assert.equal(chico.steps[3].name, "Al final");
+assert.equal(chico.lastActivity, hoy);
+console.log("Regresar sin culpa: bien");
+
+/* El cierre del día: qué se cuenta, qué día se cierra y qué nota sale. */
+ctx.state = {
+  missions: ctx.state.missions, perks: [{ name: "P", steps: [{ name: "e", done: true, at: hace(1) + "T10:00:00Z" }, { name: "f", done: false, at: null }] }],
+  jornada: { registro: [{ fecha: hace(1), min: 25 }, { fecha: hace(1), min: 90, tipo: "sueno" }, { fecha: hace(1), min: 10, tipo: "respiro" }, { fecha: hace(1), min: 7, abandono: true }] },
+  bitacora: { [hace(6)]: { nota: "vieja", t: 1 } }
+};
+const dias = ctx.bitacora();
+assert.equal(Object.keys(dias).sort().join(), [hace(6), hace(1)].join(), "un día a medias de una misión no cuenta");
+assert.equal([dias[hace(1)].etapas.length, dias[hace(1)].min, dias[hace(1)].misiones.join()].join(), "1,25,Leer", "ni el sueño, ni el respiro, ni lo abandonado");
+assert.equal(ctx.diaDeCierre(dias), hoy);
+hora = 1;
+assert.equal(ctx.diaDeCierre(dias), hace(1), "de madrugada se cierra ayer");
+assert.equal(ctx.notaDeAntes(), null, "y la nota espera a la mañana");
+ctx.state.bitacora[hace(1)] = { nota: "", t: 2 };
+assert.equal(ctx.diaDeCierre(dias), hoy, "si ayer ya se cerró, no");
+hora = 8;
+assert.equal(ctx.notaDeAntes(), null, "la vieja ya no: cerraste otro día después");
+ctx.state.bitacora[hace(1)].nota = "Empezar por la portada";
+assert.equal(ctx.notaDeAntes().nota, "Empezar por la portada");
+ctx.state.bitacora[hace(1)].leida = true;
+assert.equal(ctx.notaDeAntes(), null);
+Object.assign(ctx, { migrar: x => x, COLECCIONES: [], SCHEMA: 3 });
+vm.runInContext(fus, ctx);
+const une = (a, b, nuevo) => JSON.stringify(ctx.fusionarEstados({ bitacora: a }, { bitacora: b }, nuevo).bitacora);
+assert.equal(une({ d: { nota: "a", t: 5 } }, undefined, true), '{"d":{"nota":"a","t":5}}', "un dispositivo que no sabe de ella no la borra");
+for (const n of [true, false]) assert.deepEqual(JSON.parse(une({ d: { nota: "a", t: 5 }, x: { nota: "x", t: 1 } }, { d: { nota: "b", t: 9 }, y: { nota: "y", t: 1 } }, n)),
+  { d: { nota: "b", t: 9 }, x: { nota: "x", t: 1 }, y: { nota: "y", t: 1 } }, "gana la nota más nueva, guarde quien guarde al final");
+console.log("El cierre del día: bien");
+
 /* Lo marcado en un widget no se pierde ni se cuenta dos veces si Android cierra
    la app antes de que la página llegue al disco (js/13-nativo.js). */
 (async () => {

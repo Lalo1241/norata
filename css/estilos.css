@@ -5795,7 +5795,10 @@
   /* ---- El modo proyectos (js/05e-proyectos.js) ----
      Arriba, UNA cosa por hacer; al lado o debajo, los demás para elegir. Los
      textos largos se cortan a dos y tres líneas; enteros se leen en la ficha. */
-  #proyectos-hoy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-bottom: 14px; }
+  /* Dos columnas como mucho (el 34%): las franjas de lado a lado no dejan que
+     `auto-fit` cierre una tercera vacía. `dense` sube «Tus otros proyectos» junto
+     a la tarjeta aunque en el teléfono la pregunta vaya antes. */
+  #proyectos-hoy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 34%)), 1fr)); grid-auto-flow: dense; gap: 14px; margin-bottom: 14px; }
   #proyectos-hoy:empty { display: none; }
   #proyectos-hoy .panel { margin: 0; min-width: 0; }
   .ph-ahora:focus { outline: none; }
@@ -5864,6 +5867,24 @@
   .ph-fila em { flex: none; font-style: normal; font-size: 13px; font-weight: 650; color: var(--mint); }
   .ph-mas { min-height: 44px; font-size: 14px; font-weight: 650; color: var(--muted); }
   .ph-fila + .ph-mas { margin-top: 6px; }
+  .ph-fila > .ic { flex: none; width: 42px; display: grid; place-items: center; color: var(--muted); }
+  /* De lado a lado: en una columna dejarían vacía la de junto. */
+  #proyectos-hoy > :is(.ph-pista, .ph-sola, .ph-vuelta, .ph-cierre) { grid-column: 1 / -1; }
+  .ph-salidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 14px 0 6px; }
+  .ph-salidas .ph-fila { gap: 0; padding: 10px 14px 10px 4px; border: var(--borde-fino) solid var(--carril); border-radius: var(--r-caja); }
+  #proyectos-hoy > .ph-pista { margin: 0; font-size: 14px; }
+  .ph-pista > span { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .ph-pista b { display: block; }
+  .ph-pista button { flex: none; min-height: 40px; padding: 0 4px; font-size: 13px; font-weight: 650; }
+  .ph-cierre { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .ph-cierre > div:first-child { flex: 1 1 260px; min-width: 0; }
+  .ph-cierre > .ph-dos { flex: 1 1 260px; max-width: 420px; margin-left: auto; }
+  .ph-cierre .btn { margin: 0; }
+  .ph-cierre h3 { margin-bottom: 6px; }
+  .ph-cierre p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .cd-nota { overflow-wrap: anywhere; white-space: pre-line; }
+  .ph-cierre .cd-nota { margin-top: 4px; color: var(--muted); }
+  .ph-cierre .cd-nota b { font-weight: 650; color: var(--text); }
   .ph-cab:focus-visible, .ph-cuando:focus-visible, .ph-fila:focus-visible, .ph-hab:focus-visible, .ph-mas:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: var(--r-chico); }
   html.modo-proyectos .lr-item:has(.ph-aro) { grid-template-columns: 38px minmax(0, 1fr) auto; }
   .np { text-align: left; }
@@ -5874,6 +5895,16 @@
   .np .msf-hora { margin-top: 16px; }
   .np .msf-nota { margin: 10px 0 0; font-size: 13px; text-align: left; }
   .np .fa-enlace { display: block; margin-top: 14px; padding: 6px 0; font-size: 13px; }
+  .cd-hecho { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+  .cd-hecho li { display: flex; gap: 10px; }
+  .cd-hecho li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .cd-hecho .ic { flex: none; margin-top: 2px; color: var(--estado-hecho-tinta); }
+  .cd-hecho small { font-size: 13px; color: var(--muted); }
+  .cd-dia { padding: 14px 0; border-top: var(--borde-fino) solid var(--line); }
+  .cd-dia h4 { margin: 0 0 8px; font-size: 14px; }
+  .cd-dia h4::first-letter { text-transform: uppercase; }
+  .cd-dia .cd-hecho { margin: 0; }
+  .np .cd-dia .cd-nota { margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--celeste); font-size: 14px; line-height: 1.45; color: var(--text); text-align: left; }
   html.modo-proyectos .jor-prueba { display: none; }
 
   /* ---- La pista, una sola vez arriba ---- */

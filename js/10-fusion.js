@@ -240,6 +240,14 @@ function fusionarEstados(a, b, bEsMasNuevo) {
     out.settings.modoProyectos = (y.t || 0) > (x.t || 0) ? y : x;
   }
 
+  /* La bitácora (js/05e-proyectos.js): cada día por su lado, y de un mismo día
+     gana la nota escrita más tarde. */
+  if (base.bitacora || otro.bitacora) {
+    const x = otro.bitacora || {}, y = base.bitacora || {};
+    out.bitacora = Object.assign({}, x, y);
+    Object.keys(x).forEach(d => { if (y[d] && ((x[d] || {}).t || 0) > (y[d].t || 0)) out.bitacora[d] = x[d]; });
+  }
+
   /* Lo que ya se VIO, también: una tarjeta vista en un dispositivo está vista
      en todos. `ui` y `settings` salen enteros del lado más nuevo, así que la
      marca de «ya me presentaron las ramas de proyecto» puesta en el teléfono

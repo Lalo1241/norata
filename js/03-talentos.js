@@ -88,7 +88,8 @@ function vistaRama(b) {
    Mismos umbrales de siempre: 45 días con menos del 60% es estancado, 21 es
    enfriándose. */
 function saludDeNodo(p) {
-  if (!esNodoEnProyecto(p)) return null;
+  // Con el modo proyectos se pregunta cómo seguir, no se marca atraso (js/05e-proyectos.js)
+  if (!esNodoEnProyecto(p) || modoProyectos()) return null;
   const st = perkStatus(p);
   if (st === "completed" || st === "dropped" || st === "paused" || st === "locked") return null;
   const ult = p.lastActivity || p.startDate || p.createdAt;
@@ -509,6 +510,16 @@ async function lograrNodo(id) {
    CONGELA el plazo: al retomar, la fecha límite se corre los días pausados,
    igual que dentro de una caja del ático. Soltar no es fallar: no quita nada
    y se retoma cuando quieras. */
+/* Desde «Tu proyecto de hoy» no hay ficha que repintar —sin nodo abierto,
+   `renderPerkDetail` se va a Ramas— ni un «Retomar» a la vista: ahí se repinta
+   el Resumen y el aviso lleva el regreso. */
+function trasMoverNodo(p, enFicha, enHoy) {
+  save();
+  renderTree();
+  if (document.querySelector("#view-perk.active")) { renderPerkDetail(); toast(enFicha, "hecho"); return; }
+  renderSummary();
+  toast(enHoy, "hecho", { label: tx("Deshacer"), onclick: `retomarNodo('${enJS(p.id)}')` });
+}
 function pausarNodo(id) {
   const p = state.perks.find(x => x.id === id);
   if (!p || p.status === "completed") return;
@@ -516,8 +527,7 @@ function pausarNodo(id) {
   p.pausadoEl = todayKey();
   p.history = p.history || [];
   p.history.unshift({ date: todayKey(), at: stamp(), event: tx("En pausa") });
-  save(); renderPerkDetail(); renderTree();
-  toast(T`«${p.name}» en pausa. No cuenta como estancado.`, "hecho");
+  trasMoverNodo(p, T`«${p.name}» en pausa. No cuenta como estancado.`, T`«${p.name}» en pausa`);
 }
 function soltarNodo(id) {
   const p = state.perks.find(x => x.id === id);
@@ -526,8 +536,7 @@ function soltarNodo(id) {
   if (!p.pausadoEl) p.pausadoEl = todayKey();
   p.history = p.history || [];
   p.history.unshift({ date: todayKey(), at: stamp(), event: tx("Soltado") });
-  save(); renderPerkDetail(); renderTree();
-  toast(T`«${p.name}» soltado. Sigue aquí por si vuelves.`, "hecho");
+  trasMoverNodo(p, T`«${p.name}» soltado. Sigue aquí por si vuelves.`, T`«${p.name}» soltado`);
 }
 function retomarNodo(id) {
   const p = state.perks.find(x => x.id === id);
@@ -540,7 +549,8 @@ function retomarNodo(id) {
   p.lastActivity = todayKey();
   p.history = p.history || [];
   p.history.unshift({ date: todayKey(), at: stamp(), event: tx("Retomado") });
-  save(); renderPerkDetail(); renderTree();
+  save(); renderTree();
+  if (document.querySelector("#view-perk.active")) renderPerkDetail(); else renderSummary();
   toast(T`«${p.name}» retomado`, "hecho");
 }
 

@@ -297,22 +297,164 @@ function otroProyectoHTML(p) {
     <em>${tx("Elegir")}</em></button>`;
 }
 
+/* ---- Regresar sin culpa (0.7.227) ----
+   Un proyecto quieto varios días no se marca en rojo: se pregunta cómo quieres
+   seguir, con tres salidas a la mano —una etapa más chica, pausarlo o soltarlo—.
+   Por eso con el modo puesto no existe «Estancado» (`saludDeNodo`).
+
+     - **Se pregunta por UNO a la vez**, y antes por el de arriba. Quien vuelve
+       de dos semanas fuera los tiene todos quietos, y una lista de atrasos es
+       lo que hace cerrar la app (`ATENCION_TOPE`, js/05-resumen.js).
+     - Dedicarle tiempo también es moverlo, y `lastActivity` no se entera del
+       Pomodoro ni de la misión conectada: por eso se miran los tres.
+     - «Seguir igual» calla la pregunta otros tantos días (`sigueEl`). */
+const VARIOS_DIAS = 5;
+function diasQuieto(p) {
+  const m = p.puente && p.puente.mision && state.missions.find(x => x.id === p.puente.mision);
+  const ult = ((state.jornada || {}).registro || []).filter(r => r.ref && r.ref.id === p.id).map(r => r.fecha)
+    .concat(Object.keys((m && m.log) || {}), p.lastActivity, p.startDate, p.createdAt).filter(Boolean).sort().pop();
+  return ult ? daysBetween(ult, todayKey()) : 0;
+}
+function proyectoPorDecidir(ns, arriba) {
+  const run = (state.jornada || {}).run, quietos = ns.filter(p => {
+    const st = perkStatus(p);
+    return (st === "active" || (st === "available" && !(p.cost > 0))) && diasQuieto(p) >= VARIOS_DIAS
+      && !(p.sigueEl && daysBetween(p.sigueEl, todayKey()) < VARIOS_DIAS)
+      && !(run && run.ref && run.ref.id === p.id && run.fase !== "listo");
+  });
+  return quietos.includes(arriba) ? arriba : quietos.sort((a, b) => diasQuieto(b) - diasQuieto(a))[0] || null;
+}
+function vueltaHTML(p) {
+  const fila = (ic, t, nota, fn) => `<button type="button" class="ph-fila" onclick="${fn}('${enJS(p.id)}')">${icon(ic, 18)}<span><b>${t}</b><span>${nota}</span></span></button>`;
+  return `<section class="panel ph-vuelta"><h3>${tx("¿Cómo quieres seguir?")}</h3>
+    <button type="button" class="ph-cab" onclick="openPerk('${enJS(p.id)}')">${aroDeProyecto(p, 42)}
+      <span><b>${escapeHtml(p.name)}</b><span>${T`Van ${diasQuieto(p)} días desde la última vez`}</span></span></button>
+    <div class="ph-salidas">
+    ${etapaDeHoy(p) ? fila("plant", tx("Con una etapa más chica"), tx("Algo de 5 o 10 minutos para empezar"), "etapaMasChica") : ""}
+    ${fila("luna", tx("Pausar"), tx("Sale de aquí hasta que lo retomes"), "pausarNodo")}
+    ${fila("puerta", tx("Soltar"), tx("Queda guardado por si un día vuelves"), "soltarNodo")}</div>
+    <button type="button" class="ph-mas" onclick="seguirIgual('${enJS(p.id)}')">${tx("Seguir igual")}</button></section>`;
+}
+async function etapaMasChica(id) {
+  siguienteEtapa(id, await askText(tx("¿Qué es lo más chico que harías hoy?"), "", tx("Agregar"), tx("Por ejemplo: abrirlo y ver dónde te quedaste."), 80) || "", true);
+}
+function seguirIgual(id) {
+  const p = state.perks.find(x => x.id === id);
+  if (!p) return;
+  p.sigueEl = todayKey();
+  save();
+  pintarProyectosHoy();
+  const el = document.querySelector("#proyectos-hoy .ph-ahora");
+  if (el) el.focus({ preventScroll: true });
+}
+
+/* ---- El cierre del día y la bitácora (0.7.227) ----
+   Al terminar se ve lo que hiciste y se deja una nota para mañana, que es lo
+   primero que sale al abrir al día siguiente: así mañana no se empieza de cero.
+
+     - **Lo hecho se CUENTA, no se guarda**: sale de las etapas, del Pomodoro y
+       de las misiones. Un día sin cerrar también está en la bitácora.
+     - Solo se guarda la nota, por día y con su hora:
+       `state.bitacora["2026-12-29"] = { nota, t }`. Al fusionar gana la más
+       nueva de cada día (js/10-fusion.js).
+     - Antes de las 5 se cierra AYER, si algo hiciste y no lo cerraste: a quien
+       trabaja de noche el día no se le acaba a las doce. */
+const NOTA_MAX = 300;
+function bitacora() {
+  const dias = {}, de = d => dias[d] || (dias[d] = { etapas: [], min: 0, misiones: [], nota: "" });
+  state.perks.forEach(p => (p.steps || []).forEach(s => {
+    if (s.done && s.at) de(todayKey(new Date(s.at))).etapas.push({ name: s.name, de: p.name });
+  }));
+  ((state.jornada || {}).registro || []).forEach(r => {
+    if (r.min > 0 && !r.abandono && r.tipo !== "sueno" && r.tipo !== "respiro") de(r.fecha).min += r.min;
+  });
+  (state.missions || []).forEach(m => Object.keys(m.log || {}).forEach(d => { if (missionDone(m, d)) de(d).misiones.push(m.name); }));
+  Object.entries(state.bitacora || {}).forEach(([d, c]) => { if (c && c.nota) de(d).nota = c.nota; });
+  return dias;
+}
+function diaDeCierre(dias) {
+  const ayer = addDaysKey(todayKey(), -1);
+  return hourNow() < 5 && dias[ayer] && !(state.bitacora || {})[ayer] ? ayer : todayKey();
+}
+/* La última nota que dejaste, hasta que la leas o cierres otro día. */
+function notaDeAntes() {
+  const b = state.bitacora || {}, d = Object.keys(b).sort().pop();
+  return d && d < todayKey() && hourNow() >= 5 && b[d] && b[d].nota && !b[d].leida ? { d, nota: b[d].nota } : null;
+}
+function fechaDeBitacora(d) { return keyToDate(d).toLocaleDateString(localeActual(), { weekday: "long", day: "numeric", month: "long" }); }
+function cuentaDelDia(h) {
+  const n = h.etapas.length, m = h.misiones.length;
+  return [n && (n === 1 ? tx("1 etapa") : T`${n} etapas`), h.min && T`${jHorasTxt(h.min)} de foco`, m && (m === 1 ? tx("1 misión") : T`${m} misiones`)].filter(Boolean).join(" · ");
+}
+function hechoHTML(h) {
+  const li = (ic, t) => `<li>${icon(ic, 15)}<span>${t}</span></li>`;
+  const filas = h.etapas.map(e => li("check", `${escapeHtml(e.name)} <small>${escapeHtml(e.de)}</small>`))
+    .concat(h.min ? li("reloj", T`${jHorasTxt(h.min)} de foco`) : [], h.misiones.length ? li("target", h.misiones.map(escapeHtml).join(", ")) : []);
+  return filas.length ? `<ul class="cd-hecho">${filas.join("")}</ul>` : "";
+}
+function notaDeAntesHTML() {
+  const n = notaDeAntes();
+  return n ? `<div class="pista-ramas ph-pista"><span><b>${daysBetween(n.d, todayKey()) === 1 ? tx("Tu nota de ayer") : T`Tu nota del ${fechaDeBitacora(n.d)}`}</b> ${escapeHtml(n.nota)}</span>
+    <button type="button" onclick="notaLeida('${enJS(n.d)}')">${tx("Entendido")}</button></div>` : "";
+}
+function notaLeida(d) {
+  const c = (state.bitacora || {})[d];
+  if (!c) return;
+  Object.assign(c, { leida: true, t: Date.now() });
+  save();
+  pintarProyectosHoy();
+}
+function cierreHTML() {
+  const dias = bitacora(), d = diaDeCierre(dias), c = (state.bitacora || {})[d], cuenta = dias[d] ? cuentaDelDia(dias[d]) : "";
+  if (!Object.keys(dias).length && !state.perks.some(esNodoEnProyecto)) return "";
+  return `<section class="panel ph-cierre"><div>
+      <h3>${c ? tx("Día cerrado") : d === todayKey() ? tx("Cierre del día") : tx("Cierre de ayer")}</h3>
+      ${cuenta || !c ? `<p>${cuenta || tx("Al terminar, deja aquí una nota para mañana.")}</p>` : ""}
+      ${c && c.nota ? `<p class="cd-nota"><b>${tx("Para mañana:")}</b> ${escapeHtml(c.nota)}</p>` : ""}</div>
+    <div class="ph-dos">${Object.keys(dias).length ? `<button type="button" class="btn btn-linea" onclick="verBitacora()">${tx("Ver bitácora")}</button>` : ""}
+      <button type="button" class="btn btn-soft" onclick="cerrarElDia()">${c ? tx("Editar nota") : tx("Cerrar el día")}</button></div></section>`;
+}
+async function cerrarElDia() {
+  const dias = bitacora(), d = diaDeCierre(dias), c = (state.bitacora || {})[d], hecho = dias[d] ? hechoHTML(dias[d]) : "";
+  const espera = askHtml(`<div class="np"><b class="np-t">${d === todayKey() ? tx("Cierre del día") : tx("Cierre de ayer")}</b>
+    ${hecho || `<p class="mm-etapa">${tx("Hoy no hay nada apuntado. Con tu nota para mañana basta.")}</p>`}
+    <label class="field"><span>${tx("Una nota para mañana")}</span><textarea id="cd-nota" rows="3" maxlength="${NOTA_MAX}" placeholder="${escapeAttr(tx("Por dónde quieres empezar"))}"
+      oninput="document.getElementById('cd-cuenta').textContent=this.value.length+' / ${NOTA_MAX}'">${escapeHtml((c && c.nota) || "")}</textarea>
+      <span class="modal-cuenta" id="cd-cuenta">${((c && c.nota) || "").length} / ${NOTA_MAX}</span></label></div>`, c ? tx("Guardar") : tx("Cerrar el día"));
+  if (!await espera) return;
+  const nota = limpiarLibre((document.getElementById("cd-nota") || {}).value).slice(0, NOTA_MAX);
+  state.bitacora = Object.assign({}, state.bitacora, { [d]: { nota, t: Date.now() } });
+  save();
+  pintarProyectosHoy();
+}
+/* shortcut: los últimos 30 días con algo; si un día se queda corto, pedir más de aquí. */
+function verBitacora() {
+  const dias = bitacora(), hoy = todayKey();
+  const ks = Object.keys(dias).filter(k => k <= hoy).sort().reverse().slice(0, 30);
+  askBase(`<div class="np"><b class="np-t">${tx("Bitácora")}</b>${ks.map(k => `<section class="cd-dia">
+    <h4>${k === hoy ? tx("Hoy") : daysBetween(k, hoy) === 1 ? tx("Ayer") : fechaDeBitacora(k)}</h4>${hechoHTML(dias[k])}
+    ${dias[k].nota ? `<p class="cd-nota">${escapeHtml(dias[k].nota)}</p>` : ""}</section>`).join("")}</div>`, true, tx("Cerrar"), false, false, null, { soloOk: true });
+}
+
 function pintarProyectosHoy() {
   const el = document.getElementById("proyectos-hoy");
   if (!el) return;
   if (!modoProyectos() || !moduloUsable("tree")) { el.innerHTML = ""; return; }
-  const ns = proyectosDeHoy();
+  const ns = proyectosDeHoy(), pausados = state.perks.filter(p => esNodoEnProyecto(p) && perkStatus(p) === "paused");
+  // Lo pausado sale de aquí, pero no de la vista: sin este renglón nadie se acuerda de retomarlo
+  const enPausa = pausados.length ? `<button type="button" class="ph-mas" onclick="${pausados.length === 1 ? `openPerk('${enJS(pausados[0].id)}')` : "showView('tree')"}">${
+    pausados.length === 1 ? tx("1 en pausa") : T`${pausados.length} en pausa`}</button>` : "";
   if (!ns.length) {
-    el.innerHTML = `<section class="panel ph-ahora"><h3>${tx("Empieza por aquí")}</h3>
+    el.innerHTML = notaDeAntesHTML() + `<section class="panel ph-ahora ph-sola"><h3>${tx("Empieza por aquí")}</h3>
       <p class="ph-paso">${tx("¿Qué quieres sacar adelante?")}</p>
       <p class="settings-note">${tx("Escribe un proyecto tuyo y lo primero que harías. Con eso basta para empezar.")}</p>
-      <button type="button" class="btn btn-primary btn-block" onclick="agregarProyecto()">${tx("Agregar un proyecto")}</button></section>`;
+      <button type="button" class="btn btn-primary btn-block" onclick="agregarProyecto()">${tx("Agregar un proyecto")}</button>${enPausa}</section>` + cierreHTML();
     return;
   }
-  const p = proyectoDeArriba(ns), otros = ns.filter(x => x !== p);
-  el.innerHTML = ahoraHTML(p) + `<section class="panel ph-otros">
+  const p = proyectoDeArriba(ns), otros = ns.filter(x => x !== p), decide = proyectoPorDecidir(ns, p);
+  el.innerHTML = notaDeAntesHTML() + ahoraHTML(p) + (decide ? vueltaHTML(decide) : "") + `<section class="panel ph-otros">
     ${otros.length ? `<h3>${tx("Tus otros proyectos")}</h3>${otros.map(otroProyectoHTML).join("")}` : ""}
-    <button type="button" class="ph-mas" onclick="agregarProyecto()">+ ${tx("Agregar un proyecto")}</button></section>`;
+    <button type="button" class="ph-mas" onclick="agregarProyecto()">+ ${tx("Agregar un proyecto")}</button>${enPausa}</section>` + cierreHTML();
   playRings(el);
 }
 
@@ -340,11 +482,16 @@ function marcarEtapaDeHoy(id, sid) {
   if (el) el.focus({ preventScroll: true });
 }
 
-function siguienteEtapa(id, texto) {
+/* `chica` va ANTES de la que tocaba y trae sus minutos: es para empezar hoy. */
+function siguienteEtapa(id, texto, chica) {
   const p = state.perks.find(x => x.id === id), name = texto.trim();
   if (!p || !name) return;
   empezarSinPlan(p);
-  p.steps = (p.steps || []).concat({ id: uid(), name, done: false, at: null });
+  p.steps = p.steps || [];
+  const s = { id: uid(), name, done: false, at: null }, i = chica ? p.steps.findIndex(x => !x.done) : -1;
+  if (chica) s.momento = { min: 10, t: Date.now() };
+  p.steps.splice(i < 0 ? p.steps.length : i, 0, s);
+  p.lastActivity = todayKey();
   p.history.unshift({ date: todayKey(), at: stamp(), event: `Etapa añadida: ${name}` });
   state.ui.proyArriba = id;
   save();

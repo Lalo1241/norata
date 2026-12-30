@@ -679,6 +679,36 @@
       }
     },
     {
+      "id": "cierre-del-dia",
+      "version": "0.7.227",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "mejora",
+      "toca": [
+        "Resumen",
+        "Ramas"
+      ],
+      "titulo": "Cierra el día y vuelve sin culpa",
+      "resumen": "Al terminar ves lo que hiciste y te dejas una nota, que es lo primero que lees al abrir Norata mañana.",
+      "puntos": [
+        "La bitácora junta tus días: etapas, tiempo de foco, misiones y notas.",
+        "Si un proyecto lleva cinco días sin moverse, Norata te pregunta cómo quieres seguir: con una etapa más chica, en pausa o soltándolo.",
+        "Pregunta por un solo proyecto a la vez.",
+        "Es del modo proyectos, que se enciende en Ajustes → Mis módulos."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "Wrap up your day and come back guilt-free",
+        "resumen": "When you're done you see what you did and leave yourself a note. It's the first thing you read when you open Norata tomorrow.",
+        "puntos": [
+          "The log gathers your days: stages, focus time, missions and notes.",
+          "If a project hasn't moved in five days, Norata asks how you want to continue: with a smaller stage, on pause, or by letting it go.",
+          "It asks about one project at a time.",
+          "It's part of projects mode, which you turn on in Settings → My modules."
+        ]
+      }
+    },
+    {
       "id": "etapas-con-momento",
       "version": "0.7.226",
       "fecha": "2026-12-29",

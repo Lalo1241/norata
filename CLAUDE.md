@@ -1346,6 +1346,12 @@ aparte. Lo que muerde:
 - **El recordatorio de una etapa es una alarma de la rueda** (`etapasAgenda`):
   una entrada de agenda sin `tipo`, que es lo que cualquier APK sabe pintar.
   Solo la de la etapa que toca, siete días con su `fecha`.
+- **Un proyecto quieto no se marca en rojo: se pregunta cómo seguir** (0.7.227).
+  `saludDeNodo` contesta `null` con el modo puesto, así que «Estancado» no sale en
+  ninguna pantalla; en su lugar, `proyectoPorDecidir` ofrece las tres salidas, por
+  UN proyecto a la vez. Nunca una lista de atrasos.
+- **La bitácora se cuenta** (`bitacora()`), de las etapas, el Pomodoro y las
+  misiones. Lo único guardado es la nota: `state.bitacora[día] = { nota, t }`.
 
 Algo nuevo que hable de nivel, racha o expedición se calla con el modo puesto.
 Qué filas salen se comprueba con `node herramientas/comprobar-proyectos.js`.

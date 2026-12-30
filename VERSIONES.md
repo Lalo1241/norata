@@ -318,6 +318,35 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.227 · 29 dic 2026
+
+**El cierre del día y «regresar sin culpa».** Es la quinta etapa de «Norata para
+Eduardo»: «si dejo un proyecto varios días, me ofrece una etapa más chica, pausarlo o
+soltarlo». Solo con el modo proyectos.
+
+- **El cierre**: una franja en el Resumen con lo que llevas hoy y un botón. Al cerrar
+  dejas una nota para mañana, y es lo primero que sale al abrir al día siguiente,
+  hasta que la lees o cierras otro día. De madrugada (antes de las 5) se cierra ayer.
+- **La bitácora se cuenta, no se guarda.** Etapas, foco y misiones salen de donde ya
+  estaban, así que un día sin cerrar también aparece. Lo único nuevo en los datos es la
+  nota, por día y con su hora (`state.bitacora`), y al sincronizar gana la más nueva de
+  cada día.
+- **El regreso**: a los cinco días sin moverse, una tarjeta pregunta cómo quieres
+  seguir. Una etapa más chica va ANTES de la que tocaba y trae diez minutos; pausar y
+  soltar son los de la ficha, con «Deshacer»; «Seguir igual» calla la pregunta otros
+  cinco días. Se pregunta por uno a la vez, y dedicarle tiempo también es moverlo.
+- **Con el modo puesto ya no existe «Estancado»** ni «Enfriándose», en ninguna pantalla.
+- Lo pausado sale de los proyectos de hoy pero deja su renglón («1 en pausa»), o nadie
+  se acordaría de retomarlo.
+
+La pregunta empezó dentro de la tarjeta de arriba. En la computadora la alargaba y
+dejaba media pantalla vacía al lado, así que va en su propia franja.
+
+**Comprobado** en el navegador a 360, 375, 768, 1280 y 1920, de día y de noche, en
+inglés, en Averno, sin datos, con textos larguísimos y sin Pomodoro.
+`herramientas/comprobar-proyectos.js` repite las reglas y la unión de dos
+dispositivos. **Sin probar en un teléfono de verdad.** Sin SQL y sin otro APK.
+
 ### 0.7.226 · 29 dic 2026
 
 **Etapas con momento.** «Al terminar de comer, 25 minutos de la portada»: cada etapa

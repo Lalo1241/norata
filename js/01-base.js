@@ -48,7 +48,7 @@
      3. `CACHE` en sw.js, que lleva el mismo número: es lo que obliga a los
         dispositivos ya instalados a soltar la copia vieja.
    Y la línea que lo cuenta, en VERSIONES.md. */
-const VERSION = "0.7.226";
+const VERSION = "0.7.227";
 const VERSION_FECHA = "29 dic 2026";
 
 /* ---- La web de fuera, en UN solo sitio ----
