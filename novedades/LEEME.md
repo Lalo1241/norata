@@ -126,6 +126,18 @@ la Play Store (`"version": "1.0"`, `"hito": "1.0"`). Eduardo pidió para ellos
 - **La etiqueta «Alpha» del número de versión cambia sola**: `0.8` y siguientes
   dicen «Beta», y en la `1.0` desaparece (`pintarVersion`, `js/11-arranque.js`).
 
+## Pocas, y no todas con recorrido
+
+Regla de Eduardo (30 dic 2026), al ver ocho por aprobar: «8 anuncios es mucho».
+
+- **El recorrido con capturas es solo para lo destacado.** Lo que creció en
+  varias versiones se cuenta en UNA ficha, en la versión donde quedó completo
+  (Modo proyectos: de la 0.7.218 a la 0.7.228, en la 0.7.228).
+- **Lo demás es un parche**: una ficha con `"sitio": true`, sin `pasos` ni
+  imágenes, que junta los arreglos de varias versiones. La app ya le da su
+  tarjeta sencilla.
+- Las fichas que quedan dentro de otra se aprueban sin `sitio` y no salen.
+
 ## Los pasos: lo que se ve en la app (0.7.229)
 
 Eduardo eligió esta forma sobre un boceto: la ventana enseña cada cambio en su

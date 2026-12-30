@@ -682,7 +682,7 @@
       "id": "habilidad-en-ingles",
       "version": "0.7.230",
       "fecha": "2026-12-30",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "arreglo",
       "toca": [
         "Misiones",
@@ -714,7 +714,7 @@
       "id": "novedades-recorrido",
       "version": "0.7.229",
       "fecha": "2026-12-30",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "mejora",
       "toca": [
         "Ajustes"
@@ -734,40 +734,115 @@
       }
     },
     {
-      "id": "conector-claude",
+      "id": "modo-proyectos",
       "version": "0.7.228",
       "fecha": "2026-12-30",
-      "estado": "borrador",
-      "clase": "mejora",
+      "estado": "publicado",
+      "clase": "expansion",
       "toca": [
         "Resumen",
-        "Misiones"
+        "Ramas",
+        "Pomodoro",
+        "Habilidades",
+        "Ajustes"
       ],
-      "titulo": "Conecta Claude con Norata",
-      "resumen": "Pídele a Claude que arme el plan de un proyecto o que te cuente cómo va tu semana, y aparece en Norata.",
+      "titulo": "Modo proyectos: abres Norata y ya sabes qué sigue",
+      "resumen": "Escribes un proyecto y lo primero que harías. Esa etapa queda arriba del Resumen, y cuando la marcas aparece la que sigue.",
       "puntos": [
-        "Claude ve tus misiones, tus proyectos y tu bitácora. Puede marcar lo que hiciste y agregar proyectos, etapas, misiones y notas.",
-        "Borrar y cambiar nombres sigue siendo solo tuyo.",
-        "Lo que haga se guarda la próxima vez que abras Norata.",
-        "Se conecta con una clave que creas y quitas en Ajustes → Conexiones, con el modo proyectos encendido."
+        "«Dedicarle 25 min» pone el reloj de una vez. Si cuesta empezar, «Solo 5 min».",
+        "Eliges cuándo le toca a cada etapa y, si le pones hora, Norata te lo recuerda.",
+        "Al cerrar el día te dejas una nota, que es lo primero que lees al abrir Norata mañana.",
+        "Claude puede armar el plan de un proyecto o contarte cómo va tu semana. Se conecta en Ajustes → Conexiones.",
+        "Se enciende en Ajustes → Mis módulos."
       ],
       "retoques": [],
       "en": {
-        "titulo": "Connect Claude to Norata",
-        "resumen": "Ask Claude to plan a project or tell you how your week is going, and it shows up in Norata.",
+        "titulo": "Projects mode: open Norata and you know what's next",
+        "resumen": "Write down a project and the first thing you'd do. That stage sits at the top of your Summary, and once you mark it, the next one shows up.",
         "puntos": [
-          "Claude sees your missions, projects and log. It can check off what you did and add projects, stages, missions and notes.",
-          "Deleting and renaming is still yours alone.",
-          "Whatever it does is saved the next time you open Norata.",
-          "It connects with a key you create and remove in Settings → Connections, with projects mode turned on."
-        ]
-      }
+          "“Spend 25 min on it” starts the timer right away. If getting started is hard, “Just 5 min”.",
+          "You pick when each stage gets its turn and, if you set a time, Norata reminds you.",
+          "When you wrap up your day you leave yourself a note. It's the first thing you read when you open Norata tomorrow.",
+          "Claude can plan a project or tell you how your week is going. Connect it in Settings → Connections.",
+          "Turn it on in Settings → My modules."
+        ],
+        "corto": "Write down a project and Norata tells you what's next. Turn it on in Settings → My modules."
+      },
+      "imagen": {
+        "src": "novedades/img/0.7.228-modo-proyectos.jpg",
+        "alt": "El Resumen en modo proyectos: arriba, «Renovar la cocina» con su etapa de ahora, «Ordenar alacena», y los botones «Dedicarle 25 min», «Solo 5 min» y «Marcar hecha».",
+        "en": {
+          "alt": "The Summary in projects mode: at the top, the “Renovar la cocina” project with its current stage and the buttons to spend 25 minutes on it, just 5, or mark it as done."
+        }
+      },
+      "banner": {
+        "foco": "50% 22%"
+      },
+      "corto": "Escribe un proyecto y Norata te dice qué sigue. Se enciende en Ajustes → Mis módulos.",
+      "portada": {
+        "clip": "novedades/img/0.7.228-portada",
+        "quieto": true,
+        "en": {
+          "clip": "novedades/img/0.7.228-portada-en"
+        }
+      },
+      "pasos": [
+        {
+          "icono": "check",
+          "titulo": "Una cosa a la vez",
+          "texto": "La etapa que toca queda arriba del Resumen. La marcas, sube la habilidad que practicas y aparece la siguiente. En Android también desde su widget.",
+          "clip": "novedades/img/0.7.228-hoy",
+          "foco": "0%",
+          "en": {
+            "titulo": "One thing at a time",
+            "texto": "The current stage sits at the top of your Summary. Mark it, the skill you're practicing goes up and the next stage shows up. On Android, its widget does it too.",
+            "clip": "novedades/img/0.7.228-hoy-en"
+          }
+        },
+        {
+          "icono": "reloj",
+          "titulo": "Decide cuándo le toca",
+          "texto": "«Al terminar de comer, 45 minutos». Lo dices una vez, y si le pones hora, Norata te lo recuerda.",
+          "clip": "novedades/img/0.7.228-cuando",
+          "foco": "0%",
+          "en": {
+            "titulo": "Pick when it's up",
+            "texto": "“Right after lunch, 45 minutes.” Say it once, and if you set a time, Norata reminds you.",
+            "clip": "novedades/img/0.7.228-cuando-en"
+          }
+        },
+        {
+          "icono": "luna",
+          "titulo": "Cierra el día",
+          "texto": "Ves lo que hiciste y te dejas una nota para mañana. Si un proyecto lleva cinco días sin moverse, Norata te pregunta cómo quieres seguir.",
+          "clip": "novedades/img/0.7.228-cierre",
+          "foco": "0%",
+          "en": {
+            "titulo": "Wrap up your day",
+            "texto": "You see what you did and leave yourself a note for tomorrow. If a project hasn't moved in five days, Norata asks how you want to continue.",
+            "clip": "novedades/img/0.7.228-cierre-en"
+          }
+        },
+        {
+          "icono": "key",
+          "titulo": "Pídeselo a Claude",
+          "texto": "Que arme el plan de un proyecto o te cuente cómo va tu semana. Se conecta en Ajustes → Conexiones; borrar y cambiar nombres sigue siendo solo tuyo.",
+          "clip": "novedades/img/0.7.228-claude",
+          "foco": "0%",
+          "quieto": true,
+          "en": {
+            "titulo": "Ask Claude",
+            "texto": "Have it plan a project or tell you how your week is going. Connect it in Settings → Connections; deleting and renaming is still yours alone.",
+            "clip": "novedades/img/0.7.228-claude-en"
+          }
+        }
+      ]
     },
     {
       "id": "cierre-del-dia",
       "version": "0.7.227",
       "fecha": "2026-12-29",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "mejora",
       "toca": [
         "Resumen",
@@ -797,7 +872,7 @@
       "id": "etapas-con-momento",
       "version": "0.7.226",
       "fecha": "2026-12-29",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "mejora",
       "toca": [
         "Resumen",
@@ -901,11 +976,12 @@
       "id": "parche-proyectos",
       "version": "0.7.220",
       "fecha": "2026-12-29",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "arreglo",
+      "sitio": true,
       "toca": [
-        "Resumen",
         "Widgets",
+        "Resumen",
         "Android"
       ],
       "titulo": "Un parche de detalles",
@@ -914,7 +990,22 @@
         "En la computadora, el Resumen y la ficha de cada proyecto se acomodan mejor.",
         "Una etapa marcada en un dispositivo y desmarcada en otro ya no te mueve el XP de más."
       ],
-      "retoques": [],
+      "retoques": [
+        {
+          "version": "0.7.229",
+          "texto": "Las novedades se recorren paso a paso, con la app en movimiento.",
+          "en": {
+            "texto": "What's new goes step by step, with the app in motion."
+          }
+        },
+        {
+          "version": "0.7.230",
+          "texto": "Al crear una misión en inglés, su habilidad también llega propuesta.",
+          "en": {
+            "texto": "In English, a new mission comes with its skill suggested too."
+          }
+        }
+      ],
       "en": {
         "titulo": "A patch of details",
         "resumen": "What you mark on a widget is saved even if you close the app right away, and you can now export your backup from Android.",
@@ -928,7 +1019,7 @@
       "id": "widget-proyecto",
       "version": "0.7.219",
       "fecha": "2026-12-29",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "mejora",
       "toca": [
         "Widgets",
@@ -951,10 +1042,10 @@
       }
     },
     {
-      "id": "modo-proyectos",
+      "id": "modo-proyectos-inicio",
       "version": "0.7.218",
       "fecha": "2026-12-29",
-      "estado": "borrador",
+      "estado": "publicado",
       "clase": "expansion",
       "toca": [
         "Resumen",
@@ -979,7 +1070,8 @@
           "Every stage raises the skill you're practicing, and in this mode it never drops.",
           "Turn it on in Settings → My modules."
         ]
-      }
+      },
+      "sitio": false
     },
     {
       "id": "tiempo-una-forma",
