@@ -1000,7 +1000,8 @@
           "Once-a-month missions: pick the day on a calendar, and it stays on your list until you complete it or the month ends.",
           "“Remind me”: a reminder at the time you choose, one for each time if it repeats during the day. Never while you sleep, and if you already did it, it stays quiet.",
           "In the Android app, with Health Connect permission, your steps, workouts or sleep can complete the mission for you. Your health data stays on your phone. It's in Alpha."
-        ]
+        ],
+        "corto": "Every detail comes with a suggestion, and you change it with a tap."
       },
       "imagen": {
         "src": "novedades/img/0.7.213-mision-nueva.jpg",
@@ -1011,7 +1012,66 @@
       },
       "banner": {
         "foco": "50% 50%"
-      }
+      },
+      "corto": "Cada detalle llega con una propuesta, y la cambias de un toque.",
+      "portada": {
+        "clip": "novedades/img/0.7.213-portada",
+        "quieto": true,
+        "en": {
+          "clip": "novedades/img/0.7.213-portada-en"
+        }
+      },
+      "pasos": [
+        {
+          "icono": "lapiz",
+          "titulo": "Escribes y se llena",
+          "texto": "El icono, el color, los días, la habilidad y el XP salen de lo que escribiste.",
+          "clip": "novedades/img/0.7.213-nombre",
+          "foco": "0%",
+          "en": {
+            "titulo": "Type and it fills in",
+            "texto": "The icon, the color, the days and the XP come from what you typed.",
+            "clip": "novedades/img/0.7.213-nombre-en"
+          }
+        },
+        {
+          "icono": "reloj",
+          "titulo": "Una vez al mes",
+          "texto": "Eliges el día en el calendario. La misión se queda en tu lista hasta que la cumplas o termine el mes.",
+          "clip": "novedades/img/0.7.213-mes",
+          "foco": "0%",
+          "en": {
+            "titulo": "Once a month",
+            "texto": "Pick the day on the calendar. The mission stays on your list until you complete it or the month ends.",
+            "clip": "novedades/img/0.7.213-mes-en"
+          }
+        },
+        {
+          "icono": "campana",
+          "titulo": "Te la recuerda a tu hora",
+          "texto": "Un aviso por cada vez que te toca. Si ya la cumpliste o estás durmiendo, no suena.",
+          "clip": "novedades/img/0.7.213-avisa",
+          "foco": "0%",
+          "quieto": true,
+          "en": {
+            "titulo": "Reminders at your time",
+            "texto": "One reminder for each time it's due. If you already did it or you're asleep, it stays quiet.",
+            "clip": "novedades/img/0.7.213-avisa-en"
+          }
+        },
+        {
+          "icono": "movil",
+          "titulo": "Tu teléfono la cumple",
+          "texto": "En la app de Android, con permiso de Health Connect, tus pasos, tus entrenamientos o tu sueño la marcan por ti. Tus datos de salud se quedan en tu teléfono. Está en Alpha.",
+          "clip": "novedades/img/0.7.213-salud",
+          "foco": "0%",
+          "en": {
+            "titulo": "Your phone completes it",
+            "texto": "In the Android app, with Health Connect permission, your steps, workouts or sleep check it off for you. Your health data stays on your phone. It's in Alpha.",
+            "clip": "novedades/img/0.7.213-salud-en"
+          }
+        }
+      ]
     },
     {
       "id": "widget-pomodoro",
@@ -1114,7 +1174,52 @@
       },
       "banner": {
         "foco": "72% 18%"
-      }
+      },
+      "portada": {
+        "clip": "novedades/img/0.7.207-portada",
+        "quieto": true,
+        "en": {
+          "clip": "novedades/img/0.7.207-portada-en"
+        }
+      },
+      "pasos": [
+        {
+          "icono": "reloj",
+          "titulo": "Pausa desde ahí",
+          "texto": "Inicia, pausa o sigue tu tramo sin volver a Norata.",
+          "clip": "novedades/img/0.7.207-reloj",
+          "foco": "0%",
+          "en": {
+            "titulo": "Pause from right there",
+            "texto": "Start, pause or resume your session without going back to Norata.",
+            "clip": "novedades/img/0.7.207-reloj-en"
+          }
+        },
+        {
+          "icono": "check",
+          "titulo": "Tacha tus misiones",
+          "texto": "Lo que cumples baja al final, y arriba queda lo que falta.",
+          "clip": "novedades/img/0.7.207-hoy",
+          "foco": "100%",
+          "en": {
+            "titulo": "Check off your missions",
+            "texto": "What you complete moves to the bottom, so what's left stays on top.",
+            "clip": "novedades/img/0.7.207-hoy-en"
+          }
+        },
+        {
+          "icono": "compass",
+          "titulo": "Ve lo que sigue",
+          "texto": "La siguiente actividad de tu rueda, con su hora.",
+          "clip": "novedades/img/0.7.207-sigue",
+          "quieto": true,
+          "en": {
+            "titulo": "See what's next",
+            "texto": "The next activity on your wheel, with its time.",
+            "clip": "novedades/img/0.7.207-sigue-en"
+          }
+        }
+      ]
     },
     {
       "version": "0.7.206",
@@ -1584,7 +1689,8 @@
           "Your session's countdown in the shade, with a button to pause it.",
           "When each phase ends, it rings even if you closed the app.",
           "Each activity on your wheel rings as it starts, and you start it from the notification."
-        ]
+        ],
+        "corto": "The Pomodoro is the first to notify you, in your world's colors. The Android app isn't open to everyone yet."
       },
       "imagen": {
         "src": "novedades/img/0.7.163-avisos.jpg",
@@ -1640,6 +1746,53 @@
           },
           "tras": 3,
           "pie": "La alarma de una actividad de tu rueda, con Iniciar y En 5 min."
+        }
+      ],
+      "corto": "El Pomodoro es el primero en avisarte, con los tonos de tu mundo. La app de Android todavía no está abierta a todo el público.",
+      "pasos": [
+        {
+          "icono": "reloj",
+          "titulo": "La cuenta, a la vista",
+          "texto": "Está en la cortina de avisos: la ves de reojo, sin abrir nada.",
+          "src": "novedades/img/0.7.163-cuenta-dia-y-noche.jpg",
+          "en": {
+            "titulo": "The countdown, in sight",
+            "texto": "It sits in the notification shade, so you can glance at it without opening anything.",
+            "src": "novedades/img/0.7.163-cuenta-dia-y-noche-en.jpg"
+          }
+        },
+        {
+          "icono": "movil",
+          "titulo": "Pausa desde el aviso",
+          "texto": "La cuenta se detiene y sigues con un toque.",
+          "src": "novedades/img/0.7.163-en-pausa-dia-y-noche.jpg",
+          "en": {
+            "titulo": "Pause from the notification",
+            "texto": "The countdown stops and you resume with one tap.",
+            "src": "novedades/img/0.7.163-en-pausa-dia-y-noche-en.jpg"
+          }
+        },
+        {
+          "icono": "campana",
+          "titulo": "Suena al terminar",
+          "texto": "Te enteras de que acabó la fase aunque hayas cerrado la app.",
+          "src": "novedades/img/0.7.163-fin-de-fase-dia-y-noche.jpg",
+          "en": {
+            "titulo": "It rings when it ends",
+            "texto": "You know the phase is over even if you closed the app.",
+            "src": "novedades/img/0.7.163-fin-de-fase-dia-y-noche-en.jpg"
+          }
+        },
+        {
+          "icono": "bolt",
+          "titulo": "Cada actividad, a su hora",
+          "texto": "Suena al empezar. La inicias desde el aviso o le pides cinco minutos más.",
+          "src": "novedades/img/0.7.163-alarma-dia-y-noche.jpg",
+          "en": {
+            "titulo": "Each activity, on time",
+            "texto": "It rings as it starts. Begin from the notification or ask for five more minutes.",
+            "src": "novedades/img/0.7.163-alarma-dia-y-noche-en.jpg"
+          }
         }
       ]
     },
@@ -2349,7 +2502,8 @@
         "puntos": [
           "Each world's fifth palette is earned with the third rank of its path.",
           "The new ambiences are Copper, Sapphire and Olive, and Dune was remade as a real desert."
-        ]
+        ],
+        "corto": "More colors to dress Norata in, and you can look before you decide."
       },
       "imagenes": [
         {
@@ -2372,6 +2526,51 @@
             "pie": "The same screen in the four new ambiences: Copper, Sapphire, Dune and Olive."
           },
           "pie": "La misma pantalla con los cuatro ambientes nuevos: Cobre, Zafiro, Duna y Oliva."
+        }
+      ],
+      "corto": "Más colores para vestir Norata, y los miras antes de decidir.",
+      "pasos": [
+        {
+          "icono": "compass",
+          "titulo": "Míralas antes de elegir",
+          "texto": "En Mi apariencia ves cada mundo y sus paletas sin tener que activarlo.",
+          "src": "novedades/img/0.7.147-paletas-dia-y-noche-v2.jpg",
+          "en": {
+            "titulo": "Look before you choose",
+            "texto": "In My look you see each world and its palettes without turning it on.",
+            "src": "novedades/img/0.7.147-paletas-dia-y-noche-en.jpg"
+          }
+        },
+        {
+          "icono": "crown",
+          "titulo": "La quinta se gana",
+          "texto": "En Blueprint, Reliquia, Catedral y Averno, cuatro llegan con el mundo. La otra se desbloquea en el tercer rango de su camino.",
+          "grafico": 2,
+          "en": {
+            "titulo": "The fifth is earned",
+            "texto": "In Blueprint, Relic, Cathedral and Inferno, four come with the world. The other unlocks at the third rank of its path."
+          }
+        },
+        {
+          "icono": "brush",
+          "titulo": "Tres ambientes nuevos",
+          "texto": "Cobre, Zafiro y Oliva. Y Duna se rehízo para sentirse como un desierto de verdad.",
+          "src": "novedades/img/0.7.147-ambientes-nuevos-v2.jpg",
+          "en": {
+            "titulo": "Three new ambiences",
+            "texto": "Copper, Sapphire and Olive. And Dune was remade to feel like a real desert.",
+            "src": "novedades/img/0.7.147-ambientes-nuevos-en.jpg"
+          }
+        },
+        {
+          "icono": "sol",
+          "titulo": "Se abren al subir",
+          "texto": "Cada uno tiene su nivel de expedición. Zafiro, además, viene con Norata Pro.",
+          "grafico": 4,
+          "en": {
+            "titulo": "They open as you level up",
+            "texto": "Each one has its expedition level. Sapphire also comes with Norata Pro."
+          }
         }
       ]
     }

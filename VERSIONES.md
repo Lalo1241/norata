@@ -344,8 +344,8 @@ y de día, en español y en inglés, en los cinco mundos y Arcade; la apertura s
 teclado, el dedo, la imagen que no llega y el menos movimiento. **Sin probar en un
 teléfono de verdad ni en el APK**, que pide las capturas a la red. Sin SQL.
 
-**Queda**: las fichas de antes traen el resumen largo, así que en la computadora su
-columna se desplaza. Se arregla escribiéndoles su `corto` y sus `pasos`.
+Las cuatro fichas de antes (0.7.147, 0.7.163, 0.7.207 y 0.7.213) recibieron su `corto` y
+sus `pasos` el 30 dic 2026, sin subir la versión: el JSON se pide a la red al abrir.
 
 ### 0.7.228 · 30 dic 2026
 
