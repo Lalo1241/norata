@@ -679,6 +679,37 @@
       }
     },
     {
+      "id": "etapas-con-momento",
+      "version": "0.7.226",
+      "fecha": "2026-12-29",
+      "estado": "borrador",
+      "clase": "mejora",
+      "toca": [
+        "Resumen",
+        "Ramas",
+        "Pomodoro"
+      ],
+      "titulo": "Decide cuándo le toca a cada etapa",
+      "resumen": "«Al terminar de comer, 25 minutos de la portada». Lo dejas dicho una vez y Norata te lo recuerda a su hora.",
+      "puntos": [
+        "Está en la tarjeta de tu proyecto, debajo de la etapa: «Elegir cuándo».",
+        "El botón de dedicarle un rato toma los minutos de esa etapa.",
+        "Si ese día ya le diste sus minutos, no te avisa.",
+        "Es del modo proyectos, que se enciende en Ajustes → Mis módulos."
+      ],
+      "retoques": [],
+      "en": {
+        "titulo": "Decide when each stage gets its turn",
+        "resumen": "“Right after lunch, 25 minutes on the cover.” Say it once and Norata reminds you when it's time.",
+        "puntos": [
+          "It's on your project card, right below the stage: “Pick a time for it”.",
+          "The button to spend some time on it uses that stage's minutes.",
+          "If you already gave it its minutes that day, there's no reminder.",
+          "It's part of projects mode, which you turn on in Settings → My modules."
+        ]
+      }
+    },
+    {
       "id": "menu-capsula",
       "version": "0.7.223",
       "fecha": "2026-12-29",

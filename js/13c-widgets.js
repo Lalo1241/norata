@@ -194,7 +194,8 @@
   function elDeArriba() {
     return conModo() ? proyectoDeArriba(proyectosVivos()) || null : null;
   }
-  const comoFila = (p) => (s) => ({ id: "etapa|" + p.id + "|" + s.id, n: s.name || "", c: tono(trazo(p.color || "#5fe0b0"), "#5fe0b0"), t: 1, k: s.done ? 1 : 0, de: p.name || "" });
+  const comoFila = (p) => (s) => ({ id: "etapa|" + p.id + "|" + s.id, n: s.name || "", c: tono(trazo(p.color || "#5fe0b0"), "#5fe0b0"), t: 1, k: s.done ? 1 : 0,
+    de: [!s.done && cuandoTxt(momentoDe(s)), p.name].filter(Boolean).join(" · ") });
   /* Lo del widget «Mi proyecto». `pasos` lleva varias por delante para que, al
      marcar una con la app cerrada, salga la siguiente. */
   function proyecto(p) {
@@ -202,12 +203,12 @@
     if (!moduloUsable("tree")) return { vacio: tx("Tus ramas están apagadas"), b: tx("Abrir"), ir: "modulos" };
     if (!p) return { vacio: tx("¿Qué quieres sacar adelante?"), b: tx("Agregar un proyecto"), ir: "proyecto:nuevo" };
     const st = p.steps || [], de = etapasHechasHoy(p), sig = etapasPorHacer(p), c = trazo(p.color || "#5fe0b0");
-    const cfg = Object.assign({ foco: 25 }, (state.jornada || {}).cfg);
+    const cfg = Object.assign({ foco: 25 }, (state.jornada || {}).cfg), min = (momentoDe(sig[0]) || {}).min;
     return {
       id: p.id, n: p.name || "", c: tono(c, "#5fe0b0"), ct: tono(tinta(p.color || "#5fe0b0"), "#5fe0b0"), icono: { dibujo: jIconoDe(p), color: c, forma: "linea" },
       base: st.filter((s) => s.done).length - de.length, t: st.length, pasos: de.concat(sig.slice(0, 8)).map(comoFila(p)),
       fin: sig.length ? tx("Hiciste todas sus etapas. ¿Qué sigue?") : sinEtapaTxt(p),
-      foco: !moduloUsable("jornada") ? "" : cfg.preset === "libre" ? tx("Empezar con reloj") : T`Dedicarle ${cfg.foco} min`,
+      foco: !moduloUsable("jornada") ? "" : cfg.preset === "libre" && !min ? tx("Empezar con reloj") : T`Dedicarle ${min || cfg.foco} min`,
     };
   }
   /* «Por cuidar» habla de lo que baja, y con el modo no baja nada: enseña la

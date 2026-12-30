@@ -81,6 +81,7 @@ function fusionarEtapas(a, b, historia) {
        dos veces y devuelve una; si llega a pasar, hay que casarlas por `at`. */
     if (!prev.dio && s.dio) prev.dio = s.dio;
     if (s.name) prev.name = s.name;
+    if (((s.momento || {}).t || 0) > ((prev.momento || {}).t || 0)) prev.momento = s.momento;   // js/05e-proyectos.js
   });
   /* …salvo que lo último que se apuntó de ella sea que se reabrió: volvía
      marcada, y desmarcarla otra vez le quitaba a la habilidad XP que ya había

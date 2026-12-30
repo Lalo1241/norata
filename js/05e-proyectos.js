@@ -78,6 +78,106 @@ function etapasHechasHoy(p) {
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 
+/* ---- El momento de una etapa (0.7.226) ----
+   «Al terminar de comer, 25 minutos de la portada». Decidir antes cuándo y
+   cuánto quita la decisión de encima en el rato en que cuesta empezar; es la
+   idea del «Después de» de una misión (js/08-formularios.js), en una etapa.
+
+     - Las tres partes son opcionales: el momento (`ancla`, escrito por la
+       persona), los minutos y una hora para recordarla.
+     - **Va EN la etapa y con su hora (`t`)**, y al fusionar gana el más nuevo
+       (js/10-fusion.js): un dispositivo que guardó después sin saber de él lo
+       borraría. Por eso quitarlo deja `{t}` y no nada.
+     - **Solo avisa la etapa que toca.** Las de después llevan el suyo escrito y
+       empiezan a sonar cuando les llega el turno. */
+const MOMENTOS_SUGERIDOS = ["Con el primer café", "Al terminar de comer", "Al llegar a casa", "Después de cenar"];
+function momentoDe(s) {
+  const m = (s && s.momento) || {}, min = Math.round(Number(m.min)) || 0;
+  const r = { ancla: String(m.ancla || "").trim(), min: min > 0 && min <= 180 ? min : 0, hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(m.hora || "") ? m.hora : "" };
+  return r.ancla || r.min || r.hora ? r : null;
+}
+/* Cuándo, sin los minutos: lo que se escribió o, si solo hay hora, la hora. */
+function cuandoTxt(m) { return !m ? "" : m.ancla || (m.hora ? jH12(amMin(m.hora)) : ""); }
+function momentoTxt(m) {
+  const junto = t => t.replace(/ /g, "\u00a0");   // «45 min» no se parte en dos renglones
+  return [m.ancla, m.hora && junto(jH12(amMin(m.hora))), m.min && junto(T`${m.min} min`)].filter(Boolean).join(" · ");
+}
+
+/* Lo que se recuerda hoy y los días que siguen, para los avisos del teléfono
+   (`etapasAgenda`) y los de la web (`amRevisarWeb`). `yaHoy`: ya le diste sus
+   minutos DESDE que le toca a ella, o en eso estás; hoy no suena más. */
+function etapasConHora() {
+  if (!modoProyectos()) return [];
+  const j = state.jornada || {}, hoy = todayKey();
+  return proyectosVivos().map(p => ({ p, s: etapaDeHoy(p) })).map(x => Object.assign(x, { m: momentoDe(x.s) }))
+    .filter(x => x.m && x.m.hora).map(x => {
+      const antes = etapasHechasHoy(x.p).pop(), desde = antes ? hhmmNow(new Date(antes.at)) : "";
+      const min = (j.registro || []).reduce((a, r) => a + (r.ref && r.ref.id === x.p.id && r.fecha === hoy && (r.hora || "") >= desde ? r.min || 0 : 0), 0);
+      const corre = j.run && j.run.fase !== "listo" && j.run.ref && j.run.ref.id === x.p.id;
+      return Object.assign(x, { yaHoy: !!corre || min >= (x.m.min || 1) });
+    });
+}
+
+/* Tocar el recordatorio abre la app por el Pomodoro: el teléfono solo sabe ir
+   ahí. Si es por una etapa, se va a su tarjeta. El aviso dura una hora. */
+function llegoPorUnaEtapa() {
+  const j = state.jornada || {}, ahora = amMin(hhmmNow().replace(/(..)(..)/, "$1:$2"));
+  if (j.run && j.run.fase !== "listo") return false;
+  const x = etapasConHora().filter(x => !x.yaHoy && ahora >= amMin(x.m.hora) && ahora - amMin(x.m.hora) <= 60)
+    .sort((a, b) => b.m.hora.localeCompare(a.m.hora))[0];
+  const b = x && jBloqueEn(ahora);
+  if (!x || (b && !b.descanso && b.ini > amMin(x.m.hora))) return false;   // lo último que avisó fue la rutina
+  state.ui.proyArriba = x.p.id;
+  save();
+  return true;
+}
+
+let mmMin = 25;
+function elegirMinutosDeMomento(n) {
+  mmMin = n;
+  document.querySelectorAll("#mm-min button").forEach(b => {
+    const si = Number(b.dataset.min) === n;
+    b.classList.toggle("on", si);
+    b.setAttribute("aria-checked", si);
+  });
+}
+async function elegirMomento(id, sid) {
+  const etapa = () => ((state.perks.find(x => x.id === id) || {}).steps || []).find(x => x.id === sid);
+  const s = etapa();
+  if (!s) return;
+  const m = momentoDe(s), c = moduloUsable("jornada") ? jDatos().cfg : {}, mio = c.preset === "libre" ? 25 : c.foco || 25;
+  mmMin = (m && m.min) || mio;
+  const mins = [...new Set([10, 25, 45, 60, mio, mmMin])].sort((a, b) => a - b);
+  const pon = v => `document.getElementById('mm-ancla').value='${enJS(v)}'`;
+  const espera = askHtml(`<div class="np"><b class="np-t">${tx("¿Cuándo la vas a hacer?")}</b>
+    <p class="mm-etapa">${escapeHtml(s.name)}</p>
+    <label class="field"><span>${tx("En qué momento")}</span><input type="text" id="mm-ancla" maxlength="50" autocomplete="off" value="${escapeAttr((m && m.ancla) || "")}" placeholder="${escapeAttr(tx("Algo que ya haces a diario"))}"></label>
+    <div class="ancla-sug">${MOMENTOS_SUGERIDOS.map(a => `<button type="button" class="ancla-chip" onclick="${escapeAttr(pon(tx(a)))}">${escapeHtml(tx(a))}</button>`).join("")}</div>
+    <div class="field"><span class="lbl" id="mm-min-t">${tx("Cuántos minutos")}</span><div class="seg" id="mm-min" role="radiogroup" aria-labelledby="mm-min-t">${mins.map(n =>
+      `<button type="button" role="radio" data-min="${n}" onclick="elegirMinutosDeMomento(${n})">${n}</button>`).join("")}</div></div>
+    <label class="msf-hora"><span>${tx("Recordarme a las")}</span><input type="time" id="mm-hora" value="${(m && m.hora) || ""}"></label>
+    <p class="msf-nota">${tx("Si le pones hora, te avisa cada día hasta que la hagas.")}${window.norataAvisos ? "" : " " + tx("En la web avisa mientras Norata esté abierta.")}</p>
+    ${m ? `<button type="button" class="fa-enlace" onclick="mmMin=0;['mm-ancla','mm-hora'].forEach(i=>document.getElementById(i).value='');document.getElementById('modal-ok').click()">${tx("Quitar el momento")}</button>` : ""}</div>`, tx("Guardar"));
+  elegirMinutosDeMomento(mmMin);
+  if (!await espera) return;
+  const lee = i => { const e = document.getElementById(i); return e ? e.value.trim() : ""; };
+  const nuevo = mmMin ? { ancla: lee("mm-ancla"), min: mmMin, hora: lee("mm-hora"), t: Date.now() } : { t: Date.now() };
+  const ya = etapa();   // con la hoja abierta pudo entrar la sincronía, y `s` ya sería de otro estado
+  if (!ya) return;
+  ya.momento = nuevo;
+  save();
+  if (nuevo.hora) pedirPermisoDeAvisos();
+  if (currentPerkId === id) renderPerkDetail();
+  pintarProyectosHoy();
+}
+/* El renglón de la tarjeta: lo decidido, que se toca para cambiarlo, o la
+   invitación a decidirlo. Los minutos ya los dice el botón de enfocarse. */
+function momentoHTML(p, s, foco) {
+  const m = momentoDe(s), txt = m && momentoTxt(foco ? Object.assign({}, m, { min: 0 }) : m);
+  return `<button type="button" class="ph-cuando${txt ? "" : " vacio"}" onclick="elegirMomento('${enJS(p.id)}','${enJS(s.id)}')"${
+    txt ? ` aria-label="${escapeAttr(T`Cambiar cuándo: ${momentoTxt(m)}`)}"` : ""}>${icon("reloj", 15)}<span>${txt ? escapeHtml(txt) : tx("Elegir cuándo")}</span></button>`;
+}
+
 /* Qué nodos salen: todo lo que está en curso y, en un proyecto sin nada en
    curso, el primero que se puede empezar. Así cada proyecto vivo tiene su
    renglón, y uno con veinte nodos abiertos no se come la pantalla. */
@@ -164,12 +264,13 @@ function ahoraHTML(p) {
   const foco = sig && moduloUsable("jornada"), c = foco ? jDatos().cfg : null, run = foco && jDatos().run;
   // Con su tramo corriendo, el botón ya no empieza nada: lleva al reloj
   const corre = run && run.ref && run.ref.id === p.id && run.fase !== "listo";
+  const suyos = (momentoDe(sig) || {}).min || 0, deLuego = cuandoTxt(momentoDe(luego));
   const botones = pregunta ? `<form class="ph-sigue" onsubmit="event.preventDefault();siguienteEtapa('${id}',this.paso.value)">
       <input type="text" name="paso" maxlength="80" autocomplete="off" aria-label="${escapeAttr(tx("Siguiente etapa"))}" placeholder="${escapeAttr(tx("Algo que quepa en media hora"))}">
       <button class="btn btn-primary">${tx("Agregar")}</button></form>
       ${pasos.length ? `<div class="ph-dos"><button type="button" class="btn btn-soft" onclick="openPerk('${id}')">${tx("Dar por terminado")}</button></div>` : ""}`
-    : `${foco ? `<button type="button" class="btn btn-primary btn-block" onclick="enfocarNodo('${id}')">${
-        corre ? tx("Ir al reloj") : icon("play", 18)}${corre ? "" : c.preset === "libre" ? tx("Empezar con reloj") : T`Dedicarle ${c.foco} min`}</button>` : ""}
+    : `${foco ? `<button type="button" class="btn btn-primary btn-block" onclick="enfocarNodo('${id}'${suyos ? "," + suyos : ""})">${
+        corre ? tx("Ir al reloj") : icon("play", 18)}${corre ? "" : c.preset === "libre" && !suyos ? tx("Empezar con reloj") : T`Dedicarle ${suyos || c.foco} min`}</button>` : ""}
       <div class="ph-dos">${foco && !corre ? `<button type="button" class="btn btn-linea" onclick="enfocarNodo('${id}',5)">${tx("Solo 5 min")}</button>` : ""}
       ${sig ? `<button type="button" class="btn ${foco ? "btn-soft" : "btn-primary"}" onclick="marcarEtapaDeHoy('${id}','${enJS(sig.id)}')">${tx("Marcar hecha")}</button>`
         : `<button type="button" class="btn btn-primary" onclick="openPerk('${id}')">${tx("Abrir")}</button>`}</div>`;
@@ -179,8 +280,8 @@ function ahoraHTML(p) {
       <span><b>${escapeHtml(p.name)}</b><span>${meta.join(" · ")}</span></span></button>
     <ol class="ph-ruta" style="${tonos("mc", p.color || "#5fe0b0")}">
       <li class="va"><small style="color:${tinta(p.color || "#5fe0b0")}">${tx("Ahora")}</small><p class="ph-paso">${paso}</p>
-        ${botones}</li>
-      ${luego ? `<li><small>${tx("Después")}</small><p>${escapeHtml(luego.name)}</p></li>`
+        ${sig ? momentoHTML(p, sig, foco) : ""}${botones}</li>
+      ${luego ? `<li><small>${tx("Después")}</small><p>${escapeHtml(luego.name)}${deLuego ? `<span> · ${escapeHtml(deLuego)}</span>` : ""}</p></li>`
         : sig ? `<li><button type="button" class="ph-mas" onclick="agregarEtapaDeHoy('${id}')">+ ${tx("Agregar la que sigue")}</button></li>` : ""}
     </ol>
     ${habilidadDeHoyHTML(p)}
@@ -189,9 +290,9 @@ function ahoraHTML(p) {
 
 /* Los demás son para elegir, no para hacer: un toque sube uno arriba. */
 function otroProyectoHTML(p) {
-  const sig = etapaDeHoy(p);
+  const sig = etapaDeHoy(p), cuando = cuandoTxt(momentoDe(sig));
   return `<button type="button" class="ph-fila" onclick="subirProyecto('${enJS(p.id)}')">${aroDeProyecto(p, 42)}
-    <span><b>${escapeHtml(p.name)}</b><span>${sig ? T`Sigue: ${escapeHtml(sig.name)}`
+    <span><b>${escapeHtml(p.name)}</b><span>${cuando ? `${escapeHtml(cuando)}: ${escapeHtml(sig.name)}` : sig ? T`Sigue: ${escapeHtml(sig.name)}`
       : perkStatus(p) === "due" ? tx("Se cumplió su plazo") : tx("Falta elegir qué sigue")}</span></span>
     <em>${tx("Elegir")}</em></button>`;
 }
@@ -324,7 +425,8 @@ async function agregarProyecto() {
 /* Enfocar es EMPEZAR, no elegir: un toque y el tramo corre, ligado al nodo.
    Con un tramo vivo no se pisa —sería tirar un rato de foco de verdad—: se
    enseña y se dice. Uno que solo espera a que toques Iniciar sí cede.
-   `min` es «Solo 5 min»: empezar es lo que cuesta, y cinco caben siempre.
+   `min` son los de la etapa o «Solo 5 min»: empezar es lo que cuesta, y cinco
+   caben siempre.
    Y se baja hasta el reloj: en el teléfono queda debajo de medio Pomodoro, y
    tocar «Dedicarle» sin verlo correr parece que no hizo nada. */
 function enfocarNodo(id, min) {

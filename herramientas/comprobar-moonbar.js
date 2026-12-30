@@ -26,6 +26,8 @@ const ctx = {
     ]
   }
 };
+Object.assign(ctx.state.perks[0].steps[2], { momento: { ancla: "Al terminar de comer", min: 25, hora: "15:00", t: 1 } });
+Object.assign(ctx.state.perks[0].steps[3], { momento: { t: 2 } });
 vm.createContext(ctx);
 /* De 04-misiones solo las funciones: el resto del archivo toca la página al cargar. */
 const lee = f => fs.readFileSync(path.join(__dirname, `../js/${f}.js`), "utf8").replace(/\r/g, "");
@@ -49,6 +51,8 @@ assert.deepEqual(r.proyectos.map(q => [q.id, q.principal]), [["b", true], ["a", 
 const a = r.proyectos[1];
 assert.deepEqual([a.hechas, a.total, a.limite, a.nota], [2, 11, "2027-01-15", null]);
 assert.deepEqual(a.etapas.map(e => e.id + (e.hecha || "")), ["a1" + HOY, "a2", "a3", "a4", "a5", "a6", "a7", "a8"], "la hecha hoy y las siete que siguen");
+assert.deepEqual(a.etapas[1], { id: "a2", nombre: "Etapa 2", hecha: null, momento: "Al terminar de comer", minutos: 25, hora: "15:00" });
+assert.deepEqual(a.etapas[2], { id: "a3", nombre: "Etapa 3", hecha: null, momento: null, minutos: null, hora: null }, "sin momento, o quitado");
 assert.deepEqual([r.proyectos[2].etapas, r.proyectos[2].nota], [[], "Se cumplió su plazo: decide si lo lograste"]);
 assert.equal(JSON.stringify(ctx.state), antes, "armarlo no escribe nada");
 

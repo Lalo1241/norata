@@ -56,7 +56,10 @@ function moonbarResumen() {
         id: p.id, nombre: p.name || "", rama: p.branch || "General", color: moonbarColor(p.color), principal: p === arriba,
         hechas: st.filter(s => s.done).length, total: st.length, limite: p.endDate || null, nota: sig.length ? null : sinEtapaTxt(p),
         etapas: etapasHechasHoy(p).map(s => [s, hoy]).concat(sig.slice(0, MOONBAR_DIAS).map(s => [s, null]))
-          .map(([s, hecha]) => ({ id: s.id, nombre: s.name || "", hecha }))
+          .map(([s, hecha]) => {
+            const m = momentoDe(s) || {};
+            return { id: s.id, nombre: s.name || "", hecha, momento: m.ancla || null, minutos: m.min || null, hora: m.hora || null };
+          })
       };
     })
   };

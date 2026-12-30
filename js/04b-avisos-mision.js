@@ -131,19 +131,29 @@ function amRevisarWeb() {
     const clave = m.id + "|" + hoy + "|" + hhmm;
     if (amSonados.has(clave)) return;
     amSonados.add(clave);
-    const titulo = m.name, texto = m.ancla ? T`Después de ${m.ancla}` : tx("Es hora de tu misión");
-    if (!document.hidden) {
-      const avisa = () => toast(`${titulo} · ${texto}`, "hecho", { label: tx("Ya la hice"), onclick: `logMission('${enJS(m.id)}', 1)`, ms: 12000 });
-      if (typeof enTurno === "function") enTurno(avisa); else avisa();
-      return;
-    }
-    if ("Notification" in window && Notification.permission === "granted") {
-      const op = { body: texto, tag: "mision-" + m.id, icon: "icon-192.png", badge: "icon-192.png" };
-      const sw = navigator.serviceWorker;
-      if (sw && sw.ready) sw.ready.then(r => r.showNotification(titulo, op)).catch(() => { try { new Notification(titulo, op); } catch (e) { /* nada */ } });
-      else { try { new Notification(titulo, op); } catch (e) { /* nada */ } }
-    }
+    amAvisarWeb("mision-" + m.id, m.name, m.ancla ? T`Después de ${m.ancla}` : tx("Es hora de tu misión"),
+      { label: tx("Ya la hice"), onclick: `logMission('${enJS(m.id)}', 1)` });
   });
+  // Las etapas con hora del modo proyectos (js/05e-proyectos.js)
+  etapasConHora().forEach(({ p, s, m, yaHoy }) => {
+    const clave = s.id + "|" + hoy + "|" + hhmm;
+    if (m.hora !== hhmm || yaHoy || amSonados.has(clave)) return;
+    amSonados.add(clave);
+    amAvisarWeb("etapa-" + s.id, s.name, momentoTxt(Object.assign({}, m, m.ancla && { hora: "" })),
+      moduloUsable("jornada") ? { label: tx("Iniciar"), onclick: `enfocarNodo('${enJS(p.id)}'${m.min ? "," + m.min : ""})` } : null);
+  });
+}
+function amAvisarWeb(tag, titulo, texto, boton) {
+  if (!document.hidden) {
+    enTurno(() => toast(`${titulo} · ${texto}`, "hecho", boton && Object.assign({ ms: 12000 }, boton)));
+    return;
+  }
+  if ("Notification" in window && Notification.permission === "granted") {
+    const op = { body: texto, tag, icon: "icon-192.png", badge: "icon-192.png" };
+    const sw = navigator.serviceWorker;
+    if (sw && sw.ready) sw.ready.then(r => r.showNotification(titulo, op)).catch(() => { try { new Notification(titulo, op); } catch (e) { /* nada */ } });
+    else { try { new Notification(titulo, op); } catch (e) { /* nada */ } }
+  }
 }
 setInterval(() => { try { amRevisarWeb(); } catch (e) { /* el siguiente minuto lo intenta */ } }, 20000);
 

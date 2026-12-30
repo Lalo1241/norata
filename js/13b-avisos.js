@@ -236,8 +236,9 @@
       const lista = typeof irAModulo === "function" && document.getElementById("view-summary") &&
         !(typeof cargaVisible === "function" && cargaVisible());
       if (lista) {
-        const a = irPendiente;
+        const a = irPendiente === "jornada" && llegoPorUnaEtapa() ? "summary" : irPendiente;
         irPendiente = null;
+        if (a === "summary") renderSummary();
         if (!document.querySelector("#view-" + a + ".active")) irAModulo(a);
       } else if (Date.now() < tope) setTimeout(mirar, 300);
     })();

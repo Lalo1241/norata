@@ -318,6 +318,37 @@ en que conviene hacerlo:
 
 ## La lista
 
+### 0.7.226 · 29 dic 2026
+
+**Etapas con momento.** «Al terminar de comer, 25 minutos de la portada»: cada etapa
+de un proyecto puede llevar cuándo la vas a hacer, cuántos minutos y una hora para
+recordarla. Las tres son opcionales. Es la cuarta etapa de «Norata para Eduardo», y
+solo se ve con el modo proyectos.
+
+- **Se pone desde la tarjeta** («Elegir cuándo», debajo de la etapa) o desde la ficha,
+  con el reloj de cada etapa por hacer. Se escribe con palabras propias; hay cuatro
+  sugerencias para tocar.
+- **Los minutos mandan en el botón**: «Dedicarle 45 min» si eso pide la etapa. El
+  ritmo del Pomodoro no se toca.
+- **Solo avisa la etapa que toca**, a su hora y todos los días hasta que la hagas. Se
+  calla si ese día ya le diste sus minutos o si en eso estás. En el teléfono trae
+  «Iniciar» y «En 5 min», y no hizo falta otro APK: viaja con la forma de una alarma
+  de la rueda (`etapasAgenda`). Van siete días con su fecha, así que a quien deja de
+  abrir la app no lo persigue.
+- **Tocar el aviso lleva a la tarjeta** y no al Pomodoro (`llegoPorUnaEtapa`).
+- **El momento lleva su hora de guardado** y al sincronizar gana el más nuevo; un
+  dispositivo que todavía no sabe de él no lo borra.
+- El widget de «Mi proyecto» y el resumen de Moonbar dicen lo mismo: tres campos
+  nuevos por etapa (`momento`, `minutos`, `hora`), en `supabase/moonbar.md`. Sin SQL.
+
+De paso, un tramo empezado desde el teléfono con la app cerrada conserva su
+duración: antes la app le ponía la del ritmo al abrir.
+
+**Comprobado** en el navegador, a 375, 360 y 1280: de día, en inglés, en Averno, sin
+Pomodoro, con textos larguísimos, y el aviso, el arranque desde fuera y la fusión con
+respuestas imitadas. `herramientas/comprobar-proyectos.js` y `comprobar-moonbar.js`
+repiten lo que se puede sin pantalla. **Sin probar en un teléfono de verdad.**
+
 ### 0.7.225 · 29 dic 2026
 
 **La bandeja de Moonbar.** Lo que Eduardo marca en su widget de escritorio y el

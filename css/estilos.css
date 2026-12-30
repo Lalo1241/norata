@@ -5824,6 +5824,13 @@
   .ph-ruta p { margin: 0; font-size: 15px; line-height: 1.35; }
   .ph-ruta .ph-mas { min-height: 44px; margin: -13px 0; }
   #proyectos-hoy .ph-paso { -webkit-line-clamp: 3; margin: 0 0 14px; font-family: var(--tipo-titulo); font-size: 23px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+  /* Cuándo y cuánto: se lee como un dato de la etapa y se toca para cambiarlo. */
+  .ph-cuando { font: inherit; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; margin: -8px 0 8px; min-height: 40px; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; max-width: 100%; }
+  .ph-cuando.vacio { color: var(--muted); }
+  .ph-cuando .ic { flex: none; color: var(--mc-l); }
+  .ph-cuando.vacio .ic { color: inherit; }
+  .ph-cuando > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .ph-ruta p > span { color: var(--muted); }
   .ph-ahora .btn { margin: 0; }
   .ph-ahora > .settings-note { margin: 0 0 18px; }
   .ph-dos { display: flex; gap: 10px; }
@@ -5857,10 +5864,16 @@
   .ph-fila em { flex: none; font-style: normal; font-size: 13px; font-weight: 650; color: var(--mint); }
   .ph-mas { min-height: 44px; font-size: 14px; font-weight: 650; color: var(--muted); }
   .ph-fila + .ph-mas { margin-top: 6px; }
-  .ph-cab:focus-visible, .ph-fila:focus-visible, .ph-hab:focus-visible, .ph-mas:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: var(--r-chico); }
+  .ph-cab:focus-visible, .ph-cuando:focus-visible, .ph-fila:focus-visible, .ph-hab:focus-visible, .ph-mas:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: var(--r-chico); }
   html.modo-proyectos .lr-item:has(.ph-aro) { grid-template-columns: 38px minmax(0, 1fr) auto; }
   .np { text-align: left; }
   .np-t { display: block; font-size: 20px; margin-bottom: 16px; }
+  .np .mm-etapa { margin: -10px 0 16px; font-size: 15px; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
+  .np .ancla-sug { gap: 8px; margin: -4px 0 16px; }
+  .np .ancla-chip { font-size: 13px; padding: 8px 12px; }
+  .np .msf-hora { margin-top: 16px; }
+  .np .msf-nota { margin: 10px 0 0; font-size: 13px; text-align: left; }
+  .np .fa-enlace { display: block; margin-top: 14px; padding: 6px 0; font-size: 13px; }
   html.modo-proyectos .jor-prueba { display: none; }
 
   /* ---- La pista, una sola vez arriba ---- */
@@ -9490,6 +9503,9 @@
   }
   .fa-check:first-child { border-top: 0; }
   .fa-tx { font-size: 14px; overflow-wrap: anywhere; }
+  .fa-tx small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .fa-acc { display: flex; align-items: center; gap: 10px; }
+  .fa-acc .fa-quitar { display: grid; place-items: center; }
   .fa-check.hecho .fa-tx { color: var(--muted); text-decoration: line-through; }
   .fa-caja {
     width: 22px; height: 22px; border-radius: var(--r-micro);

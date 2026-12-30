@@ -1341,7 +1341,11 @@ aparte. Lo que muerde:
 - **Vaciar la app es empezar en limpio**: con el modo puesto `resetAll` deja las
   preferencias y no regresa la bienvenida, que es la que siembra los ejemplos.
 - **Se guarda con su hora** (`settings.modoProyectos = { on, t }`) y al
-  fusionar gana la más nueva.
+  fusionar gana la más nueva. El momento de una etapa (`s.momento`, 0.7.226)
+  también: quitarlo deja `{ t }`, no nada, o el otro dispositivo lo revive.
+- **El recordatorio de una etapa es una alarma de la rueda** (`etapasAgenda`):
+  una entrada de agenda sin `tipo`, que es lo que cualquier APK sabe pintar.
+  Solo la de la etapa que toca, siete días con su `fecha`.
 
 Algo nuevo que hable de nivel, racha o expedición se calla con el modo puesto.
 Qué filas salen se comprueba con `node herramientas/comprobar-proyectos.js`.

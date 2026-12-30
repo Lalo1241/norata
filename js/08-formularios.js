@@ -147,6 +147,7 @@ function renderPerkDetail() {
 
   /* ---- 3. Etapas (una meta que no avanza por su misión) ---- */
   const conEtapas = tipo === "meta" && !conMision && st !== "completed" && st !== "dropped";
+  const conCuando = esP && modoProyectos(), cuando = x => conCuando && !x.done ? momentoDe(x) : null;
   const cajaEtapas = !conEtapas && !(tipo === "meta" && !conMision && pasos.length) ? "" : `
     <div class="panel alt">
       <div class="panel-head"><h3 style="margin:0">${tx("Etapas")}</h3>${pasos.length ? `<span class="hint-hold">${T`${pasos.filter(x => x.done).length} de ${pasos.length}`}</span>` : ""}</div>
@@ -154,8 +155,8 @@ function renderPerkDetail() {
         <div class="fa-check${x.done ? " hecho" : ""}">
           <button type="button" class="fa-caja" ${st === "locked" || !conEtapas ? "disabled" : `onclick="togglePerkStep('${pj}','${enJS(x.id)}');renderTree()"`}
             aria-pressed="${x.done}" aria-label="${escapeAttr((x.done ? tx("Desmarcar ") : tx("Marcar ")) + x.name)}">${x.done ? icon("check", 12) : ""}</button>
-          <span class="fa-tx">${escapeHtml(x.name)}</span>
-          ${conEtapas ? `<button type="button" class="fa-quitar" onclick="quitarEtapa('${pj}','${enJS(x.id)}')" aria-label="${escapeAttr(tx("Quitar la etapa ") + x.name)}">✕</button>` : ""}
+          <span class="fa-tx">${escapeHtml(x.name)}${cuando(x) ? `<small>${escapeHtml(momentoTxt(cuando(x)))}</small>` : ""}</span>
+          ${conEtapas ? `<span class="fa-acc">${conCuando && !x.done ? `<button type="button" class="fa-quitar" onclick="elegirMomento('${pj}','${enJS(x.id)}')" aria-label="${escapeAttr(T`Elegir cuándo: ${x.name}`)}">${icon("reloj", 15)}</button>` : ""}<button type="button" class="fa-quitar" onclick="quitarEtapa('${pj}','${enJS(x.id)}')" aria-label="${escapeAttr(tx("Quitar la etapa ") + x.name)}">✕</button></span>` : ""}
         </div>`).join("")}</div>`
       : `<p class="fa-nota">${tx("Sin etapas, se cierra de una vez. Añade las que quieras y el avance se cuenta solo.")}</p>`}
       ${conEtapas ? `<div class="step-add" style="margin-top:10px">

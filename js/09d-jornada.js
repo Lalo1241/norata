@@ -2356,7 +2356,7 @@ function jIconoAviso(ref, b, disco) {
        lo que queda es lo que quedaba en ese momento. */
 const jBoton = (nivel, texto, icono, accion) => ({ nivel, texto, icono: icono || "", accion, nombre: texto || tx(accion === "pausa" ? "Pausa" : "Seguir") });
 const jParte = (texto, rol) => [texto, rol || "suave"];
-function jRitmoTexto(c) { return T`${c.foco} min de foco · ${c.desc} de descanso`; }
+function jRitmoTexto(c, dur) { return T`${dur ? Math.round(dur / J_MS) : c.foco} min de foco · ${c.desc} de descanso`; }
 
 /* La vista de lo que CORRE (foco o descanso), corriendo o en pausa. */
 function jVistaCorre(run, pausado) {
@@ -2405,7 +2405,7 @@ function jVistaCorre(run, pausado) {
       : sube ? tx("Sin final: lo terminas tú cuando quieras")
       : run.lite && modo === "inmersion" ? T`${Math.round(run.dur / J_MS)} min de corrido, sin descanso`
       : run.lite ? T`${jHfCfg().hf.travesia.foco} min · ${jHfCfg().hf.travesia.desc} de descanso`
-      : jRitmoTexto(c),
+      : jRitmoTexto(c, run.dur),
     botones: [pausa]
   };
   return { corto, largo };
@@ -2599,25 +2599,51 @@ function jCadenaLite(run) {
 const jIconosCadena = () => ({ foco: { icono: jIconoAviso(null, null) },
   descanso: { icono: { dibujo: J_ARENA, color: "var(--jor-brasa)", forma: "disco" } } });
 
+/* Un tramo escrito para que el teléfono lo arranque con la app cerrada. El de un
+   proyecto viaja en `bloque` porque es lo que el receptor de los avisos ya
+   devuelve tal cual al tocar Iniciar (`jAplicarAvisos` lo lee). */
+function jTramoDeFuera(ref, bloque, min) {
+  const c = jDatos().cfg, dur = (min || (c.preset === "libre" ? 0 : c.foco)) * J_MS;
+  const run = { fase: "foco", tramo: 1, dur: dur || null, libre: !dur, ref: ref && jRef(ref) ? ref : null, acum: 0, pausas: 0 };
+  const r = jRef(run.ref);
+  return {
+    titulo: r ? r.nombre : tx("Sin vincular"), texto: dur ? T`Tramo ${1} de ${c.ciclos}` : tx("Tramo libre"),
+    dur, bloque, icono: jIconoAviso(run.ref, null), fase: "foco", pausable: true, tramo: 1, total: c.ciclos,
+    vistas: { corre: jVistaCorre(run, false), pausa: jVistaCorre(run, true) },
+    alFinal: { titulo: tx("Pomodoro") + " · " + T`Tramo ${1} de ${c.ciclos} listo`, texto: T`${dur ? dur / J_MS : c.foco} min de foco. Toca descansar.`,
+      vista: jVistaFin(Object.assign({}, run, { dur: dur || J_MS })) }
+  };
+}
+
+/* El recordatorio de una etapa con hora (js/05e-proyectos.js), con la forma de
+   una alarma de la rueda: es lo que cualquier APK sabe pintar, y trae Iniciar.
+   Van siete días con su fecha y no una alarma que se repite: a quien deja de
+   abrir la app no lo persigue para siempre. */
+function etapasAgenda() {
+  const hoy = todayKey(), con = jornadaEncendida();
+  return etapasConHora().flatMap(({ p, s, m, yaHoy }) => {
+    const cuando = cuandoTxt(m), min = m.min ? T`${m.min} min` : "", iniciar = con ? jBoton("primario", tx("Iniciar"), "play", "iniciar") : null;
+    const base = {
+      min: amMin(m.hora), titulo: s.name, texto: [cuando, min].filter(Boolean).join(" · "), visible: true, icono: jIconoAviso({ t: "proyecto", id: p.id }, null),
+      vista: {
+        corto: { r1: s.name, r2: [jParte(cuando, "marca"), jParte(min && " · " + min)], boton: iniciar },
+        largo: { ceja: [p.name, "marca"], tit: s.name, sub: cuando, rot: min && tx("Dura"), num: min,
+          botones: [iniciar, jBoton("neutro", tx("En 5 min"), "", "posponer")].filter(Boolean) }
+      }
+    };
+    // Sin icono propio: lo nativo le pone el de la entrada
+    if (con) { base.iniciar = jTramoDeFuera({ t: "proyecto", id: p.id }, "proyecto:" + p.id, m.min); delete base.iniciar.icono; }
+    return [0, 1, 2, 3, 4, 5, 6].slice(yaHoy ? 1 : 0).map(i => addDaysKey(hoy, i))
+      .map(fecha => Object.assign({ id: "e" + s.id + "." + fecha, dia: weekdayOfKey(fecha), fecha }, base));
+  });
+}
+
 function jIniciosDeFuera(proy) {
   if (!jornadaEncendida()) return null;
-  const j = jDatos(), c = jHfCfg(), dur = c.preset === "libre" ? 0 : c.foco * J_MS;
-  const b = jBloqueEn(jAhora()), bloque = b && !b.descanso ? b : null;
-  const deTramo = (ref, bloqueId) => {
-    const run = { fase: "foco", tramo: 1, dur: dur || null, libre: !dur, ref: ref && jRef(ref) ? ref : null, acum: 0, pausas: 0 };
-    const r = jRef(run.ref);
-    return {
-      titulo: r ? r.nombre : tx("Sin vincular"), texto: c.preset === "libre" ? tx("Tramo libre") : T`Tramo ${1} de ${c.ciclos}`,
-      dur, bloque: bloqueId, icono: jIconoAviso(run.ref, null), fase: "foco", pausable: true, tramo: 1, total: c.ciclos,
-      vistas: { corre: jVistaCorre(run, false), pausa: jVistaCorre(run, true) },
-      alFinal: { titulo: tx("Pomodoro") + " · " + T`Tramo ${1} de ${c.ciclos} listo`, texto: T`${c.foco} min de foco. Toca descansar.`,
-        vista: jVistaFin(Object.assign({}, run, { dur: dur || J_MS })) }
-    };
-  };
-  const rutina = deTramo(bloque && bloque.ref, bloque ? bloque.id : "");
-  /* El de «Mi proyecto» viaja en `bloque` porque es lo que el receptor de los
-     avisos ya devuelve tal cual al tocar Iniciar (`jAplicarAvisos` lo lee). */
-  const proyecto = proy ? deTramo({ t: "proyecto", id: proy }, "proyecto:" + proy) : null;
+  const c = jHfCfg(), b = jBloqueEn(jAhora()), bloque = b && !b.descanso ? b : null;
+  const rutina = jTramoDeFuera(bloque && bloque.ref, bloque ? bloque.id : "");
+  const suyo = state.perks.find(p => p.id === proy);
+  const proyecto = suyo ? jTramoDeFuera({ t: "proyecto", id: proy }, "proyecto:" + proy, (momentoDe(etapaDeHoy(suyo)) || {}).min) : null;
   const hf = {};
   Object.keys(J_HF).forEach(k => {
     const h = c.hf[k], respiro = k === "respiro";
@@ -2657,7 +2683,7 @@ function jSincronizarAvisos() {
   jAgendaMirada = Date.now();
   /* Los recordatorios de las misiones van en la misma agenda (0.7.213), pero
      solo si el complemento sabe de ellos (`amNativoListo`). */
-  const entradas = jEntradasAgenda().concat(typeof misionesAgenda === "function" && amNativoListo() ? misionesAgenda() : []);
+  const entradas = jEntradasAgenda().concat(etapasAgenda(), typeof misionesAgenda === "function" && amNativoListo() ? misionesAgenda() : []);
   const fa = JSON.stringify([entradas, userTZ(), idiomaActual()]);
   if (fa !== jAgendaFirma) { jAgendaFirma = fa; av.agenda(entradas); }
 }
@@ -2718,7 +2744,8 @@ function jAplicarAvisos(lista) {
       const suyo = /^proyecto:/.test(ev.bloque || "") ? { t: "proyecto", id: ev.bloque.slice(9) } : null;
       // Un tramo en espera de OTRA cosa cede, igual que en `enfocarNodo`.
       if (run && (run.lite || (suyo && !(run.ref && run.ref.id === suyo.id)))) j.run = null;
-      jIniciar({ seg: t, fid: ev.fid, ref: suyo, bloque: suyo || (run && !run.lite) ? null : ev.bloque || null });
+      // `dur`: lo que ya corre fuera. Una etapa puede traer sus propios minutos.
+      jIniciar({ min: Math.round((Number(ev.dur) || 0) / J_MS), seg: t, fid: ev.fid, ref: suyo, bloque: suyo || (run && !run.lite) ? null : ev.bloque || null });
       cambio = true;
     }
   });

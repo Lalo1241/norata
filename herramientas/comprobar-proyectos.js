@@ -34,6 +34,36 @@ ctx.state.jornada = undefined;
 assert.equal(ctx.minutosDeNodo("a1"), 0);
 console.log("Tus proyectos hoy: bien");
 
+/* El momento de una etapa: qué se da por bueno, cuándo deja de avisar y quién
+   gana entre dos dispositivos (js/10-fusion.js). */
+const mom = momento => ctx.momentoDe({ momento });
+assert.deepEqual({ ...mom({ ancla: " Al comer ", min: 25, hora: "15:00", t: 1 }) }, { ancla: "Al comer", min: 25, hora: "15:00" });
+for (const malo of [undefined, null, {}, { t: 4 }, { min: -5 }, { min: "x" }, { min: 900 }, { hora: "25:00" }, { ancla: "  " }]) assert.equal(mom(malo), null);
+const hoy = "2026-12-29";
+Object.assign(ctx, { moduloUsable: () => true, todayKey: () => hoy, hhmmNow: d => d ? "1200" : "1502" });
+ctx.state.settings.modoProyectos = { on: true };
+nodos[0].steps[1].momento = { ancla: "Al comer", min: 25, hora: "15:00", t: 1 };
+nodos[4].steps[0].momento = { min: 10, t: 1 };
+const conHora = (registro, run) => { ctx.state.jornada = { registro, run }; return Array.from(ctx.etapasConHora(), x => x.p.id + ":" + x.yaHoy).join(); };
+const foco = (min, fecha, hora) => ({ min, fecha, hora, ref: { t: "proyecto", id: "a1" } });
+assert.equal(conHora([]), "a1:false", "solo la etapa que toca y con hora");
+assert.equal(conHora([foco(20, hoy, "1300")]), "a1:false", "le faltan cinco");
+assert.equal(conHora([foco(20, hoy, "1300"), foco(5, hoy, "1400")]), "a1:true");
+assert.equal(conHora([foco(60, "2026-12-28", "1300")]), "a1:false", "lo de ayer no cuenta");
+assert.equal(conHora([], { fase: "foco", ref: { id: "a1" } }), "a1:true", "en eso estás");
+Object.assign(nodos[0].steps[0], { at: hoy + "T18:00:00Z" });
+assert.equal(conHora([foco(60, hoy, "1100")]), "a1:false", "esos minutos fueron para la etapa de antes");
+ctx.state.settings.modoProyectos = { on: false };
+assert.equal(conHora([]), "", "apagado no avisa");
+const fus = fs.readFileSync(path.join(__dirname, "../js/10-fusion.js"), "utf8").replace(/\r/g, "");
+vm.runInContext(/^function fusionarEtapas\([\s\S]*?^\}$/m.exec(fus)[0], ctx);
+const junta = (a, b) => (ctx.fusionarEtapas([{ id: "x", name: "x", momento: a }], [{ id: "x", name: "x", momento: b }], [])[0].momento || {});
+assert.equal(junta({ min: 10, t: 5 }, undefined).min, 10, "un dispositivo que no sabe de él no lo borra");
+assert.equal(junta({ min: 10, t: 5 }, { min: 45, t: 7 }).min, 45);
+assert.equal(junta({ min: 45, t: 7 }, { min: 10, t: 5 }).min, 45);
+assert.equal(junta({ min: 10, t: 5 }, { t: 9 }).min, undefined, "quitarlo también viaja");
+console.log("El momento de una etapa: bien");
+
 /* Lo marcado en un widget no se pierde ni se cuenta dos veces si Android cierra
    la app antes de que la página llegue al disco (js/13-nativo.js). */
 (async () => {

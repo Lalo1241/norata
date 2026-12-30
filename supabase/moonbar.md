@@ -7,6 +7,9 @@ Lo que se manda no cambia Norata al instante. Se queda en una bandeja y la app l
 aplica al abrirse, al volver a ella y cada vez que se sincroniza, siempre que el
 modo proyectos esté encendido. Moonbar no puede borrar ni editar nada más.
 
+**Cambió en la 0.7.226:** cada etapa trae `momento`, `minutos` y `hora`. Nada de lo
+que ya había cambió.
+
 **Cambió en la 0.7.225:** se agregó mandar, y la respuesta de leer trae un campo
 más, `pendientes`. Lo que ya leía no cambia.
 
@@ -100,9 +103,9 @@ sincroniza, que es unos segundos después de cada cambio.
       "id": "mk3a9x0010gh", "nombre": "Libro de recetas", "rama": "Cocina", "color": "#f5d76e",
       "principal": true, "hechas": 2, "total": 5, "limite": "2027-02-28", "nota": null,
       "etapas": [
-        { "id": "mk3a9x0011ij", "nombre": "Elegir las 20 recetas", "hecha": "2027-01-12" },
-        { "id": "mk3a9x0012kl", "nombre": "Tomar las fotos", "hecha": null },
-        { "id": "mk3a9x0013mn", "nombre": "Acomodar las páginas", "hecha": null }
+        { "id": "mk3a9x0011ij", "nombre": "Elegir las 20 recetas", "hecha": "2027-01-12", "momento": null, "minutos": null, "hora": null },
+        { "id": "mk3a9x0012kl", "nombre": "Tomar las fotos", "hecha": null, "momento": "Al terminar de comer", "minutos": 25, "hora": "15:00" },
+        { "id": "mk3a9x0013mn", "nombre": "Acomodar las páginas", "hecha": null, "momento": null, "minutos": null, "hora": null }
       ]
     },
     {
@@ -152,10 +155,17 @@ enseñarla solo en el de hoy.
 | `hechas` / `total` | Cuántas etapas lleva de cuántas, contando todas |
 | `limite` | La fecha límite del proyecto, o `null` |
 | `etapas` | Las que se hicieron hoy (`hecha` con la fecha) y las siguientes, hasta siete, en orden (`hecha: null`). **La primera con `null` es la que toca** |
+| `etapas[].momento` | Cuándo la va a hacer, con sus palabras: «Al terminar de comer». O `null` |
+| `etapas[].minutos` | Cuánto le quiere dedicar de una vez, de 1 a 180. O `null` |
+| `etapas[].hora` | A qué hora se la recuerda Norata, `"15:00"`, en `zona`. O `null` |
 | `nota` | Qué decir cuando no hay ninguna etapa por hacer. Si no, `null` |
 
-**Las etapas todavía no tienen día.** Van en orden, no repartidas en la semana. Si
-más adelante lo tienen, llegará como un campo nuevo y lo de aquí no cambia.
+**Los tres campos del momento llegaron en la 0.7.226** y cada uno puede venir solo.
+Un resumen de antes no los trae: léelos como `null`. Sugerencia para enseñarlos:
+«Al terminar de comer, 25 minutos: Tomar las fotos».
+
+**Las etapas no tienen día.** Van en orden, no repartidas en la semana: el momento
+es de cualquier día, hasta que la etapa se haga. Norata solo recuerda la que toca.
 
 Los `id` no cambian aunque se cambie el nombre. Con ellos se marca desde Moonbar.
 
